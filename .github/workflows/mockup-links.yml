@@ -3,6 +3,9 @@ name: Mockup links
 # Every mockup a PR adds or changes is linked from its description
 # (design/README.md › Mockups). Runs when the PR opens, on every push to it,
 # and when its description is edited — adding the link turns it green.
+# Runs that overlap are left to finish: each reads the PR's description as it
+# is when it runs, and cancelling one leaves a cancelled check on the PR's
+# head, which GitHub shows as a red cross even when every other run passed.
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited]
@@ -10,10 +13,6 @@ on:
 permissions:
   contents: read
   pull-requests: read
-
-concurrency:
-  group: mockup-links-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
 
 jobs:
   mockup-links:
