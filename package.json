@@ -50,6 +50,7 @@
     "@prisma/client": "^7.1.0",
     "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.98.0",
+    "@vercel/functions": "^3.11.4",
     "daisyui": "^5.5.8",
     "dotenv": "^17.2.3",
     "mcp-handler": "^2.2.0",
