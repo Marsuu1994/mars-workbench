@@ -1,8 +1,8 @@
 # Specs
 
-One spec per page — `board.md`, `plan.md`, `priorities.md`, `projects.md`, `dump.md`, `auth.md` (auth and settings) — plus `shared.md` for the cross-page sync lifecycle and `mcp.md` for planning with Claude over MCP. A spec says what the page shows and what the user can do there, item by item, and each item is held by a test. The decision record: `design/spike/spec-layers-v2.md`.
+One spec per page — `board.md`, `plan.md`, `priorities.md`, `projects.md`, `dump.md`, `auth.md` (auth and settings) — plus `design-console.md` for the Design Console's Demos page, `shared.md` for the cross-page sync lifecycle and `mcp.md` for planning with Claude over MCP. A spec says what the page shows and what the user can do there, item by item, and each item is held by a test. The decision record: `design/spike/spec-layers-v2.md`.
 
-`board.md` is written in spec v2; the docs listed in `legacy.txt` are still legacy docs (below) until each is migrated. This folder was `design/flows/` until PR #120, and specs were called flow docs; older reviews and archived spikes still say so.
+`board.md` and `design-console.md` are written in spec v2; the docs listed in `legacy.txt` are still legacy docs (below) until each is migrated. This folder was `design/flows/` until PR #120, and specs were called flow docs; older reviews and archived spikes still say so.
 
 This file is the one home of the rules for writing a spec. The `write-spec` skill and the `write-spec-reviewer` agent point here rather than restate them (AGENTS.md › Adding a rule); how a test holds an item is `test/README.md`'s.
 
