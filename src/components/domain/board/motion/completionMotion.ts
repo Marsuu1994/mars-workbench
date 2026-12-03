@@ -6,6 +6,8 @@
  * only places the copy and waits for each utility to end.
  */
 
+import {REDUCED_MOTION_QUERY} from '@/utils/motion';
+
 /** The four juices, one picked at random for each completion */
 export const Juice = {
   WOBBLE: 'WOBBLE',
@@ -53,7 +55,7 @@ export function pickJuice(
 }
 
 export const prefersReducedMotion = (): boolean =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
 /** Resolves once every animation on the element and inside it has ended. */
 async function waitForAnimations(element: Element): Promise<void> {
