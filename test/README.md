@@ -51,10 +51,13 @@ What a unit, integration or component test can hold is held there, never by e2e 
 
 A journey step may assert more as it passes, but it holds nothing a lower layer could: the edge cases of a value are integration tests, and how each state looks is a component test, which the Design Console also shows the owner. A break that only e2e catches is a lower-layer test missing. Bad: an e2e test per progress-bar state. Bad: BL-13's queue closing once no step is left behind, held only by the week's-work journeys' steps until PR #126's review, when a component test reaches the same state with one more pull. Good: one completion asserting today's count went up, and the counts' edge cases in `boardService.int.test.ts`.
 
+Each item's layer is decided before it is built. When none of the four fits an item, stop and raise it with the owner, who decides whether a new layer comes first.
+
 ## Every test
 
 - **Assert the outcome, not how the code reaches it**: what the user sees, or what a service leaves in the database — not class names, internal calls or the steps the code takes. Each layer's section below says how it reads the outcome.
 - **See it fail**: a bug fix starts with a test that fails, in the lowest layer that reproduces it, and a test for behaviour not built yet fails before the code lands. A test for behaviour that already exists is checked by breaking the code once: the test must turn red, then the code goes back.
+- **Await every promise a test starts**: a `userEvent` action, `expect.poll` or `expect.element` that isn't awaited never runs, and the assertion after it passes whatever the code does.
 - **Wait for the change before asserting**: an assertion runs only once the page has had its chance to change — after the action's promise resolves, after the `rerender` with the server's new props, after a transition. This matters most for an assertion that is already true before anything happens ("it goes back", "it stays", "nothing else moved"): run too early, it passes whether the code works or not. Bad: MV-4 asserting right after the refused save resolves, so it stays green even when the rollback doesn't wait. Good: the same assertion after the page has had a chance to roll back, red as soon as the rollback stops waiting.
 
 ## Unit and integration
