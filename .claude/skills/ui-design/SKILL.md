@@ -23,13 +23,13 @@ Before drawing, find how other products solve the same problem — what the rese
 
 ## 4. Options
 
-Draw `design/mockup/mockup-<area>.html` as `design/README.md` › Mockups says.
+Draw `design/mockup/mockup-<area>.html` as `design/README.md` › Mockups says, its decisions tab included. After pushing, give the owner the mockup's link in your reply (AGENTS.md › UI Workflow).
 
 Rewrite the tracker item to say what the design does. When the owner asks for the PR (AGENTS.md › Version Control), its description opens with the mockup's link, and the questions the owner has to decide come under it.
 
 ## 5. Review rounds
 
-The owner answers on the PR or in a local session, and often decides on seeing — "draw it and let me look", "take it out and let me see" — so answer a doubt with a drawing, not an argument. Each round: change the mockup, push, answer each point, and log the round (`reviews/AGENTS.md`). When a design or a module counts as decided is in `design/README.md` › Mockups; once it does, the tracker item says decided.
+The owner answers on the PR or in a local session, and often decides on seeing — "draw it and let me look", "take it out and let me see" — so answer a doubt with a drawing, not an argument. Each round: change the mockup and its decisions tab, push, give the owner its link, answer each point, and log the round in `reviews/pr-<NNN>.md` (`reviews/AGENTS.md`), a round the owner gives in the session's chat included. A pick is not approval: when a design or a module counts as decided is in `design/README.md` › Mockups; once it does, the tracker item says decided.
 
 ## 6. Handoff
 
@@ -37,4 +37,4 @@ The decided mockup and the review log are the handoff: together they say what wa
 
 ## After the design is decided
 
-The `write-spec` skill writes the design's spec items next, and the implementation follows from `main` (AGENTS.md › UI Workflow).
+The `write-spec` skill writes the design's spec items next, and the implementation follows from `main` (AGENTS.md › UI Workflow). When the owner asks for the spec and the build to be handed off, the `design-handoff` skill takes it from here instead.

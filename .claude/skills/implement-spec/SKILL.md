@@ -17,9 +17,11 @@ The scope is the spec: the items still marked *(pending)* or *(removing)* on the
 
 ## 2. Plan
 
-For each item, decide before writing it:
+First the size. Count the items to build, the pending ones and the ones to remove. With more than 30, stop before writing anything and ask the owner whether to split the build. Put a proposed split in the question: which areas go into which PR (the data layer, a column, a modal), in what order, with the journeys in the last PR since they cross every area. Then build what the owner chooses, whether that is one PR or several. With 30 or fewer, the build is one PR. In a design handoff, the build is one PR either way (`design-handoff` skill). A harness change the build needs, such as a new test layer, comes first, in a PR of its own.
 
-- the layer, or layers, that hold it (`test/README.md` › Which layer);
+Then, for each item, decide before writing it:
+
+- the layer, or layers, that hold it (`test/README.md` › Which layer). When no layer fits, stop there and raise it with the owner;
 - which items share a test (`test/README.md` › Spec IDs);
 - the data it needs: a new state usually means a new fixture in the scenarios' `fixtures.ts`, which the Design Console and the component tests share.
 
@@ -37,14 +39,20 @@ A journey's e2e test runs with `npx playwright test e2e/<page>.spec.ts`. Sync th
 ## 4. Review
 
 1. Run the checks in AGENTS.md › Version Control › Before every push, `npm run test:e2e` included.
-2. Spawn the `implement-spec-reviewer` agent with its brief: the spec's path, the IDs this change built and removed, the mockup's path, and the base to diff against.
-3. Fix each FAIL and run the reviewer again, three passes at most. What still fails after the third pass is left as it is and goes into the report. For an UNSURE, run the check it names yourself (break the line it names, see the test it names turn red), then put the code back. A FAIL you think is wrong goes to the owner with both readings.
-4. When AGENTS.md › UI Workflow calls for a browser check, spawn `ui-verifier` with its own brief. The two reviews stay separate.
+2. Check first what reviewers keep finding, each against its rule: every assertion was broken once and turned red (`test/README.md` › Every test); each item is held in its layer (› Which layer). Keep a list of the breaks as you make them: the line changed, the test run, and that it turned red. The reviewer reads this list and runs nothing, so a break that isn't on it wasn't made.
+3. Spawn the `implement-spec-reviewer` agent with its brief: the spec's path, the IDs this change built and removed, the mockup's path, the base to diff against, the checks step 1 ran with their results, and the list of breaks from step 2.
+4. Act on the report:
+   - An item's FAIL: fix it, then search the whole diff for the same mistake and fix every instance, not only the lines the reviewer named.
+   - An UNSURE: run the check it names yourself (break the line it names, see the test it names turn red), then put the code back. A test that turned red settles it; one that didn't is fixed like a FAIL.
+   - A rule finding: fix it everywhere the pattern appears in the diff, and show it gone with `npm run lint` or a search. It needs no new round.
+   - A FAIL you think is wrong: it goes to the owner with both readings.
+5. When an item failed, or an UNSURE's check showed a test that can't fail, review again, narrowly: continue the same reviewer agent with a message (its agent ID, through `SendMessage`) naming those IDs and the fixes. Where it can't be continued, spawn a fresh one whose brief names only those IDs and the commit last reviewed. A change gets three rounds at most, counted from its first; rebuilding its tests doesn't start the count again. What still fails after the third goes into the report.
+6. When AGENTS.md › UI Workflow calls for a browser check, spawn `ui-verifier` with its own brief. The two reviews stay separate.
 
 ## 5. Report
 
 Update the docs Before every push asks for. Then report to the owner, and put in the PR description:
 
 - the items built and removed, by ID;
-- the reviewers' verdicts, pass by pass, and what still fails after the last one;
+- the reviewers' verdicts, round by round, and what still fails after the last one;
 - each decision you made on behaviour no item states, and what the reviewer listed as unspecified, for the owner to keep or turn down. One the owner keeps becomes a spec item with a test; one turned down comes out of the code.
