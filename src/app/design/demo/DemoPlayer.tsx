@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {ArrowPathIcon, PauseIcon, PlayIcon} from '@heroicons/react/24/outline';
+import {REDUCED_MOTION_QUERY} from '@/utils/motion';
 import {DEMO_IN_VIEW_RATIO, DemoCut, type Demo} from './constants';
 
 /** Where the video is: on its poster, started (playing or paused), at its
@@ -36,8 +37,6 @@ const CUT_FRAME: Record<DemoCut, {aspect: string; corner: string}> = {
   [DemoCut.DESKTOP]: {aspect: 'aspect-[16/10]', corner: 'right-3 bottom-3'},
   [DemoCut.MOBILE]: {aspect: 'aspect-[4/5]', corner: 'right-2.5 bottom-2.5'},
 };
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const subscribeToReducedMotion = (onChange: () => void) => {
   const query = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -216,7 +215,7 @@ export const DemoPlayer = ({demo, cut}: DemoPlayerProps) => {
         disablePictureInPicture
         disableRemotePlayback
         controlsList="nofullscreen nodownload noremoteplayback"
-        preload="auto"
+        preload="none"
         onPlaying={() => setPhase(Phase.STARTED)}
         onEnded={handleEnded}
         onError={() => setPhase(Phase.FAILED)}

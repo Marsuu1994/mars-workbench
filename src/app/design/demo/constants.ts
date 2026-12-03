@@ -30,6 +30,9 @@ export const DEMOS_DESCRIPTION = 'Short videos of Mars Workbench in real use';
 export const DEMOS_BACK_LABEL = 'Design Console';
 export const DEMO_TABS_LABEL = 'Demos';
 
+/** For a demo's length in minutes and seconds (0:34). */
+export const SECONDS_PER_MINUTE = 60;
+
 /** The player starts a video once this share of it is in the window. */
 export const DEMO_IN_VIEW_RATIO = 0.5;
 

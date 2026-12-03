@@ -9,7 +9,7 @@ import {UiTab} from './tabs/UiTab';
 import {ApplicationTab} from './tabs/ApplicationTab';
 import {DomainTab} from './tabs/DomainTab';
 import {ConsoleLinkCard} from './ConsoleLinkCard';
-import {DEMOS_HREF, DEMOS_TITLE} from './demo/constants';
+import {DEMOS_DESCRIPTION, DEMOS_HREF, DEMOS_TITLE} from './demo/constants';
 import {
   GALLERY_TITLE_ACCENT,
   GALLERY_TITLE_REST,
@@ -18,7 +18,6 @@ import {
   SCENARIOS_HREF,
   SCENARIOS_CARD_TITLE,
   SCENARIOS_CARD_NOTE,
-  DEMOS_CARD_NOTE,
 } from './constants';
 
 export const DesignGallery = () => {
@@ -47,7 +46,7 @@ export const DesignGallery = () => {
       <ConsoleLinkCard
         href={DEMOS_HREF}
         title={DEMOS_TITLE}
-        note={DEMOS_CARD_NOTE}
+        note={DEMOS_DESCRIPTION}
         icon={PlayCircleIcon}
       />
     </nav>

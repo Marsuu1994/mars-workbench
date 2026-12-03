@@ -1,6 +1,7 @@
 // Spec: design/specs/design-console.md
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
-import {cdp, commands, page, userEvent} from 'vitest/browser';
+import {commands, page, userEvent} from 'vitest/browser';
+import {setReducedMotion} from '../../../../test/component/reducedMotion';
 import {renderPage} from '../../../../test/component/renderPage';
 import {
   endVideo,
@@ -25,14 +26,6 @@ const FADE_DONE_MS = 250;
 const PRESS_SETTLE_MS = 250;
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-/** Chromium's reduced-motion setting, as the user's system would set it. */
-const setReducedMotion = (isReduced: boolean) =>
-  cdp().send('Emulation.setEmulatedMedia', {
-    features: [
-      {name: 'prefers-reduced-motion', value: isReduced ? 'reduce' : ''},
-    ],
-  });
 
 const renderPlayer = () => renderPage(<DemosPage demos={[DEMO]} />);
 

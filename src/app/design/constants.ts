@@ -62,7 +62,6 @@ export const SCENARIOS_HREF = '/design/scenarios';
 export const SCENARIOS_CARD_TITLE = 'Scenarios';
 export const SCENARIOS_CARD_NOTE =
   'Real pages with fixture data, state by state';
-export const DEMOS_CARD_NOTE = 'Short videos of Mars Workbench in real use';
 export const SCENARIO_HREFS = {
   board: '/design/scenarios/board',
   priorities: '/design/scenarios/priorities',

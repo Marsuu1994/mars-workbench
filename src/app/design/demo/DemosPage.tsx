@@ -13,11 +13,10 @@ import {
   DEMOS_DESCRIPTION,
   DEMOS_TITLE,
   DemoCut,
+  SECONDS_PER_MINUTE,
   type Demo,
 } from './constants';
 import {DESIGN_CONSOLE_HREF} from '../constants';
-
-const SECONDS_PER_MINUTE = 60;
 
 /** A demo's length in minutes and seconds: 34 → 0:34. */
 const formatLength = (seconds: number) =>

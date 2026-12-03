@@ -1,6 +1,6 @@
 // Spec: design/specs/board.md
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {cdp, commands, page, userEvent} from 'vitest/browser';
+import {commands, page, userEvent} from 'vitest/browser';
 import {updateTaskStatusAction} from '@/actions/taskActions';
 import type {TaskItem} from '@/lib/db/tasks';
 import type {BoardData} from '@/types/board';
@@ -12,6 +12,7 @@ import {
   SCENARIO_PLAN,
   SCENARIO_PROJECTS,
 } from '@/app/design/scenarios/board/fixtures';
+import {setReducedMotion} from '../../../../test/component/reducedMotion';
 import {renderPage} from '../../../../test/component/renderPage';
 import {BoardPage} from './BoardPage';
 import {RING_ARC_GAP} from './day-rings/constants';
@@ -121,14 +122,6 @@ const MOBILE_VIEWPORT = {width: 390, height: 844};
 
 const useMobileWidth = () =>
   page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
-
-/** Chromium's reduced-motion setting, as the user's system would set it. */
-const setReducedMotion = (isReduced: boolean) =>
-  cdp().send('Emulation.setEmulatedMedia', {
-    features: [
-      {name: 'prefers-reduced-motion', value: isReduced ? 'reduce' : ''},
-    ],
-  });
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
