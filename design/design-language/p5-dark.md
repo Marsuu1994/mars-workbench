@@ -175,6 +175,7 @@ The board's finishing motion (`fx-juice-*`, `fx-toss`, `fx-slide`, `fx-fade-out`
 `fx-ring-*`, `fx-done-in`, `fx-arm`, `fx-press`) has no skin of its own: it plays
 as in the HUD skin, in this theme's colours. One rule keeps it so: a held sticker
 card still shrinks (`fx-press`), which its hover pop would otherwise outrank.
+`fx-fade-in` has no skin of its own either.
 
 ### New utilities (p5-dark only)
 

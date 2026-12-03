@@ -55,7 +55,14 @@ export const GALLERY_TAB_LABELS = [
 export const SCENARIO_SCREEN_HEIGHT = 'h-[800px]';
 export const SCENARIO_PAGE_MIN_HEIGHT = 'min-h-[800px]';
 
+export const DESIGN_CONSOLE_HREF = '/design';
 export const SCENARIOS_HREF = '/design/scenarios';
+
+/** The gallery's ways in to the console's other pages (ENTRY-1). */
+export const SCENARIOS_CARD_TITLE = 'Scenarios';
+export const SCENARIOS_CARD_NOTE =
+  'Real pages with fixture data, state by state';
+export const DEMOS_CARD_NOTE = 'Short videos of Mars Workbench in real use';
 export const SCENARIO_HREFS = {
   board: '/design/scenarios/board',
   priorities: '/design/scenarios/priorities',

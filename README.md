@@ -29,7 +29,7 @@ One command from a fresh checkout and every day after: it skips what is already 
   - [mockup/](./design/mockup) — mockups of designs not yet fully implemented
 - [experiments/](./experiments/README.md) — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
 - [reviews/](./reviews/README.md) — the owner's code reviews, one file per PR: what each comment caught and how it ended
-- Implemented UI is documented in-app at `/design` — layer-tabbed component gallery + per-feature scenario pages
+- Implemented UI is documented in-app at `/design` — layer-tabbed component gallery, per-feature scenario pages, and short demo videos of the app in real use
 - This README holds the app-wide **Current State**; what changed and when lives in the git history and PR descriptions
 
 ### How docs are split (target state)
@@ -90,5 +90,9 @@ What you can do in the app today, page by page. How it is built lives in [design
 - Settings has the theme (Sora light, Sora dark or P5 dark) and sign out.
 - Works on phones and installs as an app.
 - When Claude connects, a consent page shows what it is asking for and lets you approve or deny it.
+
+### Design Console
+
+- `/design` is public, signed in or not: the components with sample data, page by page, and a Demos page of short videos of the app in real use, each played once as you scroll to it.
 
 Open items: see [design/tracker.md](./design/tracker.md).
