@@ -53,7 +53,7 @@ How each motion looks (what moves, for how long) is its `fx-*` utility's, in `de
   - where there was no button: once the video starts (**Pause**), and when it waits for a press from the start (**Play**, PL-7).
   - at the end: when the video has played to its end and **Pause** gives way to **Replay**.
 
-  A press on the button isn't animated: when **Pause** turns into **Play** or back, or **Replay** into **Pause**, the icon changes at once. Under reduced motion the button always appears at once.
+  A press doesn't fade the button in again: when **Pause** turns into **Play** or back, or **Replay** into **Pause**, the icon changes at once (the press still shrinks the button, FX-2). Under reduced motion the button always appears at once.
 - *(pending)* **FX-2** Pressing the corner button shrinks it a little for as long as it is held, with `fx-press`, and it comes back when it is let go. Under reduced motion it doesn't shrink.
 
 ## Actions
