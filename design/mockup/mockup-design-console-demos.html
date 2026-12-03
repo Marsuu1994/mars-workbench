@@ -293,8 +293,8 @@
     <div class="eyebrow">Mockup · Design Console · Demos</div>
     <h1>Design Console 的 Demos 页：入口、页面、播放器</h1>
     <p>在 Design Console 加一个公开的 <b>/design/demo</b>，放 Mars Workbench 的 demo 视频。现在只有一个：mars-video <b>v1.1.0</b> 的 MCP planning flow（33.7 秒，desktop cut 16:10、mobile cut 4:5）；以后会有好几个。播放照 mars-portfolio 的做法（半个进入视野才开始、滑走暂停、只播一次），再加一个角落的暂停按钮。画面里的视频是 v1.1.0 压成 640 宽的预览，真的能播；实现时用原片。</p>
-    <p><b>第 2 轮</b>：owner 选了入口 <b>E2</b>（header 下面两张链接卡）、多个 demo 用 <b>C</b>（tab 切换）、播放器 <b>P2</b>（角落 Pause / Play / Replay）、<b>V1</b>（跟着宽度选 cut），视频文件放 <code>public/</code>。这里只留选中的方案，没选的在第 1 轮的 commit 里。「给 spec · 问题」tab 列了还要 owner 回答的问题。</p>
-    <span class="status">第 2 轮 · 2026-12-03 · 方案已选，等 owner 看过后定稿</span>
+    <p><b>定稿</b>：入口 <b>E2</b>（header 下面两张链接卡）、多个 demo 用 <b>C</b>（tab 切换）、播放器 <b>P2</b>（角落 Pause / Play / Replay）、<b>V1</b>（跟着宽度选 cut），视频文件放 <code>public/</code>，文案和角落按钮的细节照画的。每一轮选了什么、去掉了什么，见「决策」tab。</p>
+    <span class="status">final version · decided 2026-12-03 · 定稿</span>
   </div>
   <div class="seg" id="theme-seg" aria-label="Theme">
     <button type="button" data-theme-pick="mars-dark" class="on">Sora dark</button>
@@ -306,7 +306,7 @@
 <!-- ═══════════════════════ A · 入口 ═══════════════════════ -->
 <section class="screen on" id="s-entry">
   <div class="decision">
-    <h2>A · 入口：header 下面两张链接卡（选了 E2）</h2>
+    <h2>A · 入口：header 下面两张链接卡（E2）✓</h2>
     <p>/design/demo 本来就是公开的：<code>src/proxy.ts</code> 放行 <code>/design</code> 下的所有路径，不用登录。入口用两张链接卡，Scenarios 和 Demos 并列，放在 gallery 的 header 和 tab 之间（第 1 轮里的 E1 header 按钮、E3 放进 Scenarios 页没选）。</p>
   </div>
 
@@ -320,7 +320,7 @@
   </div>
 
   <div class="option">
-    <div class="opt-head"><h3>After · E2 · header 下面两张链接卡</h3><span class="tag rec">选了</span></div>
+    <div class="opt-head"><h3>After · E2 · header 下面两张链接卡</h3><span class="tag rec">定稿</span></div>
     <div class="note">
       <ul>
         <li><span class="add">加</span>：header 和 tab 之间两张卡：<code>Scenarios</code>（RectangleStackIcon）和 <code>Demos</code>（PlayCircleIcon），卡的样式取 Scenarios 页的索引卡（图标块、标题、一行说明、右边的箭头）。桌面并排各占一半，手机竖排。</li>
@@ -340,12 +340,12 @@
 <!-- ═══════════════════════ B · Demo 页 ═══════════════════════ -->
 <section class="screen" id="s-page">
   <div class="decision">
-    <h2>B · /design/demo：一页，好几个 demo 时用 tab 切换（选了 C）</h2>
+    <h2>B · /design/demo：一页，好几个 demo 时用 tab 切换（C）✓</h2>
     <p>Before：没有这个页面（新页面）。第 1 轮里的 A（一页往下排）、B（目录 + 每个 demo 一页）没选。画两种数据并排：<b>现在 1 个 demo</b>，和<b>以后 3 个</b>（后两个是占位，橙色虚线框，标题和时长都是占位）。窗口里能滚动，视频半个进入视野就开始播。</p>
   </div>
 
   <div class="option">
-    <div class="opt-head"><h3>After · C · 一页，用 tab 切换</h3><span class="tag rec">选了</span></div>
+    <div class="opt-head"><h3>After · C · 一页，用 tab 切换</h3><span class="tag rec">定稿</span></div>
     <div class="note">
       <ul>
         <li><span class="add">加</span>：页面外壳取 Scenarios 页的 header：<code>← Design Console</code>（回 /design）、标题 <code>Demos</code>、一行说明 <code>Short videos of Mars Workbench in real use</code>；宽度取 gallery 的 max-w-5xl，让视频够大（桌面 944px 宽，chat 的字能读）。</li>
@@ -371,7 +371,7 @@
 <!-- ═══════════════════════ C · 播放器 ═══════════════════════ -->
 <section class="screen" id="s-player">
   <div class="decision">
-    <h2>C · 播放器：照 portfolio，加一个角落按钮（选了 P2、V1）</h2>
+    <h2>C · 播放器：照 portfolio，加一个角落按钮（P2、V1）✓</h2>
     <p><b>照 mars-portfolio（已经在那边定档，spec DEMO-1…10）：</b></p>
     <ul>
       <li>宽度 768px（app 的 <code>md</code>）及以上放 desktop cut（16:10，电脑 + 手机）；以下放 mobile cut（4:5，只有手机）。portfolio 的分界是它自己的 900px，这里用 app 的。</li>
@@ -387,7 +387,7 @@
   <div class="option">
     <div class="opt-head"><h3>每个状态长什么样</h3></div>
     <div class="note">从左到右：等待 → 播放中 → 暂停 → 播完 → 减少动效 → 加载失败；先 desktop cut 再 mobile cut。图是静态的；下面「试一下」是真的播放器。</div>
-    <div class="sub-cap">P2 · 角落一个按钮：Pause / Play / Replay <span class="tag rec" style="margin-left:6px">选了</span></div>
+    <div class="sub-cap">P2 · 角落一个按钮：Pause / Play / Replay <span class="tag rec" style="margin-left:6px">定稿</span></div>
     <div class="states" data-states data-cut="desktop"></div>
     <div class="states m" data-states data-cut="mobile" style="margin-top:14px"></div>
     <div class="note" style="margin-top:12px">
@@ -510,8 +510,8 @@
 <!-- ═══════════════════════ 给 spec ═══════════════════════ -->
 <section class="screen" id="s-spec">
   <div class="decision">
-    <h2>给 spec 的想法和还要 owner 回答的问题</h2>
-    <p>mockup 只定样子；下面是这个设计牵涉到的行为和事实，留给写 spec 的时候定（design/README.md › Mockups）。第 1 轮的五个问题（入口、页面结构、暂停控件、宽屏看 mobile cut、文件放哪）owner 已经回答。</p>
+    <h2>给 spec 的想法和 owner 的回答</h2>
+    <p>mockup 只定样子；下面是这个设计牵涉到的行为和事实，留给写 spec 的时候定（design/README.md › Mockups）。所有问题 owner 都已经回答（第 2、3 轮），见下面和「决策」tab。</p>
   </div>
   <div class="grid-cards">
     <div class="card"><h4>1 · 路由已经是公开的</h4>
@@ -534,7 +534,7 @@
       demo 不是 fixture，也不渲染真组件，所以不进 gallery 的 tab，也不进 Scenarios。<code>src/app/design/README.md</code> 要加一段：Demos 是什么、加一个 demo 要做什么（拷文件、截 poster、加一条数据）。</div>
   </div>
 
-  <div class="sub-cap">还要 owner 回答的问题</div>
+  <div class="sub-cap">问过 owner 的问题，和回答</div>
   <div class="grid-cards">
     <div class="card"><h4>Q1 · spec 放在哪</h4>
       Design Console 没有自己的 spec：<code>design/specs/</code> 是一个产品页面一份（board、plan、priorities、projects、dump、auth，加上 shared、mcp），console 怎么工作写在 <code>src/app/design/README.md</code>，那是规则，不是带 ID、由测试守着的 spec 条目。可选：
@@ -542,7 +542,8 @@
         <li><b>新建 <code>design/specs/design-console.md</code></b>（spec v2）：只写这次的设计，gallery 的两张入口卡和 Demos 页；console 其余部分（gallery 的 tab、scenarios）不进 spec，还是 README 管。每条由测试守着，<code>check:spec</code> 会查。</li>
         <li><b>不写 spec</b>：行为写进 README，只靠组件测试和 e2e；<code>check:spec</code> 不管它。</li>
       </ul>
-      推荐新建 spec：Demos 页对外公开、有播放器的状态，和产品页面一样值得一条条写清楚、由测试守着。</div>
+      推荐新建 spec：Demos 页对外公开、有播放器的状态，和产品页面一样值得一条条写清楚、由测试守着。
+      <p><b>回答（第 3 轮）</b>：新建 <code>design/specs/design-console.md</code>，只写这次新加的：两张入口卡和 Demos 页（含播放器）。console 其余部分的 spec 是 tracker 里的另一项，以后再写。</p></div>
     <div class="card"><h4>Q2 · 文案</h4>
       <ul>
         <li>两张入口卡的说明：<code>Real pages with fixture data, state by state</code> / <code>Short videos of Mars Workbench in real use</code></li>
@@ -550,24 +551,63 @@
         <li>demo 标题 <code>Plan a week with Claude</code>，两行说明 <code>Plan the week with Claude through the MCP tools</code> / <code>Then work through today on the board</code></li>
         <li>caption 沿用 portfolio 那句</li>
       </ul>
-      都可以改。</div>
+      都可以改。
+      <p><b>回答（第 3 轮）</b>：照画的。</p></div>
     <div class="card"><h4>Q3 · tab 上写什么</h4>
-      现在 tab 上写的就是 demo 标题，所以标题越短越好；三个以上时手机上会折行（B tab 的手机画面）。另一个做法是每个 demo 另起一个两三个词的短名专门当 tab 名，但那样一个 demo 有两个名字。推荐只用标题，写短一点。</div>
+      现在 tab 上写的就是 demo 标题，所以标题越短越好；三个以上时手机上会折行（B tab 的手机画面）。另一个做法是每个 demo 另起一个两三个词的短名专门当 tab 名，但那样一个 demo 有两个名字。推荐只用标题，写短一点。
+      <p><b>回答（第 3 轮）</b>：只用标题。</p></div>
     <div class="card"><h4>Q4 · 角落按钮的两个细节</h4>
       <ul>
         <li>按了 Pause 之后，滑走再滑回来不自己接着播（画的是这样）。</li>
         <li>播完只有角落的小 Replay，没有 portfolio 那样中间的大按钮（画的是这样）。</li>
       </ul>
-      两条都照画的做，还是要改？</div>
+      两条都照画的做，还是要改？
+      <p><b>回答（第 3 轮）</b>：两条都照画的。</p></div>
     <div class="card"><h4>Q5 · 定稿</h4>
-      上面没问题的话，说一声定稿，mockup 就标成 decided，接着写 spec。</div>
+      上面没问题的话，说一声定稿，mockup 就标成 decided，接着写 spec。
+      <p><b>回答（第 3 轮）</b>：定稿。</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 决策 ═══════════════════════ -->
+<section class="screen" id="s-decisions">
+  <div class="decision">
+    <h2>决策：每一轮选了什么、去掉了什么</h2>
+    <p>新的一轮在最上面。mockup 只留选中的方案；去掉的方案在这里记着它们是什么，画面在第 1 轮的 commit 里（<code>5990de9</code>）。每一轮也记在这个 PR 的 review log（<code>reviews/</code>）里。</p>
+  </div>
+  <div class="grid-cards">
+    <div class="card"><h4>第 3 轮 · 2026-12-03 · 定稿</h4>
+      <ul>
+        <li><b>定稿</b>：owner 说「定稿」，整个设计（A、B、C 三个 tab）decided。</li>
+        <li><b>spec 放哪（Q1）</b>：新建 <code>design/specs/design-console.md</code>（spec v2），只写这次新加的：gallery 的两张入口卡和 Demos 页（含播放器）。console 其余部分（gallery 的 tab、scenarios）的 spec 加成 tracker 里的一项，以后再写。</li>
+        <li><b>文案（Q2）、tab 名（Q3）、角落按钮的两个细节（Q4）</b>：owner 没改，照画的定：文案就是画面上的；tab 上写 demo 标题；按了 Pause 滑走再滑回来不自己接着播；播完只有角落的 Replay。</li>
+        <li><b>tracker</b>：这个功能本身不加 tracker 项（第 2 轮 owner 说的）。</li>
+        <li><b>还开着的</b>：没有。spec 和实现交给 design-handoff 的两个子 session。</li>
+      </ul></div>
+    <div class="card"><h4>第 2 轮 · 2026-12-03 · 选方案</h4>
+      <ul>
+        <li><b>入口选 E2</b>（header 下面两张链接卡，Scenarios 和 Demos 并列）。去掉：E1 header 右上加一个 Demos 按钮（第 1 轮推荐的）、E3 放进 Scenarios 页（demo 不是 scenario，入口多一层）。owner 没说理由。</li>
+        <li><b>多个 demo 选 C</b>（一页，用 gallery 同款 TabBar 切换，<code>?demo=</code> 记住选中的）。去掉：A 一页往下排（第 1 轮推荐的；demo 多了页面会很长）、B 目录 + 每个 demo 一页（多一层点击）。</li>
+        <li><b>播放器选 P2</b>（角落 Pause / Play / Replay 按钮）。去掉：P1 照搬 portfolio，只有中间的 Play / Replay，播放中没法暂停（WCAG 2.2.2）。</li>
+        <li><b>宽屏看哪个 cut 选 V1</b>（跟着宽度选，跨过 md 断点换 cut）。去掉：V2 加一个 Desktop · Phone 切换，让宽屏也能看 mobile cut。</li>
+        <li><b>视频文件放 public/</b>（和 portfolio 一样进 git）。去掉：Vercel Blob（要 token 和上传）、Git LFS（要开 Vercel 设置，有流量额度）。</li>
+        <li><b>tracker</b>：owner 说这个功能不加 tracker 项，第 1 轮加的那行删掉了。</li>
+        <li><b>owner 问</b>：Design Console 有没有自己的 spec？没有，于是加了 Q1。</li>
+      </ul></div>
+    <div class="card"><h4>第 1 轮 · 2026-12-03 · 初稿</h4>
+      <ul>
+        <li>四个决定，每个画了几种方案并排：入口 E1 / E2 / E3（推荐 E1）、页面结构 A / B / C（推荐 A）、暂停控件 P1 / P2（推荐 P2）、宽屏看 mobile cut V1 / V2（推荐 V1）。</li>
+        <li>文件放哪：public/（推荐）、Vercel Blob、Git LFS。</li>
+        <li>播放行为照 mars-portfolio 的 DEMO-1…10；研究 tab 看了别的产品怎么放静音的产品 demo。</li>
+      </ul></div>
   </div>
 </section>
 
 <nav class="seg screen-nav" id="screen-nav" aria-label="Mockup tabs">
-  <button type="button" data-screen="s-entry" class="on">A · 入口</button>
-  <button type="button" data-screen="s-page">B · Demo 页</button>
-  <button type="button" data-screen="s-player">C · 播放器</button>
+  <button type="button" data-screen="s-entry" class="on">A · 入口 ✓</button>
+  <button type="button" data-screen="s-page">B · Demo 页 ✓</button>
+  <button type="button" data-screen="s-player">C · 播放器 ✓</button>
+  <button type="button" data-screen="s-decisions">决策</button>
   <button type="button" data-screen="s-research">研究</button>
   <button type="button" data-screen="s-spec">给 spec · 问题</button>
 </nav>
