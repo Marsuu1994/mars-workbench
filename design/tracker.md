@@ -179,6 +179,7 @@ How agents work on this repository: the experiments under `experiments/` (rules 
 
 ### Medium
 
+- [ ] Design Console demos — a public `/design/demo` page for Mars Workbench's demo videos, reached from the console, playing each demo's desktop or phone cut as mars-portfolio does; mars-video's MCP planning cut (v1.1.0) first, more later. Mockup `design/mockup/mockup-design-console-demos.html`, round 1: the entry, the page's layout for several demos, a pause control and a phone-cut switch wait on the owner's picks
 - [ ] Pull the kind colours apart — one-off blue and project-step purple are too close (ΔE 14.4 for normal vision, 6.1 for deutan); fine on a card's 3 px edge, easy to confuse on the board's 30 px rings (PR #115 mockup Ideas 1; `design/design-language/`)
 - [ ] Components the React Compiler skips — `reactCompiler` is on, but when the compiler meets syntax it can't handle yet it leaves that component alone without a word, and the component ships with no memoization. Two client components are skipped on `main` (2026-11-19; `BoardPage` compiles since the board's tap-to-complete PR); nothing behaves wrongly, and the cost hasn't been measured
   - `ConfirmButton` and `InlineConfirmButton`: a `try … finally` with no `catch`
