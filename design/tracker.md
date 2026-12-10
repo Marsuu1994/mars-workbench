@@ -136,6 +136,9 @@ How agents work on this repository: the experiments under `experiments/` (rules 
 
 ### Future
 
+- [ ] MCP tool to write dump entries — Claude adds a batch of the user's notes to the dump, so scattered notes don't have to be typed into the composer one at a time; until then they go in by hand-written SQL (owner, 2026-12-10)
+  - Open questions: whether an entry may carry its original date (not later than now) so it lands on its own day in the feed; whether Claude also gets a read tool to check for duplicates first, since entries can't be deleted yet; whether Claude lists how it split the notes before it writes
+  - `mcp.md` and `dump.md` are legacy docs, which can't grow, so `mcp.md` moves to spec v2 first (`design/specs/README.md` › Legacy docs)
 - [ ] Entry edit + delete (V1 is append-only)
 - [ ] Full-text search across entries
 - [ ] PWA "New entry" shortcut / share-target for one-tap capture from the home screen
