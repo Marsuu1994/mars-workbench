@@ -63,7 +63,7 @@ a keyframe, and the build ships the keyframe empty, so the utility mixes the col
 in a variable and the keyframe reads it (`npm run check:themes`). They live in
 `@layer components` — any Tailwind utility can override their properties. Loops
 animate opacity/transform only (composite-friendly); `prefers-reduced-motion`
-disables them, and the board's motion with them, except `fx-fade-out`.
+disables them, and the board's motion and `fx-fade-in` with them, except `fx-fade-out`.
 
 | Utility | Use | Where it's applied |
 | --- | --- | --- |
@@ -92,12 +92,13 @@ disables them, and the board's motion with them, except `fx-fade-out`.
 | `fx-toss` | 300ms flight of the completion copy along an arc into today's ring (`--fx-toss-x/y` the landing offset, `--fx-toss-cy` the arc's height); the easing is baked into the keyframes | completion copy |
 | `fx-slide` | 240ms slide up of the cards that were below a tossed one, from `--fx-slide-from` | Todo cards |
 | `fx-fade-out` | 150ms fade of a completed card under reduced motion, in place of the juice and toss — the one board motion kept in the reduced-motion list on purpose | Todo cards |
+| `fx-fade-in` | 150ms fade in of something small appearing where it will rest; under reduced motion it appears at once | the Design Console demo player's corner button |
 | `fx-ring-grow` | 500ms transition of a ring's arcs to their new lengths | `DayRingGraphic` |
 | `fx-ring-tick` | Today's cell gives one small jump when a card is finished | today's `DayCell` |
 | `fx-ring-close` (+ `fx-ring-svg`, `fx-ring-check`, `fx-ring-spark`) | Today's ring closing: the ring turns once (700ms), its ✓ draws itself, and sparks fly out in the shares of the day's done kinds (`--fx-spark-angle`, `--fx-spark-color`); sparks are invisible outside it | today's `DayCell`, `DayRingGraphic` |
 | `fx-done-in` | 900ms on a card landing at the top of Done, once: it starts fully lit inside a success frame and glow (`--fx-done-in-glow`), and dims into Done's look | `DoneCard` |
 | `fx-arm` (+ `fx-arm-mark`, `fx-arm-word`) | A selected Todo card's round mark grows into the filled ✓ (150ms transition) and **Complete** comes in beside it | `TodoCardAction` |
-| `fx-press` | Shrinks a pressable surface a little while it's held (`--fx-press-scale`, 0.985 by default) | Todo cards, day cells |
+| `fx-press` | Shrinks a pressable surface a little while it's held (`--fx-press-scale`, 0.985 by default) | Todo cards, day cells, the demo player's corner button |
 | `fx-countdown` | Clock bar draining over `--fx-countdown-ms`; its `animationend` is the dismissal. Holds while its host is hovered and inside `data-time="frozen"` (scenario frames, gallery specimens); deliberately kept out of the reduced-motion list | `Toast` |
 | `fx-nav-rail` | Luminous active-nav left rail | sidebar active item |
 | `fx-quadrant` + `fx-q-{error,primary,warning,neutral}` + `fx-q-{tl,tr,bl,br}` | Per-quadrant corner bloom keyed to semantic hue | priority matrix |

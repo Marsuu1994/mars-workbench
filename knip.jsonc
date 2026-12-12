@@ -2,6 +2,8 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   // An export its own file still uses isn't dead code.
   "ignoreExportsUsedInFile": true,
+  // Claude Code runs these from .claude/settings.json, which knip can't read.
+  "entry": [".claude/hooks/*.mjs"],
   // Registered by URL (ServiceWorkerRegistrar), never imported.
   "ignore": ["public/sw.js"],
   "ignoreDependencies": [
