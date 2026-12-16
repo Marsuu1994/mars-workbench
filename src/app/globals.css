@@ -939,6 +939,10 @@ body {
   .fx-fade-out {
     animation: fx-fade-out 0.15s linear forwards;
   }
+  /* Something small appearing: it fades in where it will rest */
+  .fx-fade-in {
+    animation: fx-fade-in 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
   /* A ring's arcs, growing or shrinking to their new lengths */
   .fx-ring-grow {
     transition:
@@ -1587,6 +1591,11 @@ body {
     opacity: 0;
   }
 }
+@keyframes fx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes fx-ring-tick {
   40% {
     transform: scale(1.08);
@@ -1657,6 +1666,7 @@ body {
   .fx-ring-close .fx-ring-svg,
   .fx-ring-close .fx-ring-check path,
   .fx-done-in,
+  .fx-fade-in,
   .fx-arm .fx-arm-word {
     animation: none;
   }
