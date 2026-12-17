@@ -21,6 +21,7 @@ When the decided mockup leaves out a case the items need — a state it doesn't 
 1. **List what the decided mockup shows**, section by section, as `design/specs/README.md` › Writing items from a design › Covers the design sorts it, and set each line beside today's spec. Each line ends up as a new item, a change to a built one, or a question for the owner.
 2. **Write the items** by `design/specs/README.md`: the markers and IDs by Items and IDs, the items themselves by Writing items from a design.
 3. **Run `npm run check:spec`**, and fix the spec until it passes.
+4. **Read the spec once as its reader would**, someone with no coding background, against `design/specs/README.md` and AGENTS.md › Documentation Style, and fix what doesn't read before the reviewer sees it.
 
 ## 3. Review
 
@@ -32,3 +33,5 @@ When the decided mockup leaves out a case the items need — a state it doesn't 
 1. Report to the owner: the items added and marked *(removing)*, by ID, one line each; the reviewer's verdict; and the questions, each with your recommendation.
 2. The spec lands with no code, on the design PR or a spec PR of its own (AGENTS.md › UI Workflow). Rewrite the feature's tracker item to say the spec is written and list the questions still open: the implementing session reads them there.
 3. The implementation starts from `main` with the `implement-spec` skill, from the spec and the mockup, not from this session's context.
+
+In a design handoff, the `design-handoff` skill's Spec session part says where the questions and the implementation go instead.

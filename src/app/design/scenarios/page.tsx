@@ -1,8 +1,6 @@
 import Link from 'next/link';
-import type {ComponentType} from 'react';
 import {
   ArrowLeftIcon,
-  ArrowRightIcon,
   Squares2X2Icon,
   TableCellsIcon,
   PencilSquareIcon,
@@ -10,16 +8,12 @@ import {
   MapIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline';
+import {ConsoleLinkCard, type ConsoleLinkCardProps} from '../ConsoleLinkCard';
 
 /* Scenario index. Each entry is a page that composes real page components
    with fixture data — the screen-level source of truth that replaced the
    per-feature HTML mockups. */
-const SCENARIOS: {
-  href: string;
-  title: string;
-  note: string;
-  icon: ComponentType<{className?: string}>;
-}[] = [
+const SCENARIOS: ConsoleLinkCardProps[] = [
   {
     href: '/design/scenarios/board',
     title: 'Board',
@@ -78,21 +72,8 @@ export default function ScenariosIndexPage() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {SCENARIOS.map(({href, title, note, icon: Icon}) => (
-          <Link
-            key={href}
-            href={href}
-            className="fx-card group flex items-center gap-4 rounded-xl border border-base-content/10 bg-base-100 p-4"
-          >
-            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Icon className="size-5" />
-            </span>
-            <div className="flex-1">
-              <div className="font-semibold">{title}</div>
-              <div className="text-sm text-base-content/50">{note}</div>
-            </div>
-            <ArrowRightIcon className="size-4 text-base-content/30 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+        {SCENARIOS.map(scenario => (
+          <ConsoleLinkCard key={scenario.href} {...scenario} />
         ))}
       </div>
     </div>

@@ -7,6 +7,12 @@ import {MCP_SERVER_INSTRUCTIONS} from '@/mcp/prompts/serverInstructions';
 const mcpHandler = createMcpHandler(registerTools, {
   serverInfo: MCP_SERVER_INFO,
   instructions: MCP_SERVER_INSTRUCTIONS,
+  // The tool list only changes with a deploy, never while the server runs. The
+  // SDK advertises tool list changes by default, so a client opens a
+  // `subscriptions/listen` stream for them, which the server holds open until
+  // Vercel ends it as a timeout after 300 seconds. Saying the list never
+  // changes makes the server acknowledge the stream and close it at once.
+  capabilities: {tools: {listChanged: false}},
 });
 
 /**

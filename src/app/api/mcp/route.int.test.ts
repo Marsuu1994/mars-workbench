@@ -186,6 +186,56 @@ describe('tools/call', () => {
   });
 });
 
+describe('subscriptions/listen', () => {
+  /** How long the test waits for the server to close the stream on its own. */
+  const LISTEN_CLOSE_WAIT_MS = 1_000;
+
+  /** Reads the stream to its end: true when the server closed it before the wait ran out. */
+  const isClosedByServer = async (response: Response) => {
+    const reader = response.body!.getReader();
+    let gaveUp = false;
+    const giveUp = setTimeout(() => {
+      gaveUp = true;
+      void reader.cancel();
+    }, LISTEN_CLOSE_WAIT_MS);
+    while (!(await reader.read()).done);
+    clearTimeout(giveUp);
+    return !gaveUp;
+  };
+
+  // Vercel ends a request after 300 seconds, so a listen stream the server
+  // holds open dies as a timeout error. The tool list only changes with a
+  // deploy, so there is nothing to listen for: the server says so and closes.
+  it('closes a stream that listens for tool list changes at once', async () => {
+    const response = await POST(
+      new Request('http://localhost:3000/api/mcp', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          'mcp-protocol-version': '2026-07-28',
+          'mcp-method': 'subscriptions/listen',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'subscriptions/listen',
+          params: {
+            notifications: {toolsListChanged: true},
+            _meta: {
+              'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+              'io.modelcontextprotocol/clientCapabilities': {},
+            },
+          },
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+
+    expect(await isClosedByServer(response)).toBe(true);
+  });
+});
+
 describe('authentication', () => {
   it('answers 401 to a bearer token that does not verify', async () => {
     const {status} = await sendRpc(

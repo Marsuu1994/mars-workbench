@@ -1,6 +1,6 @@
 # Mars Workbench
 
-A kanban-first personal productivity app: a weekly period planner built around a drag-and-drop kanban board, an Eisenhower priority matrix, and weekly planning with Claude over MCP. Next.js + Supabase (Google OAuth) + Prisma, deployed on Vercel.
+A kanban-first personal productivity app: a weekly period planner built around a kanban board, an Eisenhower priority matrix, and weekly planning with Claude over MCP. Next.js + Supabase (Google OAuth) + Prisma, deployed on Vercel.
 
 ## Getting Started
 
@@ -29,7 +29,7 @@ One command from a fresh checkout and every day after: it skips what is already 
   - [mockup/](./design/mockup) — mockups of designs not yet fully implemented
 - [experiments/](./experiments/README.md) — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
 - [reviews/](./reviews/README.md) — the owner's code reviews, one file per PR: what each comment caught and how it ended
-- Implemented UI is documented in-app at `/design` — layer-tabbed component gallery + per-feature scenario pages
+- Implemented UI is documented in-app at `/design` — layer-tabbed component gallery, per-feature scenario pages, and short demo videos of the app in real use
 - This README holds the app-wide **Current State**; what changed and when lives in the git history and PR descriptions
 
 ### How docs are split (target state)
@@ -48,12 +48,11 @@ What you can do in the app today, page by page. How it is built lives in [design
 
 ### Board
 
-- This week's tasks in two columns, Todo and Done. Drag a card to Done when you finish it.
-- Each card shows what kind of work it is (a habit, a project step or a one-off), where it comes from, and its size.
-- A habit not done on its day expires and stays on the card as a missed dot.
-- The backlog holds the rest of this week's habits and project steps, one card per habit and one per project, each showing what comes next. Pull them onto the board when you are ready. A project's card opens to show the steps behind its next one.
+- A row of rings across the top, one a day: each fills, in the colours of the kinds of work, as that day's tasks get done, and today's closes with a small celebration once Todo is empty. Tap today or a past day to see what was finished that day.
+- Today's tasks in Todo, and on desktop the week's finished ones in Done beside it. Tap a card to select it, then tap its ✓ Complete to finish it: it plays a short flourish and flies into today's ring.
+- One card for every place: what kind of work it is (a habit, a project step or a one-off, with a one-off's quadrant), its title, and a habit's week dots or a project's path. A habit not done on its day expires and stays on its card as a missed dot.
+- The backlog holds the rest of this week's habits and project steps, one card per habit and one per project, each showing what comes next. Pull them onto Todo with ↑ Todo when you are ready. A project's card opens to show the steps behind its next one.
 - Once everything pulled for today is done, Todo says the day is clear; once the backlog is empty, it says the week's plan is all on the board.
-- The top of the page shows today's progress, a few stats and how far the week has come.
 - With no plan, the board says so; once a week ends, it recaps how that week went.
 
 ### Projects
@@ -91,5 +90,9 @@ What you can do in the app today, page by page. How it is built lives in [design
 - Settings has the theme (Sora light, Sora dark or P5 dark) and sign out.
 - Works on phones and installs as an app.
 - When Claude connects, a consent page shows what it is asking for and lets you approve or deny it.
+
+### Design Console
+
+- `/design` is public, signed in or not: the components with sample data, page by page, and a Demos page of short videos of the app in real use, each played once as you scroll to it.
 
 Open items: see [design/tracker.md](./design/tracker.md).

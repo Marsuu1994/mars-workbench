@@ -8,13 +8,9 @@ const isDesignConsolePath = (pathname: string) =>
   pathname.startsWith(`${DESIGN_CONSOLE_PATH}/`);
 
 export const proxy = async (request: NextRequest) => {
-  // Local dev only: the Design Console needs no session, so agents can browse
-  // and screenshot it without signing in. NODE_ENV is inlined at build time,
-  // so production builds (Vercel previews included) keep the auth gate.
-  if (
-    process.env.NODE_ENV === 'development' &&
-    isDesignConsolePath(request.nextUrl.pathname)
-  ) {
+  // The Design Console is public: it renders fixtures only and never reads a
+  // user's data, so anyone can open it without signing in, in every build.
+  if (isDesignConsolePath(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
   return await updateSession(request);
@@ -33,8 +29,9 @@ export const config = {
      * - sw.js and manifest.json (PWA files the login page loads too: a
      *   service worker script may not arrive through a redirect, and a
      *   redirected manifest parses as HTML)
-     * - Public assets (svg, png, jpg, etc.)
+     * - Public assets: images and videos (svg, png, jpg, etc., and mp4 for
+     *   the Design Console's demos, which load signed out)
      */
-    '/((?!_next/static|_next/image|favicon.ico|api/mcp|\\.well-known|sw\\.js$|manifest\\.json$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/mcp|\\.well-known|sw\\.js$|manifest\\.json$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)',
   ],
 };
