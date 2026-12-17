@@ -553,15 +553,41 @@
   .pz-day.today .dn { color: var(--p); }
   .pz-day.today .v { font-size: 13px; color: var(--ink-80); white-space: nowrap; } .pz-day.today .v b { font-family: 'Geist Mono', monospace; color: var(--bc); }
   .pz-day .tl2 { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  /* ══ Round 3 · 6 · Diary: the optional note ══ */
+  .jn { width: 100%; max-width: 440px; }
+  .jn textarea, .jta { width: 100%; resize: none; display: block; border: 1px solid var(--card-border); border-radius: 12px; background: var(--b1); color: var(--bc); font: inherit; font-size: 14px; line-height: 1.5; padding: 9px 12px; text-align: left; outline: none; transition: border-color .15s var(--ease); }
+  .jn textarea::placeholder, .jta::placeholder { color: var(--ink-45); }
+  .jn textarea:focus, .jta:focus { border-color: var(--p); }
+  [data-theme='p5-dark'] .jn textarea, [data-theme='p5-dark'] .jta { border-radius: 0; }
+  .jn.wide { max-width: none; }
+  .cel.writing { gap: 10px; }
+  .desk .cel.writing .art { max-width: 220px; }
+  .rm.full .cel.writing .art { display: none; }
+  .rm.full.kbup { bottom: 236px; }
+  .kb.over { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: color-mix(in oklab, var(--b3) 90%, var(--bc) 10%); }
+  .jstep { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .jta { flex: 1; min-height: 140px; }
+  .btn.primary:disabled { opacity: .4; box-shadow: none; cursor: default; }
+  .lbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .lb { border: 1px solid var(--card-border); border-radius: 14px; background: var(--panel-solid); overflow: hidden; }
+  .lb .lb-body { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+  .lb .last { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-65); font-size: 12.5px; line-height: 1.5; padding: 8px 10px; border-radius: 10px; background: var(--ink-10); }
+  .lb .last .icon { flex-shrink: 0; margin-top: 2px; color: var(--ink-45); }
+  .lb .last q { quotes: none; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .lb .dim { opacity: .45; }
+  .lb .wk { display: grid; grid-template-columns: 44px 1fr; gap: 4px 10px; font-size: 12px; color: var(--ink-65); }
+  .lb .wk b { font-family: 'Geist Mono', monospace; font-size: 10.5px; color: var(--ink-45); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding-top: 1px; }
+  .lb-cap { font-size: 12px; color: var(--ink-65); line-height: 1.55; margin-top: 8px; }
+  .lb-cap b { color: var(--bc); }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div>
-    <div class="eyebrow">Daily rhythm · Night recap · design PR · 第 2 轮 · 2026-11-19 · 等 owner 看 · 没有定稿</div>
+    <div class="eyebrow">Daily rhythm · Night recap · design PR · 第 3 轮 · 2026-12-17 · 等 owner 看 · 没有定稿</div>
     <h1>Night recap：晚上把今天收尾</h1>
-    <p>晚上 21:00 到凌晨 04:00（rhythm day，Los Angeles 时间），board 上出现一个 entry；点开是 <b>Night recap</b>：先看今天做完了什么（<b>Done today</b>：今天的圈和做完的卡），再给还在 Todo 的每一张一个去处（默认 <b>→ Tomorrow</b>，✓ 是 Done，<b>Let go</b> 放下），按 <b>Wrap the day</b> 一次提交，然后是庆祝、一张图、明天的一句和日记 prompt，<b>Write it down</b> 跳到 Dump，或者 <b>Close</b>。Open the day 由另一个 mockup（<code>mockup-daily-rhythm-open-the-day.html</code>）画，两个用同一个 RitualSheet（F · Final 的「解剖」）。</p>
+    <p>晚上 21:00 到凌晨 04:00（rhythm day，Los Angeles 时间），board 上出现一个 entry；点开是 <b>Night recap</b>：先看今天做完了什么（<b>Done today</b>：今天的圈和做完的卡），再给还在 Todo 的每一张一个去处（默认 <b>→ Tomorrow</b>，✓ 是 Done，<b>Let go</b> 放下），按 <b>Wrap the day</b> 一次提交，然后是庆祝、一张图、明天的一句，和一个<b>可选的日记</b>（第 3 轮：<b>6 · Diary</b>，推荐庆祝画面里一个一行的输入框，不写就直接 <b>Close</b>）。Open the day 由另一个 mockup（<code>mockup-daily-rhythm-open-the-day.html</code>）画，两个用同一个 RitualSheet（F · Final 的「解剖」）。</p>
     <p>一个模块一个 tab，每个 tab 3–4 个方案并排（上下排在同一屏，不藏在开关后面），每个方案有 Before / After、桌面和手机，按 <code>design-language</code> › Principles 排了序，写了推荐和理由。<b>R · Research</b> 是研究，<b>F · Final</b> 把每个模块推荐的方案合在一起，标 <b>recommended · waits on owner approval</b>——没有定稿。Before 是 <code>main</code>（<code>6ed14d0</code>）的 board 和 Dump；After 的卡片画法沿用 PR #128（tap-to-complete，还没合）的 K · Card，让两个 mockup 看起来是一个产品。每个方案都能点：entry → recap → 选去处 → Wrap the day → 庆祝 → Write it down / Close；每个画框右上角有 <b>Reset</b>。</p>
     <p><b>用的默认值（spike 推荐的，owner 还没答）</b>：rhythm day 04:00–04:00；Todo 严格等于今天（D1）；entry 21:00–04:00、今天还没 wrap、且 Todo 或今天的 Done 至少一张时才出现；桌面 600px 居中 modal，手机全屏 overlay（和 Open the day 同一个 RitualSheet）；点 backdrop 不关，Esc = Cancel；Let go 按 kind 分（Q4）；图片用一组固定插画、每晚随机一张（G1）；不做 notification。<b>这个 mockup 自己加的默认值</b>见 F · Final 的「拿不准的」。Fixture：Thu Nov 19 2026 21:40，周 Nov 16 – Nov 22；habit 都是 N× / week（Phase 2 没有 Daily，见第 2 轮）。</p>
   </div>
@@ -571,6 +597,11 @@
     <button data-theme-btn="p5-dark">p5-dark</button>
   </div>
 </header>
+
+<section class="r2box">
+  <div class="col-label" style="margin-bottom:10px"><b>第 3 轮改了什么</b> · owner：「daily wrap 那个 flow 应该有一个可选写日记的功能，设计一下」<span class="line"></span></div>
+  <ul class="changes"><li><b>新 tab 6 · Diary</b>四个方案并排：A 庆祝画面里一个一行的输入框（推荐）· B Wrap 之后一个可以跳过的「Tonight's note」步骤 · C 写在 recap 里、随 Wrap 一起存 · D 第 2 轮的跳去 Dump<span class="src">owner 2026-12-17</span></li><li><b>日记存在哪</b>三种：Dump 的一条 · <code>Day</code> 行上的 <code>note</code>（推荐）· 新实体 <code>JournalEntry</code>；取舍在 6 的表里，spike 加了 Q14<span class="src">影响 PR #129 的数据模型</span></li><li><b>回看</b>草图：Open the day 的头里一行「Last night」、board 上一天的圈点开时在做完的卡下面、week wrap-up 里一周的日记。只画来回答问题，Open the day 的 mockup（PR #130）这一轮不改<span class="src">第 3 轮</span></li><li><b>Prompt</b>四种并排：How was today?（推荐）· 第 2 轮的 Anything on your mind before bed? · One line about today · 每晚换一句<span class="src">第 3 轮</span></li><li><b>F · Final 换成 6A</b>庆祝画面不再有 Write it down 和单独的 prompt 行：prompt 是输入框的 placeholder，按钮只有一个，空着是 Close，有字是 Save and close。5 · Diary 改名 5 · Prompt &amp; Dump，只在 6 选 D 时还用得上<span class="src">第 3 轮</span></li><li><b>Research 加了三条</b>Sunsama 的 shutdown highlights（可选的「Today was…」、能按日记回看）· Day One 的 On This Day · Five Minute Journal 的晚上两问<span class="src">第 3 轮</span></li></ul>
+</section>
 
 <section class="r2box">
   <div class="col-label" style="margin-bottom:10px"><b>第 2 轮改了什么</b> · owner 让我和 demo-11-06 分支上的 daily rhythm 草稿比一比、出一个 refine 版；第 1 轮的方案都留着（owner 还没选）<span class="line"></span></div>
@@ -629,8 +660,8 @@
 
 <!-- ═════════ 5 · Diary ═════════ -->
 <section class="screen" data-screen="diary">
-  <div class="col-label"><b>5 · Diary</b> · 庆祝画面上的文案，和 Write it down 跳到 Dump 时那一页的样子<span class="line"></span></div>
-  <p class="note" style="margin-top:0;margin-bottom:14px">两部分。<b>文案</b>：标题、一句事实（今天做完几件）、一句 prompt，四套并排，下面是四种晚上各自的事实句。<b>到 Dump 时</b>：Dump 页现在的样子是 Before；三个方案 A 只是跳过去、输入框获得焦点，B 在输入框里先放一行开头，C 把 prompt 带过去当 placeholder。Dump 本身不改：同一个 composer、同一个按 ⌘↵ 存、同一个按天分组的 feed。</p>
+  <div class="col-label"><b>5 · Prompt &amp; Dump</b> · 庆祝画面上的文案，和 Write it down 跳到 Dump 时那一页的样子（第 2 轮）<span class="line"></span></div>
+  <p class="note" style="margin-top:0;margin-bottom:14px"><b>第 3 轮</b>：日记搬到了 <b>6 · Diary</b>。这里的标题和事实句照用；prompt 一列和「到 Dump 时」只在 6 选 D（跳去 Dump）时还用得上，这一屏的画框都按 D 画。两部分。<b>文案</b>：标题、一句事实（今天做完几件）、一句 prompt，四套并排，下面是四种晚上各自的事实句。<b>到 Dump 时</b>：Dump 页现在的样子是 Before；三个方案 A 只是跳过去、输入框获得焦点，B 在输入框里先放一行开头，C 把 prompt 带过去当 placeholder。Dump 本身不改：同一个 composer、同一个按 ⌘↵ 存、同一个按天分组的 feed。</p>
   <div class="col-label"><b>文案</b> · 标题 / 事实 / prompt<span class="line"></span></div>
   <div class="tbl-wrap"><table class="tbl" id="copy-table"></table></div>
   <div class="nights" id="copy-cards"></div>
@@ -643,10 +674,26 @@
   <div class="tbl-wrap"><table class="tbl" id="diary-motion"></table></div>
 </section>
 
+<!-- ═════════ 6 · Diary (round 3) ═════════ -->
+<section class="screen" data-screen="note">
+  <div class="col-label"><b>6 · Diary</b> · 第 3 轮 · Wrap the day 之后可选地写几句日记：写在哪一屏、存去哪、以后在哪回看<span class="line"></span></div>
+  <p class="note" style="margin-top:0;margin-bottom:14px">Owner 的要求：日记是<b>可选的</b>，不写也能一步关掉这一天，不能变成 wrap 的必经关卡。四个方案都满足「不写 = 一个 tap」：A 和 C 是 0 个额外的 tap 就能写，B 要 1 个，D 要离开 ritual 去 Dump。每个 After 都能点、能真的打字：A 打开在庆祝画面（按 Replay 看星），C 打开在 recap。手机上点输入框，键盘升起来（画成灰色的块）。四个方案都用推荐的 prompt「How was today?」（下面的 Prompt 表比四种）。<b>Before</b> 是第 2 轮的推荐（庆祝画面 + Write it down 跳去 Dump），也就是方案 D。</p>
+  <div id="note-opts"></div>
+  <div class="col-label spaced"><b>存去哪</b> · 这会改 spike 的数据模型，所以 spike 加了 Q14，只问不定<span class="line"></span></div>
+  <div class="tbl-wrap"><table class="tbl" id="note-store"></table></div>
+  <div class="col-label spaced"><b>Prompt</b> · 输入框的 placeholder，一开始打字就消失<span class="line"></span></div>
+  <div class="tbl-wrap"><table class="tbl" id="note-prompts"></table></div>
+  <div class="col-label spaced"><b>回看</b> · 写过的日记以后在哪出现 · 草图，只为了回答问题，不是这个 PR 的设计<span class="line"></span></div>
+  <p class="note" style="margin-top:0;margin-bottom:12px"><b>Wrap 之后再打开 recap</b>：打不开。strip 在 wrap 之后到 04:00 都不出现（spike 的时间窗），所以写过的日记不会在 recap 里再看到，也没有地方改。下面三个是可以回看的地方，都需要日记和「哪一天」连在一起（W2 或 W3；W1 要靠 Dump 的时间去猜是哪晚写的）。三个都只读；能不能改、在哪改是问题 4。</p>
+  <div class="lbs" id="note-look"></div>
+  <div class="col-label spaced"><b>动效</b> · 这个模块的<span class="line"></span></div>
+  <div class="tbl-wrap"><table class="tbl" id="note-motion"></table></div>
+</section>
+
 <!-- ═════════ F · Final ═════════ -->
 <section class="screen on" data-screen="final">
-  <div class="col-label"><b>F · Final · recommended · waits on owner approval</b> · 第 2 轮推荐的方案合在一起：1A strip · 2D 默认 → Tomorrow · 3D 圈 + 做完的卡 · 4C 星星 + 明天那一句 · 5 文案 A + Dump C<span class="line"></span></div>
-  <p class="note" style="margin-top:0;margin-bottom:14px">没有定稿：owner 看过、在某个模块上点头之前，这里只是推荐。整个流程都能点：点 strip 打开 recap，给几张卡点 ✓ 或 Let go（上面的圈和做完的行跟着变），<b>Wrap the day</b> 看庆祝，<b>Write it down</b> 到 Dump，或者 <b>Close</b> 回 board（strip 没了，Todo 按你的选择清掉）。画框上面的按钮换 fixture。下面两行是四种晚上的 recap 和庆祝的结束画面，并排。</p>
+  <div class="col-label"><b>F · Final · recommended · waits on owner approval</b> · 第 2 轮推荐的方案合在一起：1A strip · 2D 默认 → Tomorrow · 3D 圈 + 做完的卡 · 4C 星星 + 明天那一句 · 5 文案 A · 6A 庆祝里的日记（第 3 轮）<span class="line"></span></div>
+  <p class="note" style="margin-top:0;margin-bottom:14px">没有定稿：owner 看过、在某个模块上点头之前，这里只是推荐。整个流程都能点：点 strip 打开 recap，给几张卡点 ✓ 或 Let go（上面的圈和做完的行跟着变），<b>Wrap the day</b> 看庆祝，点输入框写几句再 <b>Save and close</b>，或者直接 <b>Close</b> 回 board（strip 没了，Todo 按你的选择清掉）。画框上面的按钮换 fixture。下面两行是四种晚上的 recap 和庆祝的结束画面，并排。</p>
   <div class="col-label"><b>这次新加的</b> · 相对现在的产品（<code>main</code>），每块注明来自哪个模块<span class="line"></span></div>
   <ul class="changes" id="fin-new" style="margin-bottom:22px"></ul>
   <div class="col-label"><b>解剖 · 一个 RitualSheet</b> · 和 Open the day 共用的槽位（中间，青色虚线），两个 ritual 各自填进去的（两边，紫色虚线）<span class="line"></span></div>
@@ -675,7 +722,8 @@
   <button data-screen-btn="recap">2 · Recap</button>
   <button data-screen-btn="summary">3 · Summary</button>
   <button data-screen-btn="celebration">4 · Celebration</button>
-  <button data-screen-btn="diary">5 · Diary</button>
+  <button data-screen-btn="diary">5 · Prompt &amp; Dump</button>
+  <button data-screen-btn="note">6 · Diary</button>
   <button class="on" data-screen-btn="final">F · Final</button>
 </nav>
 <script>
@@ -698,6 +746,7 @@ const P = {
   chevDown: 'm19.5 8.25-7.5 7.5-7.5-7.5',
   x: 'M6 18 18 6M6 6l12 12',
   undo: 'M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3',
+  sun: 'M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z',
   moon: 'M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z',
   paper: 'M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5',
   pencilSq: 'm16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125',
@@ -1117,27 +1166,56 @@ function tomorrowLine(state) {
   const count = state.answers.filter(answer => answer === 'tomorrow').length;
   return count ? `<p class="tmrw">Tomorrow · ${TOMORROW_LABEL} · <b>${capped(count)}</b> waiting</p>` : '';
 }
+/* ═══════════ ⑥ The optional note (round 3) ═══════════
+   journal: A a field on the celebration · B a skippable step after it · C a field in the recap · D round 2's jump to Dump */
+const NOTE_PROMPTS = {A: 'How was today?', B: 'Anything on your mind before bed?', C: 'One line about today', D: ['How was today?', 'What went well today?', 'Anything on your mind?']};
+const notePrompt = state => (state.notePrompt === 'D' ? NOTE_PROMPTS.D[state.art % NOTE_PROMPTS.D.length] : NOTE_PROMPTS[state.notePrompt]);
+const NOTE_MAX = 2000;
+const esc = text => text.replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
+const hasNote = state => state.note.trim().length > 0;
+const noteField = (state, rows, cls = '') => `<div class="jn ${cls}"><textarea data-note rows="${state.writing ? rows : 1}" maxlength="${NOTE_MAX}" placeholder="${notePrompt(state)}" aria-label="Note for ${DATE_LABEL}">${esc(state.note)}</textarea></div>`;
+const finishLabel = state => (hasNote(state) ? 'Save and close' : 'Close');
+function celActs(state) {
+  switch (state.journal) {
+    case 'A': return `<div class="acts"><button class="btn primary" data-act="finish">${finishLabel(state)}</button></div>`;
+    case 'B': return `<div class="acts"><button class="btn ghost" data-act="close">Close</button><button class="btn primary" data-act="note">${icon('pencilSq', 'sm')}Write a note</button></div>`;
+    case 'C': return `<div class="acts"><button class="btn primary" data-act="close">Close</button></div>`;
+    case 'D': return `<div class="acts"><button class="btn ghost" data-act="close">Close</button><button class="btn primary" data-act="write">${icon('pencilSq', 'sm')}Write it down</button></div>`;
+    default: throw new Error(`Unhandled journal: ${state.journal}`);
+  }
+}
+function noteStep(state, mode) {
+  const head = `<div class="rm-head"><div><div class="ttl">${icon('pencilSq')}Tonight's note</div><div class="subt"><span>${DATE_LABEL}</span></div></div><button class="x" data-act="skip" aria-label="Skip">${icon(mode === 'phone' ? 'chevDown' : 'x')}</button></div>`;
+  const body = `<div class="rm-body"><div class="jstep"><textarea class="jta" data-note maxlength="${NOTE_MAX}" placeholder="${notePrompt(state)}" aria-label="Note for ${DATE_LABEL}">${esc(state.note)}</textarea></div></div>`;
+  const foot = `<div class="rm-foot"><button class="btn ghost" data-act="skip">Skip</button><button class="btn primary" data-act="save" ${hasNote(state) ? '' : 'disabled'}>Save</button></div>`;
+  return head + body + foot;
+}
+const noteInRecap = state => (state.journal === 'C' ? `<div class="sec">Note<span class="line"></span></div>${noteField(state, 3, 'wide')}` : '');
+
 function celView(state, mode) {
   const list = doneToday(state);
   const copy = COPY[state.copy];
   const stars = state.cel === 'C' ? `<div class="stars">${list.slice(0, STAR_MAX).map((model, idx) => { const [x, y] = ARTS[state.art].slots[idx]; return `<i class="star" style="left:${x}%;top:${y}%;--c:${KIND_COLOR[model.kind]}"></i>`; }).join('')}</div>` : '';
   const ring = state.cel === 'B' ? `<span class="ring-on">${dayRing(list, plannedToday(state), 72, 'cel')}</span>` : '';
-  return `<div class="cel ${state.play ? 'enter' : ''}">
+  const prompt = state.journal === 'B' || state.journal === 'D' ? `<p class="prompt">${state.journal === 'D' ? copy.prompt : notePrompt(state)}</p>` : '';
+  const field = state.journal === 'A' ? noteField(state, 4) : '';
+  return `<div class="cel ${state.play ? 'enter' : ''} ${state.writing ? 'writing' : ''}">
     <div class="art ${state.cel === 'B' ? 'has-ring' : ''}">${artSvg(state.art)}${stars}${ring}</div>
     ${copy.title ? `<h4>${copy.title}</h4>` : ''}
     <p class="fact">${factHtml(state)}</p>
     ${tomorrowLine(state)}
-    <p class="prompt">${copy.prompt}</p>
-    <div class="acts"><button class="btn ghost" data-act="close">Close</button><button class="btn primary" data-act="write">${icon('pencilSq', 'sm')}Write it down</button></div>
+    ${prompt}${field}
+    ${celActs(state)}
     <div class="fxl"></div>
   </div>`;
 }
 function modal(state, mode) {
-  const cls = `rm ${mode === 'phone' ? 'full' : ''} ${state.enter ? 'enter' : ''}`;
+  const cls = `rm ${mode === 'phone' ? 'full' : ''} ${state.enter ? 'enter' : ''} ${state.writing && mode === 'phone' ? 'kbup' : ''}`;
+  if (state.phase === 'note') return `<div class="${cls}" role="dialog" aria-modal="true" aria-label="Tonight's note">${noteStep(state, mode)}</div>`;
   if (state.phase === 'cel') return `<div class="${cls}" role="dialog" aria-label="Day wrapped">${celView(state, mode)}</div>`;
   /* Open the day's header: icon + title, the date under it, and its close control (✕ on desktop, ⌄ on phones) acting as Cancel */
   const head = `<div class="rm-head"><div><div class="ttl">${icon('moon')}Night recap</div><div class="subt"><span>${DATE_LABEL}</span></div></div><button class="x" data-act="cancel" aria-label="Cancel">${icon(mode === 'phone' ? 'chevDown' : 'x')}</button></div>`;
-  return `<div class="${cls}" role="dialog" aria-modal="true" aria-label="Night recap">${head}<div class="rm-body">${summary(state)}${stillOpen(state)}</div><div class="rm-foot"><button class="btn ghost" data-act="cancel">Cancel</button><button class="btn primary" data-act="wrap">Wrap the day</button></div></div>`;
+  return `<div class="${cls}" role="dialog" aria-modal="true" aria-label="Night recap">${head}<div class="rm-body">${summary(state)}${stillOpen(state)}${noteInRecap(state)}</div><div class="rm-foot"><button class="btn ghost" data-act="cancel">Cancel</button><button class="btn primary" data-act="wrap">Wrap the day</button></div></div>`;
 }
 
 /* ═══════════ ⑤ The Dump page (main), and how it looks on arrival ═══════════ */
@@ -1166,12 +1244,13 @@ function dumpPage(state, mode) {
 /* ═══════════ Frames ═══════════ */
 function deskFrame(state) {
   const onDump = state.phase === 'dump';
-  const overlay = state.phase === 'recap' || state.phase === 'cel' ? `<div class="scrim"></div>${modal(state, 'desk')}` : '';
+  const overlay = ['recap', 'cel', 'note'].includes(state.phase) ? `<div class="scrim"></div>${modal(state, 'desk')}` : '';
   return `<div class="desk">${rail(onDump ? 'Dump' : 'Board')}<div class="desk-main">${onDump ? dumpPage(state, 'desk') : boardDesk(state)}${overlay}</div></div>`;
 }
 function phoneFrame(state) {
   const onDump = state.phase === 'dump';
-  const overlay = state.phase === 'recap' || state.phase === 'cel' ? modal(state, 'phone') : '';
+  const sheetUp = ['recap', 'cel', 'note'].includes(state.phase);
+  const overlay = sheetUp ? modal(state, 'phone') + (state.writing ? keyboard().replace('class="kb"', 'class="kb over"') : '') : '';
   const bottom = onDump && dumpFocused(state) ? keyboard() : dock(onDump ? 'Dump' : 'Board');
   return `<div class="phone">${statusBar()}<div class="phone-body">${onDump ? dumpPage(state, 'phone') : boardPhone(state)}</div>${bottom}${overlay}</div>`;
 }
@@ -1180,10 +1259,10 @@ function phoneFrame(state) {
    board (entry shows) → recap → cel → dump | after (board, entry gone) */
 const FLOWS = {};
 let flowSeq = 0;
-const FLOW_DEFAULTS = {entry: 'A', recap: 'D', summary: 'D', cel: 'C', dump: 'C', copy: 'A', night: 'heavy', mode: 'desk', start: 'board', before: false, cap: '', controls: true};
+const FLOW_DEFAULTS = {entry: 'A', recap: 'D', summary: 'D', cel: 'C', dump: 'C', copy: 'A', journal: 'A', notePrompt: 'A', night: 'heavy', mode: 'desk', start: 'board', before: false, cap: '', controls: true};
 function resetFlow(state) {
   const {open} = nightTasks(state.night);
-  Object.assign(state, {phase: state.start, answers: open.map(defaultAnswer), touched: open.map(() => false), step: 0, sumOpen: false, art: state.artFixed ?? NIGHT_ART[state.night], play: false, enter: state.entry === 'D' && state.start === 'recap', slide: false});
+  Object.assign(state, {phase: state.start, answers: open.map(defaultAnswer), touched: open.map(() => false), step: 0, sumOpen: false, art: state.artFixed ?? NIGHT_ART[state.night], play: false, enter: state.entry === 'D' && state.start === 'recap', slide: false, note: '', writing: state.start === 'note' && state.mode === 'phone'});
 }
 function flow(config) {
   const id = `f${++flowSeq}`;
@@ -1233,7 +1312,32 @@ function render(id) {
   }
   state.enter = false;
   state.slide = false;
+  if (state.focusNote) {
+    state.focusNote = false;
+    const field = host.querySelector('textarea[data-note]');
+    if (field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
+  }
 }
+/* the note: typing updates the state without a re-render; the first focus opens the writing layout */
+document.addEventListener('input', event => {
+  const field = event.target.closest('textarea[data-note]');
+  const host = field?.closest('[data-flow]');
+  if (!host) return;
+  const state = FLOWS[host.dataset.flow];
+  state.note = field.value;
+  host.querySelectorAll('[data-act="finish"]').forEach(button => { button.textContent = finishLabel(state); });
+  host.querySelectorAll('[data-act="save"]').forEach(button => { button.disabled = !hasNote(state); });
+});
+document.addEventListener('focusin', event => {
+  const field = event.target.closest('textarea[data-note]');
+  const host = field?.closest('[data-flow]');
+  if (!host) return;
+  const state = FLOWS[host.dataset.flow];
+  if (state.before || state.writing) return;
+  state.writing = true;
+  state.focusNote = true;
+  render(state.id);
+});
 const renderAll = () => Object.keys(FLOWS).forEach(render);
 
 document.addEventListener('click', event => {
@@ -1248,7 +1352,7 @@ document.addEventListener('click', event => {
 });
 /* Cancel, Close and Write it down close the modal first: 240ms, the same as Open the day's */
 const LEAVE_MS = 240;
-const LEAVING_ACTS = ['cancel', 'close', 'write'];
+const LEAVING_ACTS = ['cancel', 'close', 'write', 'finish', 'save', 'skip'];
 function leaveThen(host, leaves, action) {
   const sheet = host.querySelector('.rm');
   if (!leaves || !sheet || matchMedia('(prefers-reduced-motion: reduce)').matches) { action(); return; }
@@ -1278,7 +1382,13 @@ function applyAct(state, act, target) {
     case 'wrap': state.phase = 'cel'; state.play = true; state.art = pickArt(state.art); break;
     case 'replay': state.play = true; break;
     case 'write': state.phase = 'dump'; break;
-    case 'close': state.phase = 'after'; break;
+    case 'close': state.phase = 'after'; state.writing = false; break;
+    /* A: one button, Close when the field is empty, Save and close once it has words */
+    case 'finish': state.phase = 'after'; state.writing = false; break;
+    /* B: the skippable step; on phones the field takes focus, so the keyboard comes up with it */
+    case 'note': state.phase = 'note'; state.writing = state.mode === 'phone'; state.focusNote = true; break;
+    case 'save': if (!hasNote(state)) return; state.phase = 'after'; state.writing = false; break;
+    case 'skip': state.phase = 'after'; state.writing = false; break;
     case 'reset': resetFlow(state); break;
     default: return;
   }
@@ -1291,7 +1401,9 @@ document.addEventListener('keydown', event => {
     const state = FLOWS[host.dataset.flow];
     if (state.before) return;
     if (state.phase === 'recap') leaveThen(host, true, () => applyAct(state, 'cancel'));
-    else if (state.phase === 'cel') leaveThen(host, true, () => applyAct(state, 'close'));
+    /* A: Esc keeps what was typed (= Save and close); nothing written is lost silently */
+    else if (state.phase === 'cel') leaveThen(host, true, () => applyAct(state, state.journal === 'A' ? 'finish' : 'close'));
+    else if (state.phase === 'note') leaveThen(host, true, () => applyAct(state, 'skip'));
   });
 });
 
@@ -1461,13 +1573,22 @@ const RESEARCH = [
     fit: '<b>用在哪</b>：5 · Diary 的文案。「Day wrapped」没有感叹号（3.5），零完成的晚上只写「Nothing checked off today」（3.6）。'},
   {title: '先轻轻打卡，写字是可选的', who: `Daylio · ${link('https://mindwobble.pages.dev/software/daylio/', 'review')} · Apple State of Mind · ${link('https://support.apple.com/guide/watch/apd7de0f5610/watchos', 'Apple Support')}`,
     body: 'Daylio 先点一个心情、几个活动就算记完，写字是之后的可选项。Apple 的 State of Mind 也是先选一个感受，再选要不要加更多。写日记的门槛越低，越多人会做。',
-    fit: '<b>用在哪</b>：Write it down 和 Close 两个按钮并列（2.3：两个选择一样重），不逼人写。'},
+    fit: '<b>用在哪</b>：第 2 轮：Write it down 和 Close 两个按钮并列（2.3）。第 3 轮的 6A 更进一步：不写时只有 Close，写不写都是一个 tap。'},
   {title: '睡前写下要做的事，比写已经做完的更容易睡着', who: `Scullin et al. 2018 · ${link('https://news.web.baylor.edu/news/story/2018/can-writing-your-dos-help-you-doze-baylor-study-suggests-jotting-down-tasks-can', 'Baylor')} · ${link('https://doi.org/10.1037/xge0000374', 'DOI 10.1037/xge0000374')}`,
     body: 'Baylor 的研究：睡前花 5 分钟写下明天要做的事的人，比写今天已经完成的事的人入睡更快，写得越具体越快。把脑子里的东西倒出来，有助于放下。',
     fit: '<b>用在哪</b>：Dump 的定位本来就是「Get it out of your head」，所以 prompt 推荐 A「Anything on your mind before bed?」，不推荐偏回顾的 D。第 2 轮：庆祝画面以「Tomorrow · Fri, Nov 20 · 1 waiting」收尾（来自草稿），说明天，不只说今天。'},
   {title: '给 prompt，但从最近的事开始', who: `Apple Journal · ${link('https://www.apple.com/newsroom/2023/12/apple-launches-journal-app-a-new-app-for-reflecting-on-everyday-moments/', 'Newsroom')}`,
     body: 'Apple Journal 用 reflection prompt 和「最近的时刻」做建议，帮你开始写，但不在你的输入框里替你写字。',
     fit: '<b>用在哪</b>：到 Dump 时把 prompt 当 placeholder（5 · Dump 方案 C），不预填文字（方案 B）。'},
+  {title: '日记是 shutdown 的可选一步，写过的能按天回看（第 3 轮）', who: `Sunsama · ${link('https://help.sunsama.com/docs/daily-shutdown', 'Shutdown and highlights')} · ${link('https://roadmap.sunsama.com/improvements/p/daily-journal', 'roadmap: daily journal')}`,
+    body: 'Sunsama 的 shutdown 结尾可以给今天选一个 emoji、写一段以「Today was…」开头的 reflection，不写也能发 highlights；过去的 highlights 能像日记一样往回翻。用户在 roadmap 上要一个白天也能写的日记页，Sunsama 说以后也许会有，现在没有。',
+    fit: '<b>用在哪</b>：6 · Diary：日记挂在收尾这一刻、可选（A）；存在「这一天」上（W2）；prompt 问今天（P-A「How was today?」）。'},
+  {title: '过去的日记自己回来（第 3 轮）', who: `Day One · ${link('https://dayoneapp.com/guides/tips-and-tutorials/on-this-day/', 'On This Day')}`,
+    body: 'Day One 的 On This Day：同一个日期往年写过的日记，在 Timeline 顶上出现一条提示，点开就能看，不用去搜。',
+    fit: '<b>用在哪</b>：6 的回看 L1：昨晚的日记在第二天的 Open the day 里出现一行，不用去找。'},
+  {title: '晚上两问：今天好的事，明天怎样更好（第 3 轮）', who: `The Five Minute Journal · ${link('https://www.intelligentchange.com/blogs/read/the-gratitude-night-routine', 'Intelligent Change')}`,
+    body: 'Five Minute Journal 每页晚上固定两问：今天发生的三件好事，和今天怎样能更好。问题固定，所以每晚写起来不用想从哪开始。',
+    fit: '<b>用在哪</b>：Prompt 表：P-A 一句固定的问题；P-D 换着问（What went well today? 来自这个方向），代价是回看时不知道当时被问了什么。'},
   {title: '庆祝可以关掉', who: `Todoist · ${link('https://www.todoist.com/help/articles/OgWkWy', 'Goals and celebrations')}`,
     body: 'Todoist 在设置里可以关掉达成目标时的庆祝动画。',
     fit: '<b>用在哪</b>：F 的「拿不准的」：要不要一个关掉庆祝的开关（PR #128 Ideas 5 也提过），这里不画。'},
@@ -1561,6 +1682,7 @@ put('summary-motion', motionTable([
 
 /* ── 4 · Celebration ── */
 const BASE_CEL = {start: 'recap', night: 'good', entry: 'A', recap: 'D', summary: 'D', dump: 'C', copy: 'A'};
+const BASE_COPY = {...BASE_CEL, journal: 'D'};
 put('cel-before', beforePair({night: 'all'}, '<code>main</code> 做完最后一张时：卡飞进 Done、Todo 变成 COL-5 的「All clear for the day」。没有收尾这一刻，也没有图'));
 put('cel-opts', optBlocks([
   {letter: 'C', title: '做完的变成星星', config: {cel: 'C'}, nightConfig: {start: 'cel'},
@@ -1596,7 +1718,7 @@ const COPY_NOTES = {
   D: ['m', '偏回顾，研究说睡前写要做的事更好；Dump 不是回顾的地方'],
 };
 put('copy-table', `<thead><tr><th>套</th><th>标题</th><th>事实（good day）</th><th>Prompt</th><th>按原则</th></tr></thead><tbody>${Object.entries(COPY).map(([key, copy]) => `<tr class="${key === 'A' ? 'rec' : ''}"><td>${key}${key === 'A' ? ' · recommended · waits on owner approval' : ''}</td><td>${copy.title || '（没有）'}</td><td>5 done today</td><td>${copy.prompt}</td><td><span class="${COPY_NOTES[key][0]}" style="color:var(--${COPY_NOTES[key][0] === 'y' ? 'su' : COPY_NOTES[key][0] === 'n' ? 'er' : 'wa'})">${RANK_MARK[COPY_NOTES[key][0]]}</span> ${COPY_NOTES[key][1]}</td></tr>`).join('')}<tr><td>明天</td><td colspan="4"><b>Tomorrow · Fri, Nov 20 · 1 waiting</b>（第 2 轮，来自草稿）· 四套一样；数是留在 Tomorrow 的卡，0 张时不显示（3.6）</td></tr><tr><td>按钮</td><td colspan="4"><b>Write it down</b>（primary，去 Dump）· <b>Close</b>（ghost）· 四套一样；sentence case（3.8）</td></tr></tbody>`);
-put('copy-cards', Object.keys(COPY).map(key => `<div class="zoom">${flow({...BASE_CEL, start: 'cel', copy: key, mode: 'phone', cap: `Copy ${key}`})}</div>`).join(''));
+put('copy-cards', Object.keys(COPY).map(key => `<div class="zoom">${flow({...BASE_COPY, start: 'cel', copy: key, mode: 'phone', cap: `Copy ${key}`})}</div>`).join(''));
 const FACT_WHY = {
   good: '做完 5 件、剩 1 件没做：只说做完的数，不说「还剩」',
   heavy: '默认值不改就 wrap：1 件。在 recap 里设成 Done 的也算进来',
@@ -1604,7 +1726,7 @@ const FACT_WHY = {
   zero: '一件没做：不安慰、不评价，只说事实（3.5、3.6）；没有星，只有图',
 };
 put('fact-table', `<thead><tr><th>晚上</th><th>事实</th><th>为什么这样写</th></tr></thead><tbody>${NIGHT_KEYS.map(key => { const probe = {...FLOW_DEFAULTS, night: key}; resetFlow(probe); return `<tr><td>${NIGHTS[key].label}</td><td>${factHtml(probe)}</td><td>${FACT_WHY[key]}</td></tr>`; }).join('')}</tbody>`);
-const BASE_DUMP = {start: 'dump', night: 'good', entry: 'A', recap: 'D', summary: 'D', cel: 'C', copy: 'A'};
+const BASE_DUMP = {start: 'dump', night: 'good', entry: 'A', recap: 'D', summary: 'D', cel: 'C', copy: 'A', journal: 'D'};
 put('dump-before', beforePair({start: 'dump'}, '<code>main</code> 的 Dump：标题栏、composer（placeholder「What\'s on your mind?」、⌘↵ 存）、按天分组的 feed'));
 put('dump-opts', optBlocks([
   {letter: 'C', title: 'Prompt 当 placeholder', config: {dump: 'C'}, nights: false,
@@ -1625,23 +1747,75 @@ put('diary-motion', motionTable([
   ['Close', 'modal / overlay', '和 Cancel 一样退出去，回到 board，strip 没了', '240ms · console snap', '直接关'],
 ]));
 
+/* ── 6 · Diary (round 3) ── */
+const BASE_NOTE = {start: 'cel', night: 'good', entry: 'A', recap: 'D', summary: 'D', cel: 'C', dump: 'C', copy: 'A', notePrompt: 'A'};
+put('note-opts', beforePair({...BASE_NOTE, journal: 'D', start: 'cel'}, '第 2 轮的推荐：庆祝画面上一句 prompt，<b>Write it down</b> 跳去 Dump，<b>Close</b> 回 board（= 方案 D）。Before 是还没做的设计，不是 <code>main</code>：<code>main</code> 没有 Night recap') + optBlocks([
+  {letter: 'A', title: '庆祝画面里一个一行的输入框', config: {journal: 'A'}, nightConfig: {start: 'cel'},
+    why: '庆祝画面的 prompt 那一行变成一个<b>一行高的输入框</b>，prompt 是它的 placeholder（1.1：一句话只说一次）。不碰它，唯一的按钮就是 <b>Close</b>，和不写日记的晚上一样一个 tap；点进去它长到 4 行，开始打字按钮变成 <b>Save and close</b>（同一个按钮，换字，不多一个控件）。手机上点进去时插画收起来，给键盘让位；桌面上插画缩小到 220px。写的时候星星已经落完了，庆祝不被打断。Esc 和 Save and close 一样：写了的字不会悄悄丢掉。',
+    rank: [['y', '1.3 写和不写都是 0 个额外的 tap'], ['y', '1.2 不加新的一屏'], ['y', '3.5 安静'], ['y', '5.1 还是同一个 RitualSheet'], ['m', '4.3 庆祝画面多了一个框'], ['m', '手机上写长了要滚']]},
+  {letter: 'B', title: 'Wrap 之后一个可以跳过的步骤', config: {journal: 'B'}, nights: false,
+    why: '庆祝画面和第 2 轮一样，只是 <b>Write it down</b> 换成 <b>Write a note</b>：点了以后同一个 RitualSheet 换成「Tonight\'s note」——和 recap 一样的头（✎ + 标题 + 日期）、一个占满身体的输入框、底部 <b>Skip</b> / <b>Save</b>（空的时候 Save 灰着，6.2）。庆祝画面保持干净（4.1），写的地方更大。但想写的人多一个 tap，而且一个单独的步骤读起来像 ritual 的一部分，更像关卡；有字时按 Skip 是丢掉还是存，要再定。',
+    rank: [['y', '4.1 庆祝画面干净'], ['y', '写的地方大'], ['m', '1.3 想写要多一个 tap'], ['m', '像一个必经的步骤'], ['n', 'Skip 有字时丢不丢']]},
+  {letter: 'C', title: '写在 recap 里，随 Wrap 一起存', config: {journal: 'C', start: 'recap'}, nights: false,
+    why: 'Still open 下面多一段 <b>Note</b>，一行的输入框，按 Wrap the day 时和每张卡的去处一起存，庆祝画面只剩 <b>Close</b>。一次提交，也是 0 个额外的 tap。但写日记发生在庆祝之前、在一串要做决定的卡下面：手机上 Still open 长的时候它在最底下，容易看不到（4.1）；而且把「回顾」塞进了「处理」，recap 变长了。',
+    rank: [['y', '1.3 0 个额外的 tap'], ['y', '一次提交'], ['n', '4.1 在长列表的最底下'], ['m', '庆祝之前写，顺序反了']]},
+  {letter: 'D', title: '保留跳去 Dump（第 2 轮）', config: {journal: 'D'}, nights: false,
+    why: '第 2 轮的推荐：<b>Write it down</b> 关掉 modal、去 <code>/kanban/dump?from=recap</code>，composer 获得焦点，placeholder 是 prompt（5 · Prompt &amp; Dump 的 C）。Dump 不用改。但写日记要离开 ritual；日记和白天随手倒的杂念混在一起，以后很难说「这是 11 月 19 日那晚写的」（回看靠 Dump 的时间去猜，凌晨 1 点写的算哪天要靠 rhythm day）；iOS PWA 跳转后键盘不一定弹出来。',
+    rank: [['y', '1.2 Dump 不用改'], ['n', '离开 ritual'], ['n', '日记和杂念混在一起'], ['n', '回看找不到是哪一天'], ['m', 'iOS 键盘']]},
+], BASE_NOTE));
+put('note-store', `<thead><tr><th>方案</th><th>怎么存</th><th>Pros</th><th>Cons</th></tr></thead><tbody>
+<tr><td>W1 · Dump 的一条</td><td>一条普通的 <code>DumpEntry</code>；可以再加一列 <code>dayDate</code> 记它属于哪个 rhythm day</td><td>不加实体；Dump 的 feed 里自然出现；以后 LLM 处理 Dump 时一起读到</td><td>日记和杂念混在一起；不加 <code>dayDate</code> 就只能按时间猜是哪一天；Dump 是 append-only、不能改；以后处理 Dump 的 LLM 会把日记当杂念处理</td></tr>
+<tr class="rec"><td>W2 · <code>Day.note</code> · recommended · waits on owner approval</td><td>spike 的 <code>Day</code> 行上加一列 <code>note TEXT?</code>（最多 ${NOTE_MAX} 字）。Wrap 时 <code>Day</code> 行已经存在（<code>wrappedAt</code>），A 和 B 在之后单独写这一列，C 和 wrap 在同一个 transaction 里</td><td>一天一条，天然知道是哪一天；回看（Open the day、圈、week wrap-up）读同一行，和 snapshot 在一起；不加表</td><td>一天只能有一条，再写就是覆盖或追加；Dump 里看不到（要的话 Dump 也读它）；以后要加心情、照片时这一行会变宽</td></tr>
+<tr><td>W3 · 新实体 <code>JournalEntry</code></td><td><code>userId</code>、<code>date</code>（rhythm day）、<code>content</code>、<code>createdAt</code>，一天可以有多条</td><td>以后能长成一个日记页（多条、心情、照片），和 <code>Day</code> 分开</td><td>多一张表、多一组 DAL 和 action；现在只有 Night recap 一个入口，一天多条用不上（YAGNI）</td></tr>
+</tbody>`);
+const PROMPT_NOTES = {
+  A: ['y', '问的是今天，不假设快睡了，几点 wrap 都对（3.6）；问题，不命令；短。和 Sunsama 的「Today was…」同一个方向'],
+  B: ['m', '第 2 轮的。「before bed」21:00 wrap 时多半不对（3.6）；问的是脑子里的事，更像 Dump 的杂念，不像日记'],
+  C: ['m', '门槛最低：一行就够。但是祈使句，有点像作业'],
+  D: ['m', '每晚换一句（3.2 的 variety），不会读腻；但同一个框每晚问的不一样，回看时不知道当时被问了什么'],
+};
+put('note-prompts', `<thead><tr><th>Prompt</th><th>字</th><th>按原则</th></tr></thead><tbody>${Object.keys(NOTE_PROMPTS).map(key => `<tr class="${key === 'A' ? 'rec' : ''}"><td>P-${key}${key === 'A' ? ' · recommended · waits on owner approval' : ''}</td><td>${[].concat(NOTE_PROMPTS[key]).join(' / ')}</td><td><span style="color:var(--${PROMPT_NOTES[key][0] === 'y' ? 'su' : 'wa'})">${RANK_MARK[PROMPT_NOTES[key][0]]}</span> ${PROMPT_NOTES[key][1]}</td></tr>`).join('')}</tbody>`);
+const LAST_NIGHT = 'Slow start but the viewer finally renders. Want to stop before 10 tomorrow';
+const LOOK_BACK = [
+  {title: 'L1 · 第二天的 Open the day', rec: true,
+    html: `<div class="rm-head"><div><div class="ttl">${icon('sun')}Open the day</div><div class="subt"><span>Fri, Nov 20</span></div></div></div><div class="lb-body"><div class="last">${icon('moon', 'xs')}<q>${LAST_NIGHT}</q></div><div class="sec">Today<span class="line"></span></div><div class="dim">…</div></div>`,
+    cap: '<b>推荐</b>：头下面一行，只在昨晚写了的时候出现，muted、只显示一行，点开看全文。昨晚说的「明天想怎样」正好在早上用上（Scullin 2018 的方向）。是 PR #130 的改动，这一轮不画进那个 mockup'},
+  {title: 'L2 · board 上一天的圈', rec: true,
+    html: `<div class="lb-body"><div class="sec">Thu · Nov 19<span class="line"></span></div><div class="dim">✓ Workout · ✓ Flashcards · ✓ Draft outline …</div><div class="last">${icon('pencilSq', 'xs')}<q>${LAST_NIGHT}</q></div></div>`,
+    cap: '<b>推荐</b>：PR #128 里点一天的圈能看那天做完的卡；日记放在那张单子的最下面，只读。这是「一天」的家：做了什么、说了什么在一起'},
+  {title: 'L3 · Week wrap-up', rec: false,
+    html: `<div class="lb-body"><div class="sec">This week's notes<span class="line"></span></div><div class="wk"><b>Mon</b><span>Good start</span><b>Tue</b><span class="dim">—</span><b>Wed</b><span>Tired, did the minimum</span><b>Thu</b><span>${LAST_NIGHT}</span></div></div>`,
+    cap: '<b>以后</b>：一周的日记一天一行，放在 week wrap-up（<code>mockup-week-wrap-up.html</code>，PR #129）的总结里，规划下周前看一眼。等 week wrap-up 设计时再定'},
+];
+put('note-look', LOOK_BACK.map(card => `<div><div class="col-label" style="margin-bottom:6px"><b>${card.title}</b></div><div class="lb">${card.html}</div><p class="lb-cap">${card.cap}</p></div>`).join(''));
+put('note-motion', motionTable([
+  ['A：点输入框', '输入框', '从 1 行长到 4 行', '200ms · console snap', '直接变高'],
+  ['A：点输入框（桌面）', '插画', 'max-width 440 → 220px，星跟着缩', '240ms · console snap', '直接变小'],
+  ['A：点输入框（手机）', '插画 + 键盘', '插画高度收到 0、淡出；系统键盘升起来，sheet 的底跟着上去', '240ms · console snap；键盘是系统的', '插画直接消失'],
+  ['A：打第一个字 / 删光', '按钮', '字在 Close 和 Save and close 之间直接换，不做动画', '—', '—'],
+  ['A：Save and close / Close / Esc', 'modal / overlay', '和 Cancel 一样退出去，回到 board', '240ms · console snap', '直接关'],
+  ['B：Write a note', 'sheet 的内容', '庆祝画面淡出，Tonight\'s note 淡入（opacity、translateY 6px），外框不动；手机上键盘同时升起来', '240ms · console snap', 'opacity 150ms'],
+  ['B：Save / Skip', 'modal / overlay', '退出去，回到 board', '240ms · console snap', '直接关'],
+  ['C', '—', 'Note 一段和 recap 别的段一样，没有自己的动效；点进去从 1 行长到 3 行', '200ms', '直接变高'],
+]));
+
 /* ── F · Final ── */
-const BASE_FINAL = {entry: 'A', recap: 'D', summary: 'D', cel: 'C', dump: 'C', copy: 'A'};
+const BASE_FINAL = {entry: 'A', recap: 'D', summary: 'D', cel: 'C', dump: 'C', copy: 'A', journal: 'A', notePrompt: 'A'};
 const FIN_NEW = [
   ['1A', 'Strip', 'header 下面一条，21:00–04:00、今天还没 wrap、Todo 或今天的 Done 至少一张时出现；LED 慢闪、☾、Night recap、一句事实（5 done · 1 still open）'],
   ['2', 'Night recap modal', '和 Open the day 同一个 RitualSheet：桌面 600px 居中，手机全屏 overlay；头是 ☾ + Night recap + 日期副标。点 backdrop 不关，Esc = Cancel。按钮 Cancel / Wrap the day'],
   ['3D', 'Done today', '最上面，只读：今天的圈（按 kind 分段）+「N done today」，下面是做完的卡（muted ✓ 行，超过 4 行 +N more）'],
   ['2D', 'Still open', '每张卡一个状态 chip，默认 → Tomorrow；右下角 ✓ 改成 Done，更轻的 Let go 放下（chip 写 Let go 对这个 kind 做什么）'],
   ['4C', '庆祝', 'Wrap 之后：插画（一组里随机一张，和上一晚不同），今天做完的变成天空里的星，事实里的数往上数，下面一句 Tomorrow · Fri, Nov 20 · N waiting'],
-  ['5A', '文案', 'Day wrapped · N done today · Anything on your mind before bed? · Write it down / Close'],
-  ['5C', 'Dump', 'Write it down 去 /kanban/dump?from=recap：composer 获得焦点，placeholder 是那句 prompt'],
+  ['5A', '文案', 'Day wrapped · N done today · Tomorrow · Fri, Nov 20 · N waiting'],
+  ['6A', '日记（第 3 轮）', '庆祝画面里一个一行的输入框，placeholder「How was today?」；点进去长到 4 行；唯一的按钮空着是 Close、有字是 Save and close；存进当天 Day 行的 note（W2，等 owner 定）'],
 ];
 const ANATOMY = [
   ['外框', '桌面：居中 modal，宽 <code>600px</code>（窄时 <code>100% − 48px</code>），最高 <code>100% − 40px</code>，圆角 14px（p5 是 0），1px 边，scrim 按 theme。点 backdrop 不关，Esc = Cancel。手机：status bar 下面的全屏 overlay，没有圆角、没有 grab handle。进来：桌面 fx-boot-in 420ms（opacity、translateY 6px、scale .985），手机从下推上来 240ms；出去都是 240ms，反过来；reduced motion 只剩 opacity', '入口：strip「Open the day」，08:00–14:00', '入口：strip「Night recap」，21:00–04:00'],
   ['头', '20px 图标 + 标题（18px display，p5 20px）+ 下面一行日期副标（mono 11px）；右上角一个关掉的控件，桌面 ✕、手机 ⌄，等于 Cancel。padding 14 / 18 / 12，手机 10 / 14；下面一条细线', '☀ Open the day · 「Thu, Nov 19 · 4 picked · you usually finish 4 on a Thursday」', '☾ Night recap · 「Thu, Nov 19」（做完几件已经在圈旁边，不在副标里再说一遍，1.1）'],
   ['身体', '按标签分段：mono 10px 大写 + 一条细线，标签旁边可以有 count。卡用 PR #128 的同一张卡面。padding 14 / 18 / 18，手机 12 / 14 / 16，间距 10px，自己滚', 'Today（Already today + 选上的）· Suggested · Show more（按 kind 分组）', 'Done today（圈 + 做完的 ✓ 行）· Still open（chip + Let go + ✓）'],
   ['底', '右对齐：Cancel（ghost）+ 一个 primary，桌面 38px 高，手机 44px、primary 占满剩下的宽。有数时数是 primary 里的一个 pill（颜色反过来）。padding 12 / 18，手机 10 / 14 / 18；上面一条细线', 'Cancel · Start the day（带个数 pill）', 'Cancel · Wrap the day（没有数：要处理的已经在 Still open 的标签上，1.1）'],
-  ['提交之后', '同一个外框里换内容，或者关掉', 'modal 关掉，卡落进 Todo，snackbar「5 on the board today · Undo」', '原地换成庆祝：插画、星、Day wrapped、明天那一句、prompt、Write it down / Close'],
+  ['提交之后', '同一个外框里换内容，或者关掉', 'modal 关掉，卡落进 Todo，snackbar「5 on the board today · Undo」', '原地换成庆祝：插画、星、Day wrapped、明天那一句、可选的日记输入框、Close / Save and close'],
 ];
 put('fin-anat', `<div class="hd">Morning · <b>Open the day</b> 填的</div><div class="hd">共用 · <b>RitualSheet</b></div><div class="hd">Night · <b>Night recap</b> 填的</div>` + ANATOMY.map(([slot, shared, morning, night], idx) => `<div class="var"><span class="k">${slot}</span>${morning}</div><div class="mid ${idx === 0 ? 'first' : ''} ${idx === ANATOMY.length - 1 ? 'last' : ''}"><span class="k">${slot}</span>${shared}</div><div class="var"><span class="k">${slot}</span>${night}</div>`).join(''));
 put('fin-new', FIN_NEW.map(([module, title, body]) => `<li><span class="k">${module}</span><b>${title}</b>${body}</li>`).join(''));
@@ -1679,8 +1853,9 @@ const FIN_SPEC = [
   ['星', '最多 12 颗；超过 12 件，事实里的数照写'],
   ['明天那一句', '数 Wrap 时留在 Tomorrow 的卡；日期是下一个 rhythm day（凌晨 00:00–04:00 wrap 时，「明天」是日历上的今天）；0 张时不显示'],
   ['插画', '一组固定的，每晚随机一张，和上一晚不同；颜色不跟 theme'],
-  ['Write it down', '去 /kanban/dump?from=recap，composer 获得焦点，placeholder 换成 prompt；不带 from 时是原来的'],
-  ['Esc', 'recap 里 = Cancel，庆祝画面上 = Close'],
+  ['日记（6A）', '可选：空着时按钮是 Close，什么都不写；有字（trim 后非空）时是 Save and close，写进当天的 note，最多 2000 字。Enter 换行，桌面 ⌘↵ = Save and close。存失败时 sheet 留着、字不丢、框下面显示错误'],
+  ['Esc', 'recap 里 = Cancel；庆祝画面上 = Close，框里有字时 = Save and close（写了的不悄悄丢掉）'],
+  ['Wrap 之后', 'recap 和日记都不能再打开（strip 到 04:00 不出现）；日记在第二天的 Open the day 和那天的圈里只读地出现（6 的回看，等 owner 定）'],
   ['以后（不画）· Pick tomorrow now', '草稿的 Day closed 有一个「Pick tomorrow now →」：用 Open the day 的同一个挑选界面，晚上就把明天挑好。spec 只列了 Write it down / Close，所以只记在这里'],
 ];
 put('fin-spec', FIN_SPEC.map(([title, body]) => `<li><b>${title}</b>${body}</li>`).join(''));
@@ -1692,8 +1867,9 @@ const FIN_OPEN = [
   ['Let go 的字', '2D 里 Let go 是一个词，点了以后 chip 才说它对这个 kind 做什么。要不要按 kind 直接写在按钮上（Skip this time / Back to project）'],
   ['庆祝：C 还是 B', 'C 安静、落在天空里；B 是 PR #128 已经认得的大 win。也可以两个都要，按 3.2 随机'],
   ['插画', '四张是样稿，风格、张数、谁来画都要定；C 方案要求每张留出天空的位置（12 个星位）'],
-  ['Prompt 的语气', 'A「Anything on your mind before bed?」假设快睡了；要不要更中性（「Anything on your mind?」）'],
-  ['iOS PWA 的键盘', '跳转之后 focus() 不一定能弹出键盘（iOS 要求用户手势），可能要用户再点一下 composer'],
+  ['日记写在哪（第 3 轮）', '推荐 6A 庆祝里的输入框；B 单独一步、C 写在 recap 里、D 跳去 Dump 并排在 6 · Diary'],
+  ['日记存去哪（第 3 轮）', '推荐 W2 Day.note；W1 Dump 的一条、W3 新实体 JournalEntry。改 spike 的数据模型，spike 的 Q14'],
+  ['日记的 prompt', '推荐「How was today?」；第 2 轮的「Anything on your mind before bed?」假设快睡了'],
   ['LED 晚上会不会太吵', '2.4s 的慢闪是 HUD 的 ambient loop；晚上也许常亮就好'],
   ['庆祝的开关', 'Todoist 能关庆祝；PR #128 Ideas 5 也提过。这里不画'],
   ['很长的 Still open', '2A 一屏全部：十张以上时很长。D1 说 Todo 只放今天，正常不会多；要不要折叠'],
