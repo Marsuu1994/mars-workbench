@@ -6,7 +6,6 @@ import {
   InboxStackIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ArrowLeftIcon,
 } from '@heroicons/react/24/outline';
 import {FinishBox} from '@/components/ui/FinishBox';
 import {BacklogCountBadge} from './BacklogCountBadge';
@@ -20,10 +19,9 @@ interface DesktopBacklogProps {
 
 /**
  * Desktop-only collapsible right-edge backlog that stages BACKLOG tasks. The
- * user drags a group's card onto Todo or Done to pull it onto the board.
- * Rendered inside BoardPage's DragDropContext, which also renders the
- * groups into it. Emptied, the strip stays and shows 0, and the panel shows
- * that everything is on deck.
+ * user pulls a group's card with its ↑ Todo. BoardPage renders the groups
+ * into it. Emptied, the strip stays and shows 0, and the panel shows that
+ * everything is on deck.
  */
 export const DesktopBacklog = ({count, children}: DesktopBacklogProps) => {
   const t = useTranslations('Board.Backlog');
@@ -86,13 +84,6 @@ export const DesktopBacklog = ({count, children}: DesktopBacklogProps) => {
     </div>
   );
 
-  const renderHint = () => (
-    <div className="px-4 py-2.5 border-b border-base-content/10 flex items-center gap-1.5 text-xs text-base-content/50 flex-shrink-0">
-      <ArrowLeftIcon className="size-3.5 text-primary flex-shrink-0" />
-      {t('hintDragToTodo')}
-    </div>
-  );
-
   const renderEmpty = () => (
     <FinishBox
       title={t('Empty.title')}
@@ -100,10 +91,6 @@ export const DesktopBacklog = ({count, children}: DesktopBacklogProps) => {
     />
   );
 
-  // Each group is a drop zone with drops disabled (BacklogGroup): cards only
-  // leave the backlog. Without it, the collapsed backlog's invisible panel
-  // (kept mounted for the cross-fade, overlapping the Done column) wins
-  // dnd's geometric hit-test and steals Done drops.
   const renderBody = () => (
     <div className="flex-1 overflow-y-auto p-3">
       {count === 0 ? (
@@ -131,7 +118,6 @@ export const DesktopBacklog = ({count, children}: DesktopBacklogProps) => {
         }`}
       >
         {renderHeader()}
-        {count > 0 && renderHint()}
         {renderBody()}
       </section>
     </div>

@@ -31,8 +31,9 @@ scripts/                           # Repo checks run in CI; the local stack's se
 test/                              # Test helpers and conventions (README); unit and integration tests sit next to their modules
 e2e/                               # Playwright specs: a spec v2 page's journeys, a legacy doc's flows (test/README.md)
 .claude/agents/                    # Claude Code subagents: ui-verifier, write-spec-reviewer, implement-spec-reviewer (Workflow › Subagents)
-.claude/skills/                    # Claude Code skills: ui-design, write-spec, implement-spec (UI Workflow)
+.claude/skills/                    # Claude Code skills: ui-design, write-spec, implement-spec, design-handoff (UI Workflow)
 .claude/context/                   # What a skill and the subagent reviewing its work both read, as pointers (Workflow › Adding a rule)
+.claude/hooks/                     # Hooks .claude/settings.json runs: one holds implement-spec-reviewer's shell to reading commands
 design/                            # Design docs — index in design/README.md
 ├── baseline.md                    # The one app-wide baseline: goal, entities, schema, architecture decisions
 ├── design-language/               # Per-theme visual specs + the shared fx-* skeleton
@@ -81,7 +82,7 @@ Read the design docs only when the task involves logic, data or new flows; skip 
 
 Next.js APIs outrun training data: before using a routing, caching, server-action or `next.config` API you haven't checked for this version, read its page in `node_modules/next/dist/docs/`, the docs of the installed version.
 
-A fresh checkout runs `node scripts/setup.mjs` (the npm `package.json` pins, `.env.local` from `.env.example`, `npm install`, then the local Supabase stack with migrations and seed — starting Docker first in a cloud container); once npm is the pinned one, `npm run setup` does the same; a task that needs neither the database nor a signed-in page runs `npm run setup -- --no-db` instead. `npm run dev:session` signs in as the seeded dev user without Google. Every machine runs the npm that `package.json` pins (`devEngines`), the one CI runs, so the lockfile reads the same everywhere: when npm stops with `EBADDEVENGINES`, `node scripts/setup.mjs` installs that npm (or run `npm install -g npm@<that version>`), then rerun the command.
+A fresh checkout runs `node scripts/setup.mjs` (the npm `package.json` pins, `.env.local` from `.env.example`, `npm install`, then the local Supabase stack with migrations and seed — starting Docker first in a cloud container); once npm is the pinned one, `npm run setup` does the same; a task that needs neither the database nor a signed-in page runs `npm run setup -- --no-db` instead. `npm run dev:session` signs in as the seeded dev user without Google. Every machine runs the npm that `package.json` pins (`devEngines`), the one CI and Vercel install before anything else (`vercel.json`), so the lockfile reads the same everywhere: when npm stops with `EBADDEVENGINES`, `node scripts/setup.mjs` installs that npm (or run `npm install -g npm@<that version>`), then rerun the command.
 
 ### Where the rules live
 
@@ -121,13 +122,14 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 
 ## UI Workflow
 
-- **The Design Console is the source of truth for implemented UI.** `/design` renders the real components: a gallery tabbed by layer (`ui/` · `application/` · `domain/`) and per-feature scenario pages (`/design/scenarios/<feature>/`) with pinned fixture states. `npm run dev` serves it without signing in (`src/app/design/README.md` › Local access).
+- **The Design Console is the source of truth for implemented UI.** `/design` renders the real components: a gallery tabbed by layer (`ui/` · `application/` · `domain/`) and per-feature scenario pages (`/design/scenarios/<feature>/`) with pinned fixture states. It needs no sign-in in any build (`src/app/design/README.md` › Access).
 - **Verification is CI's and the owner's; a browser check is the exception.** CI runs the unit, integration and e2e tests — every page, every Design Console tab, the key journeys — on every PR, and the owner accepts UI on the Vercel preview. Logic, data and MCP changes are verified by `npm test`, style and copy changes by CI and the owner. A layout change (wrapping, overflow, breakpoints, overlay stacking), a new or changed scenario tab or play step, or the owner's request gets one browser check, delegated to the `ui-verifier` subagent with a brief — what changed, the scenario tabs, each check as a sentence — so screenshots and scripts stay out of the main context; read its verdict, and open a screenshot only when it says UNSURE. A bug seen only on a device (iOS / WebKit, the PWA): ask the owner for a screenshot or recording before trying headless Chromium.
 - **Production first, the console adapts.** Components are shaped by what production needs. A production component never carries a prop, branch or comment that only the console uses, and nothing is split or restructured so the console can show it: the console reaches a state the way a user would, or skips it. Bad: `initialUndoToastTaskId` on `PrioritiesPage`. Good: a scenario tab's `play` step clicking the real control.
 - **New UI goes design, spec, implementation.**
-  - Design: a design that isn't built yet is drawn as a self-contained HTML mockup in `design/mockup/` and reviewed by the owner on its design PR until it is decided (`design/README.md` › Mockups). The `ui-design` skill walks it.
+  - Design: a design that isn't built yet is drawn as a self-contained HTML mockup in `design/mockup/` and reviewed by the owner on its design PR until it is decided (`design/README.md` › Mockups). The `ui-design` skill walks it. After every push that changes a mockup, a cloud session links it in the PR description and gives the same raw.githack link in its reply, so the owner can open the newest round with a tap in the Claude app on a phone; it doesn't send the mockup's file into the conversation.
   - Spec: the `write-spec` skill writes the design's items into the page's spec, marked *(pending)* or *(removing)* (`design/specs/README.md`), and the `write-spec-reviewer` agent checks them. They land on the design PR while it is open, or on a spec PR from `main` once it has merged. Neither PR has component code.
   - Implementation: a PR from `main`, where the `implement-spec` skill builds the items and their tests and the `implement-spec-reviewer` agent checks them before the push.
+  - Handoff: when the owner calls a design decided and asks for it, the `design-handoff` skill hands the spec and the implementation to two cloud child sessions in a row, and the owner accepts both PRs at the end. The owner asking for the handoff is the ask for both PRs.
 - **Build it exactly, then sync the console.** Implement the approved mockup exactly (layout, spacing, text, colors, icons, states); if something can't be built as-is, raise it and update the mockup first. As the UI lands, add or update the feature's scenario page and gallery entries so the pinned states match production. Once the design is fully implemented, delete its mockup: from then on the Design Console is the source of truth. A scenario that no longer matches production is a bug.
 
 ## Documentation Style
@@ -191,6 +193,7 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
   );
   ```
 
+- **A function passed to a prop that is empty or one line is written on the prop.** It doesn't get a name above the return. The exception is one that several props in the same file use: it is defined once and each prop takes it (DRY). Bad: `const NOOP = () => {};` above the component, for the one `onClose={NOOP}`. Good: `onClose={() => {}}`; `const close = () => closeDay({restoreFocus: false});` passed to both the sheet's and its list's `onClose`.
 - **No magic literals.** Fixed, non-user-facing literals — routes, numbers, thresholds, durations, style tokens, config values — go into an exported constant in a `constants.ts` next to the component (or a feature `constants/` folder). Bad: `maxLength={280}`, `href="/kanban/plans/new"` inline. Good: `MESSAGE_MAX_LENGTH`, `CREATE_PLAN_HREF` imported from `./constants`.
 - **User-facing copy is the mockup's, and goes through `next-intl`**: the words come from the decided mockup, or the Design Console once it's built, and how they read is `design/design-language/README.md` › Principles › 3.5–3.8. Strings live under a namespace in `src/i18n/en.json`, read with `useTranslations` (client) or `getTranslations` (server components, actions, `generateMetadata`). Use ICU for plurals and interpolation, `Enums.*` keys for enum labels, and `t.rich` for inline markup; decorative glyphs and emoji stay in the JSX. Never translated: LLM-facing text (`mcp/prompts/`, `utils/errorMessages.ts`) and internal `throw new Error(...)` messages. Bad: `export const TITLE = 'Create Weekly Plan';`. Good: `{"Plan": {"taskCount": "{count, plural, one {# task} other {# tasks}}"}}` read as `t('taskCount', {count})`.
 
@@ -228,7 +231,7 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
   1. `design/tracker.md`: delete finished items and sub-bullets.
   2. README Current State: rewrite the sections the change touches.
   3. AGENTS.md, or a README it indexes: only when a rule or a directory's responsibility changed.
-  4. Run `npm run format`, then `lint`, `typecheck`, `knip`, `check:spec`, `check:duplicate-types`, `test:coverage` and `test:component` (and `check:themes` when CSS variables changed). `test:coverage` and not `npm test`: CI fails below the coverage floors, which `npm test` doesn't check. CI runs e2e; run `npm run test:e2e` too when a change touches a page's flow.
+  4. Run `npm run format`, then `lint`, `typecheck`, `knip`, `check:spec`, `check:duplicate-types`, `test:coverage` and `test:component` (and `check:themes` when CSS variables or keyframes changed). `test:coverage` and not `npm test`: CI fails below the coverage floors, which `npm test` doesn't check. CI runs e2e; run `npm run test:e2e` too when a change touches a page's flow.
 - **Act on submitted reviews only.** A pending review — comments drafted but not yet submitted — can still change: don't reply to, resolve or push for its comments; at most mention that one is pending.
 
 ## Commands
@@ -241,7 +244,7 @@ npm run typecheck    # tsc --noEmit (CI; needs the generated Prisma client)
 npm run knip         # Unused files, exports and dependencies (CI; config in knip.jsonc)
 npm run format       # Format all code with Prettier
 npm run format:check # Verify formatting (CI)
-npm run check:themes # Every theme declares the same CSS variables (CI)
+npm run check:themes # Every theme declares the same CSS variables, and no keyframe mixes a colour from a variable (CI)
 npm run check:review-log  # Every owner review on a PR has its entry in reviews/ (CI; GITHUB_REPOSITORY and PR_NUMBER locally)
 npm run check:mockup-links  # Every mockup a PR changes is linked from its description (CI; same env)
 npm run check:spec   # Every item in a spec v2 doc is held by a test that names it, and no legacy doc grows (CI); `-- --list <page>` lists each item's tests
