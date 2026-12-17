@@ -258,6 +258,7 @@ Owner 说的是 expire。但现在 project step 和 one-off 从来不 expire，e
   - G1 一组固定的插画放在 `public/`，每晚随机一张（推荐，MVP）；
   - G2 根据今天做完的东西生成（LLM / 图像模型），以后再说。
 - Dump 页要不要知道「是从 recap 来的」（例如输入框里放一个日期开头），Q11。
+- 日记（2026-12-17 owner 加的要求）：wrap 的 flow 里要有一个**可选**的写日记，不写也能一步关掉这一天。怎么画在 PR #131 的 mockup（6 · Diary）；存去哪会改这份 spike 的数据模型，见 Q14。
 
 ## Data · 状态和数据变化
 
@@ -327,3 +328,9 @@ Owner 说的是 expire。但现在 project step 和 one-off 从来不 expire，e
     - 没 open 就过去的那天：总数按什么算？
 
     推荐：白天拉的也 +1；Tomorrow 和 Let go 都留在今天的总数里、算没做完，不然每个 wrap 过的一天都是满圈，和现在「隔夜变满」是同一个问题；没 open 的那天按当天结束时的 Todo + 做完的算。
+14. **日记存去哪**（2026-12-17，owner 要 wrap 的 flow 里有一个可选写日记的功能；怎么画在 PR #131 的 mockup › 6 · Diary）：
+    - W1 Dump 的一条 `DumpEntry`（可以加一列 `dayDate`）：不加实体，Dump 的 feed 里自然看得到；但日记和白天的杂念混在一起，不加 `dayDate` 就只能按时间猜是哪一天，Dump 也不能改。
+    - W2 `Day` 行上的 `note`：一天一条，天然知道是哪一天，第二天的 Open the day、那天的圈、week wrap-up 回看时读同一行；但一天只有一条，Dump 里看不到。这样 `Day` 除了 `openedAt`、`wrappedAt` 和 snapshot 还多一列。
+    - W3 新实体 `JournalEntry`（`userId`、`date`、`content`）：一天可以多条，以后能长成日记页；但多一张表和一组 DAL / action，现在只有 Night recap 一个入口。
+
+    PR #131 的 mockup 推荐 W2，等 owner 定。连带要定的：写过以后能不能改、在哪改（wrap 之后 recap 到 04:00 都打不开）；要不要在第二天的 Open the day 里显示昨晚的日记（PR #130）。
