@@ -62,6 +62,7 @@ How agents work on this repository: the experiments under `experiments/` (rules 
 
 ### Medium
 
+- [ ] Align the harness with mars-portfolio — the rule differences left after PR #150, one question each, for the owner to decide: spike `design/spike/harness-port-from-portfolio.md`
 - [ ] A general review skill — one `review` skill that every implementation PR goes through: it holds the checks that are the same whatever the task and need more than the diff, repeated code first, and it calls the task's own reviewer for the rest, as `implement-spec` calls `implement-spec-reviewer` (owner, 2026-11-19)
   - Why: PR #126, the first run of `implement-spec`. `implement-spec-reviewer` holds the diff against the spec and the rules its context lists, and passed two things that needed more:
     - per-theme Tailwind variants in components, against a `design/design-language/README.md` rule its context doesn't list; a general review the owner asked for by hand caught it
