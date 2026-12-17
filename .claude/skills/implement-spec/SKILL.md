@@ -17,7 +17,7 @@ The scope is the spec: the items still marked *(pending)* or *(removing)* on the
 
 ## 2. Plan
 
-First the size. Count the items to build, the pending ones and the ones to remove. With more than 30, stop before writing anything and ask the owner whether to split the build. Put a proposed split in the question: which areas go into which PR (the data layer, a column, a modal), in what order, with the journeys in the last PR since they cross every area. Then build what the owner chooses, whether that is one PR or several. With 30 or fewer, the build is one PR. In a design handoff, the build is one PR either way (`design-handoff` skill). A harness change the build needs, such as a new test layer, comes first, in a PR of its own.
+First the size. Count the items to build, the pending ones and the ones to remove. With more than 30, stop before writing anything and ask the owner whether to split the build. Put a proposed split in the question: which areas go into which PR (the data layer, a column, a modal), in what order, with the journeys in the last PR since they cross every area. Then build what the owner chooses, whether that is one PR or several. With 30 or fewer, the build is one PR. In a design handoff, the build is one PR either way (`design-handoff` skill). For a harness change the build needs, such as a new test layer, ask the owner where it goes (AGENTS.md › Version Control).
 
 Then, for each item, decide before writing it:
 
