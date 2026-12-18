@@ -106,7 +106,7 @@ A rule that only one kind of file needs lives with that file. Read it before you
 
 Every rule has one home, and everything else points to it (PR #120): code taste and the rules every task needs live in this file, and a rule only one kind of file needs lives where the table above says.
 
-A skill, a subagent or a `.claude/context/` file points to a rule's home by file and heading and never restates it: what it adds is its own steps and the rules that hold for it alone. A rule a linter or script can check goes into the tool, with at most one line here. A rule that overlaps an existing one rewrites that rule instead of adding a second.
+A skill, a subagent or a `.claude/context/` file points to a rule's home by file and heading and never restates it: what it adds is its own steps and the rules that hold for it alone. A rule a linter or script can check goes into the tool, with at most one line here. A rule that overlaps an existing one rewrites that rule instead of adding a second. Before adding a rule, read the whole doc it goes into for rules it would repeat: move what they share into one place they all point to, or write only what is new and say which rule the rest follows.
 
 ### Spike first for complex tasks
 
@@ -204,7 +204,16 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 
 ## Tooling
 
-- **Prettier owns formatting** (`.prettierrc.json`; code only — Markdown and `design/` are ignored); don't hand-tune spacing or quotes against it. **ESLint owns correctness** and enforces no `any`, no `console.log` (`console.error` / `warn` allowed) and the server-only import boundary. In production code (`src/` outside the Design Console) it also enforces named exports and `const` arrow components (Next.js convention files excepted), one component per file, and no single-letter names.
+- **Prettier owns formatting** (`.prettierrc.json`; code only — Markdown and `design/` are ignored); don't hand-tune spacing or quotes against it.
+- **ESLint owns correctness**. Everywhere it enforces:
+  - no `any`;
+  - no `console.log` (`console.error` / `warn` allowed);
+  - the server-only import boundary (Layers › Server-only modules).
+
+  In production code (`src/` outside the Design Console) it also enforces:
+  - named exports and `const` arrow components (Next.js convention files excepted);
+  - one component per file;
+  - no single-letter names (Coding Conventions › General).
 - CI runs `format:check`, `lint`, `typecheck`, `knip`, `check:themes`, `check:spec`, `check:duplicate-types`, the Vitest suite (unit and integration with their coverage floors, component tests in a job of their own) and the Playwright suite — run all but Playwright before pushing (Version Control).
 
 ## Data & State
@@ -226,7 +235,8 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 - **Remote sessions** (cloud containers such as Claude Code on the web): commit and push with `git push -u origin <branch>` without asking.
 - **A PR opens only when the owner asks for one**, in either kind of session. Once a remote session's PR is open, it subscribes to its activity (`subscribe_pr_activity`) and sees it through until it merges or closes: red CI and review comments are the session's to fix.
 - Never commit or push to `main`; changes land through pull requests.
-- **Branch names say what the PR does**: `claude/<feature>-<change>`, kebab-case, a few words, with the step for a multi-PR project. A remote session whose assigned branch is a random name creates a descriptive branch instead. Bad: `claude/quirky-galileo-8ofthc`, `claude/project-data-layer`. Good: `claude/week-model-pr3-project-data-layer`.
+- **A harness change** (the rules, skills, agents, hooks, CI checks) that a task calls for: the session asks the owner whether to make it in the current PR or to add it to `design/tracker.md` for later, and says which it recommends, unless the owner has already said where.
+- **Branch names say what the PR does**: `claude/<feature>-<change>`, kebab-case, a few words, with the step for a multi-PR project. A remote session never uses the branch name its system prompt assigns: it names its branch for what the PR does, without asking the owner. Bad: `claude/quirky-galileo-8ofthc`, `claude/project-data-layer`. Good: `claude/week-model-pr3-project-data-layer`.
 - **Before every push**:
   1. `design/tracker.md`: delete finished items and sub-bullets.
   2. README Current State: rewrite the sections the change touches.
