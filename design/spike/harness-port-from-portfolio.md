@@ -6,7 +6,7 @@ Status: awaiting owner review
 
 ## 背景
 
-`mars-portfolio` 的 harness 改编自本仓库（`3f741cc`），之后在那边继续改进；PR #144 是第一次反向移植。PR #150 是第二次，只对齐了本仓库已经有的 4 条规则。这份 spike 把两个仓库所有文字规则的其余差异列全，由 owner 逐条决定哪些搬过来。
+`mars-portfolio` 的 harness 改编自本仓库（`3f741cc`），之后在那边继续改进；PR #144 是第一次反向移植。PR #150 是第二次，只对齐了本仓库已经有的 4 条规则。这份 spike 把两个仓库所有文字规则的其余差异列全，由 owner 逐条决定哪些搬过来。Q1–Q18 对比的是 portfolio `f1b377f`（12-16），Q19–Q21 补上之后到 `28c1396`（12-18）的改动。
 
 比较范围：两边的 AGENTS.md、`.claude/`（skills、agents、context、hooks、settings）、`test/README.md`、`design/specs/README.md`、`design/README.md` › Mockups、`design/spike/README.md`、`reviews/AGENTS.md`、`design/design-language/README.md` 的通用部分，以及两边都有的 `scripts/`。portfolio 的 commit 编号写在每条后面，方便去看原文。
 
@@ -167,6 +167,42 @@ it('about-section:ROLE-2 about-section:ROLE-2-1 about-section:ROLE-2-2 desktop: 
 
 **Q18. 测试也读的文案放进常量** — 不搬，理由同 Q9。
 
+### 五、#150 开出之后 portfolio 又加的（12-17 至 12-18）
+
+比较到 portfolio main `28c1396`（12-18）。#150 开出时对比的是 `f1b377f`（12-16）。这两天合进 portfolio 的 harness 改动有三件，都还没进本仓库。
+
+**Q19. 文书风格做成棘轮（ratchet）：Documentation Style 重写，加 `check:docs`、词数预算和 `doc-growth` label** — 推荐分两步 port，预算部分 owner 决定
+
+- portfolio（spike `design/spike/doc-style-ratchet.md`；PR #138、#148、#150）：
+  - Documentation Style 的三条改写成九条短 bullet：每份 doc 一个工作、只写现在成立的、改写而不追加、标题和 bullet（最多两层列表）、大白话、一条规则一个家、每条规则最多一对 Bad / Good、每份 doc 有词数预算、`check:docs` 守形状。Q13（不引 owner 原话、不写日期）已经并在「只写现在成立的」里。
+  - `npm run check:docs`（CI）：
+    - 只查 PR 改到的块：块长、句长、列表层数、连续段落。老块不动，被改到时才按新标准重写，这就是棘轮。
+    - 全仓库查：`File › Heading` 指针能不能找到，标题层级，skill 和 agent 的 description 不超过 600 字符。
+    - 改到的块列出全仓库最像它的 3 块（TF-IDF），只报告不拦，给 reviewer 找重复。
+    - 豁免写在块前一行：`<!-- doc-style: allow <rule> — <reason> -->`。
+  - 词数预算（`scripts/docBudgets.json`）：AGENTS.md 2,500 词，规则 README 1,500，skill 和 agent 800，context 300。已经超的文件冻结在现在的大小，只能变小。
+  - 变大要 owner 批准：owner 在 GitHub 上给 PR 加 `doc-growth` label，CI 才放行（`doc-growth.yml`）。云端 session 经 Claude GitHub App 加的 label 不算，所以 agent 不能自己批。
+  - 脚本约 1,450 行，加约 760 行单元测试；spike 里计划的 `doc-reviewer` agent 还没做。
+- 本仓库：Documentation Style 只有两条长 bullet，没有任何机械检查。文书比 portfolio 大得多：AGENTS.md 4,790 词，`design/design-language/README.md` 4,046，`test/README.md` 2,647，`design/specs/README.md` 1,879。
+- 要动：
+  - 第一步，规则加形状检查：改写 AGENTS.md › Documentation Style；搬 `docStyle.mts`、`checkDocs.mts` 和它们的测试，进 `package.json`、`ci.yml`、Before every push；先修掉全仓库检查报出的悬空指针和标题问题。
+  - 第二步，预算：搬 `docBudgets.*`、`checkDocGrowth.mts`、`doc-growth.yml`，在 GitHub 上建 `doc-growth` label，按本仓库现在的大小填基线表。
+- 推荐理由：本仓库的 AGENTS.md 比 portfolio 的还大一倍，膨胀问题更重；棘轮不要求一次重写，日常 PR 顺手变好。预算是否要、上限定多少，牵涉 owner 每次点 label 的操作成本，由 owner 决定。
+
+**Q20. e2e 也在 WebKit 里跑** — 推荐 port，owner 决定
+
+- portfolio（PR #146）：Playwright 的项目从 4 个变成 8 个，Chromium 和 WebKit 各一套，CI 里两个引擎各一个 job 并行跑。WebKit 是 iPhone 上唯一的引擎。只有一个引擎能守住的检查放在 `browserName` 后面，写 `Workaround` 注释。
+- 本仓库：只有 Chromium（`desktop`、`mobile`、`design-console` 三个项目）。AGENTS.md › UI Workflow 写着只在设备上出现的 bug（iOS / WebKit、PWA）先问 owner 要截图。
+- 推荐理由：owner 主要在手机上用 board，WebKit 能在 CI 里先抓到一部分 Safari 才有的问题。代价是 CI 多一个 job，以及第一次跑时可能要修几处 WebKit 才有的失败。
+
+**Q21. 分支上只跑改动需要的 e2e spec** — owner 决定，和 Q20 一起考虑
+
+- portfolio（`scripts/e2eScope.mts`）：分支上按改动的路径决定跑哪些 e2e spec；只改文书和 harness 时不跑 e2e；共用的代码或认不出的路径跑全部；push 到 main 跑全部。
+- 本仓库每个 PR 都跑全部 e2e。路径和 spec 的对应要按本仓库的结构重写（board、plan、priorities、projects、dump、design-console），不能照搬。
+- 推荐理由：Q20 让 e2e 翻倍以后，这条能把纯文书和 harness 的 PR 省下来。只做 Q20 不做这条也可以，只是 CI 慢一些。
+
+`design/specs/README.md` › Ordinary use first 在 portfolio 拆成了几条 bullet，只是文风改动，不用单独搬：Q19 的棘轮会在下次改到它时做。
+
 ## 不搬的（portfolio 专属）
 
 - Issues 工作流：六个 label，design → feature-spec → feature-implement 三个 issue，`Closes #n`。本仓库用 `design/tracker.md`。
@@ -186,4 +222,6 @@ Layers、Data & State、Page structure、Design Console 三条、DRY 的类型�
 2. `change-spec` 套件一个 PR（Q1）。
 3. 子 ID 和完整 ID 一个 harness PR（Q2），可能按 spec 拆成两个；它会改到很多条目，所以排在 Q1 之后，让两个 reviewer 都能按新范围跑。
 4. `no-floating-promises` 一个 PR（Q7），先量现有违规数量。
-5. Q3、Q4、Q5（大纲 tab）、Q8、Q10、Q13 等 owner 答完再排。
+5. 文书棘轮的第一步（Q19：Documentation Style 加 `check:docs` 的形状检查）一个 PR；Q13 随它一起定。预算和 `doc-growth` label 是第二步，等 owner 决定。
+6. WebKit e2e（Q20）一个 PR；Q21 的 e2e 范围脚本可以跟在后面。
+7. Q3、Q4、Q5（大纲 tab）、Q8、Q10 等 owner 答完再排。
