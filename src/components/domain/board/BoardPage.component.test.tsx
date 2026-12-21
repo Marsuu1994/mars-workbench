@@ -1,5 +1,13 @@
 // Spec: design/specs/board.md
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import {commands, page, userEvent} from 'vitest/browser';
 import {updateTaskStatusAction} from '@/actions/taskActions';
 import type {TaskItem} from '@/lib/db/tasks';
@@ -136,6 +144,30 @@ const waitForRollbackWindow = () => sleep(ROLLBACK_WINDOW_MS);
 /** ✓ Complete ignores presses for 350 ms after it appears (TAP-3). */
 const ARM_GUARD_MS = 350;
 const waitPastArmGuard = () => sleep(ARM_GUARD_MS + 100);
+
+/**
+ * Holds still the clock the guard reads (`performance.now`) until `release`
+ * is called, and lets the test move it by hand with `advance`. Each click or
+ * key press is a round trip to the browser driver, which on a loaded machine
+ * can take 150 ms or more, so presses meant to land inside the guard could
+ * otherwise land after it. Once released, the clock runs on in real time.
+ */
+const holdPressClock = () => {
+  const readRealClock = performance.now.bind(performance);
+  let heldAt: number | null = readRealClock();
+  const clock = vi
+    .spyOn(performance, 'now')
+    .mockImplementation(() => heldAt ?? readRealClock());
+  onTestFinished(() => clock.mockRestore());
+  return {
+    advance: (ms: number) => {
+      if (heldAt !== null) heldAt += ms;
+    },
+    release: () => {
+      heldAt = null;
+    },
+  };
+};
 
 /** How long a completion's juice and toss may take, with room to spare. */
 const MOTION_TIMEOUT = {timeout: 3000};
@@ -1516,11 +1548,13 @@ describe('Tap twice to complete', () => {
       },
     };
 
+    const pressClock = holdPressClock();
     await userEvent.click(card, onMark);
     await userEvent.click(card, onMark);
     // Still inside the guard, well after a shorter one would have let go
-    await sleep(ARM_GUARD_MS - 150);
+    pressClock.advance(ARM_GUARD_MS - 150);
     await userEvent.click(card, onMark);
+    pressClock.release();
 
     // Given the time a finish under reduced motion takes, nothing was finished
     await waitPastArmGuard();
@@ -1548,6 +1582,7 @@ describe('Tap twice to complete', () => {
     expect(card.getAttribute('aria-pressed')).toBe('false');
 
     card.focus();
+    const pressClock = holdPressClock();
     await userEvent.keyboard('{Enter}');
 
     expect(isSelected(card)).toBe(true);
@@ -1561,6 +1596,7 @@ describe('Tap twice to complete', () => {
     expect(vibrations).toEqual([]);
     expect(isSelected(getTodoCard(TAX_REPORT_TITLE))).toBe(true);
 
+    pressClock.release();
     await waitPastArmGuard();
     // A key held down repeats, and a repeat isn't a press: it finishes nothing
     card.dispatchEvent(
@@ -1582,6 +1618,7 @@ describe('Tap twice to complete', () => {
     const card = getTodoCard(TAX_REPORT_TITLE);
 
     card.focus();
+    const pressClock = holdPressClock();
     await userEvent.keyboard('[Space]');
     expect(isSelected(card)).toBe(true);
 
@@ -1590,6 +1627,7 @@ describe('Tap twice to complete', () => {
     expect(vibrations).toEqual([]);
     expect(isSelected(getTodoCard(TAX_REPORT_TITLE))).toBe(true);
 
+    pressClock.release();
     await waitPastArmGuard();
     await userEvent.keyboard('[Space]');
 
