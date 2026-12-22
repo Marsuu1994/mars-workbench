@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 import {prisma} from '@/lib/prisma';
 import {projectPatchSchema, projectSpecSchema} from '@/schemas';
-import {TaskSize, TaskType} from '@/utils/enums';
+import {TaskSize, TaskStatus, TaskType} from '@/utils/enums';
 import {PLANNING_ERROR} from '@/utils/errorMessages';
 import {PROJECT_STEP_LIMIT} from '@/utils/projectUtils';
 import {
@@ -45,6 +45,12 @@ const readTitles = async (projectId: string) =>
       select: {title: true},
     })
   ).map(({title}) => title);
+
+const readStep = (stepId: string) =>
+  prisma.task.findUniqueOrThrow({
+    where: {id: stepId},
+    select: {planId: true, status: true, doneAt: true},
+  });
 
 describe('createProjectFromSpec', () => {
   it('creates a project whose steps are all upcoming', async () => {
@@ -111,6 +117,117 @@ describe('patchProject', () => {
       'Unit 2',
       'Unit 3',
     ]);
+  });
+
+  it("completes a step on no week, crediting this week's plan", async () => {
+    const project = await createCourse();
+    const [unitOne, unitTwo] = project.steps;
+    const {plan} = await createWeek(userId, {
+      newTemplates: [newHabit('Run', TaskType.DAILY)],
+    });
+
+    const {changes, project: patched} = await patch({
+      projectId: project.projectId,
+      updateSteps: [{stepId: unitTwo.stepId, title: 'Unit 2 — Past tense'}],
+      completeStepIds: [unitTwo.stepId],
+    });
+
+    expect(changes.completedSteps).toEqual([
+      {id: unitTwo.stepId, title: 'Unit 2 — Past tense'},
+    ]);
+    expect(patched.doneCount).toBe(1);
+    expect(patched.steps.map(({state}) => state)).toEqual([
+      'UPCOMING',
+      'DONE',
+      'UPCOMING',
+    ]);
+    expect(await readStep(unitTwo.stepId)).toEqual({
+      planId: plan.planId,
+      status: TaskStatus.DONE,
+      doneAt: new Date(MOMENTS.WEDNESDAY_NOON),
+    });
+    expect(await readStep(unitOne.stepId)).toMatchObject({
+      planId: null,
+      status: TaskStatus.BACKLOG,
+    });
+  });
+
+  it('completes a step on no plan when the week has none', async () => {
+    const project = await createCourse();
+    const [unitOne] = project.steps;
+    await patch({
+      projectId: project.projectId,
+      completeStepIds: [unitOne.stepId],
+    });
+    expect(await readStep(unitOne.stepId)).toMatchObject({
+      planId: null,
+      status: TaskStatus.DONE,
+    });
+  });
+
+  it("keeps a step left on last week's plan there when it is completed", async () => {
+    freezeTime(MOMENTS.MONDAY_NOON);
+    const project = await createCourse();
+    const [unitOne] = project.steps;
+    const {plan: lastPlan} = await createWeek(userId, {
+      newTemplates: [newHabit('Run', TaskType.DAILY)],
+      addProjectStepIds: [unitOne.stepId],
+    });
+    freezeTime(MOMENTS.NEXT_MONDAY_NOON);
+
+    await patch({
+      projectId: project.projectId,
+      completeStepIds: [unitOne.stepId],
+    });
+    expect(await readStep(unitOne.stepId)).toMatchObject({
+      planId: lastPlan.planId,
+      status: TaskStatus.DONE,
+    });
+  });
+
+  it('completes before it archives, so the finished step keeps its week', async () => {
+    const project = await createCourse();
+    const [unitOne, unitTwo] = project.steps;
+    const {plan} = await createWeek(userId, {
+      newTemplates: [newHabit('Run', TaskType.DAILY)],
+      addProjectStepIds: [unitOne.stepId, unitTwo.stepId],
+    });
+
+    await patch({
+      projectId: project.projectId,
+      completeStepIds: [unitOne.stepId],
+      archived: true,
+    });
+    expect(await readStep(unitOne.stepId)).toMatchObject({
+      planId: plan.planId,
+      status: TaskStatus.DONE,
+    });
+    expect(await readStep(unitTwo.stepId)).toMatchObject({planId: null});
+  });
+
+  it('refuses to complete a done step or one of another project, and writes nothing', async () => {
+    const project = await createCourse();
+    const otherProject = await createCourse(1);
+    const [unitOne, unitTwo] = project.steps;
+    const [otherStep] = otherProject.steps;
+    await finishStepsThisWeek(userId, [unitOne.stepId]);
+
+    await expect(
+      patch({
+        projectId: project.projectId,
+        completeStepIds: [unitOne.stepId, unitTwo.stepId, otherStep.stepId],
+      }),
+    ).rejects.toThrow(
+      PLANNING_ERROR.PATCH_REJECTED([
+        PLANNING_ERROR.STEPS_NOT_IN_PROJECT([otherStep.stepId]),
+        PLANNING_ERROR.STEPS_DONE([unitOne.stepId]),
+      ]),
+    );
+    for (const {stepId} of [unitTwo, otherStep]) {
+      expect(await readStep(stepId)).toMatchObject({
+        status: TaskStatus.BACKLOG,
+      });
+    }
   });
 
   it(`refuses a path longer than ${PROJECT_STEP_LIMIT} steps`, async () => {

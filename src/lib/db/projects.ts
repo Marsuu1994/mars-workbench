@@ -5,7 +5,7 @@ import {
   TaskStatus,
   TaskType,
 } from '@/generated/prisma/client';
-import {taskSelect, type TaskItem} from '@/lib/db/tasks';
+import {completeTasksInPlace, taskSelect, type TaskItem} from '@/lib/db/tasks';
 import {updateOrNull} from '@/lib/db/updateOrNull';
 
 export type ProjectItem = {
@@ -242,6 +242,26 @@ export async function deleteProjectSteps(
       project: {isArchived: false},
     },
   });
+}
+
+/**
+ * Complete unfinished steps of an active project: a step on no week joins
+ * the active plan when there is one, a step already on a week keeps it.
+ */
+export async function completeProjectSteps(
+  userId: string,
+  projectId: string,
+  stepIds: string[],
+  activePlanId: string | null,
+  tx?: Prisma.TransactionClient,
+): Promise<TaskItem[]> {
+  return completeTasksInPlace(
+    userId,
+    stepIds,
+    {type: TaskType.PROJECT, projectId, project: {isArchived: false}},
+    activePlanId,
+    tx,
+  );
 }
 
 /** Move every step after `deletedIndex` up one, keeping the numbers contiguous. */

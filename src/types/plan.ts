@@ -234,6 +234,7 @@ export type ProjectPatchResult = {
     updatedSteps: PlanChangeRef[];
     movedSteps: PlanChangeRef[];
     removedSteps: PlanChangeRef[];
+    completedSteps: PlanChangeRef[];
     /** Present when the patch archived (true) or unarchived (false) it */
     archived?: boolean;
   };

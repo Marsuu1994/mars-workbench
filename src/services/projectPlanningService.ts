@@ -1,5 +1,6 @@
 import {prisma} from '@/lib/prisma';
 import {
+  completeProjectSteps,
   createProjectSteps,
   deleteProjectSteps,
   getProjectWithStepsById,
@@ -73,7 +74,9 @@ export async function createProjectFromSpec(
 /**
  * Apply a patch to a project (MCP `update_project`) in one transaction: steps
  * removed, edited, moved and added (placed by `applyStepPatch`, the path then
- * renumbered), title and goal, and archive last. Rejected whole, nothing
+ * renumbered), steps marked done, title and goal, and archive last. A step
+ * done while on no week joins this week's ACTIVE plan when there is one, as a
+ * one-off does. Rejected whole, nothing
  * written, when any step can't be changed, the path would pass
  * PROJECT_STEP_LIMIT, or the project is archived and stays so.
  */
@@ -90,10 +93,13 @@ export async function patchProject(
     updateSteps,
     moveSteps,
     removeStepIds,
+    completeStepIds,
   } = projectPatch;
 
-  // The step states in the result read this week's plan
+  // A finished week's plan flips first, so a completion never credits it; the
+  // step states in the result read this week's plan too
   const activePlan = await ensureSynced(userId);
+  const activePlanId = activePlan?.id ?? null;
 
   const {stepsBeforePatch, addedSteps, archivedChange} =
     await prisma.$transaction(async tx => {
@@ -110,6 +116,7 @@ export async function patchProject(
         moveSteps,
         updateStepIds: updateSteps.map(({stepId}) => stepId),
         removeStepIds,
+        completeStepIds,
       });
       assertNoStepConflicts(conflicts);
       if (path.length > PROJECT_STEP_LIMIT) {
@@ -151,6 +158,15 @@ export async function patchProject(
         projectId,
         [...numberByStepId.keys()],
         [...numberByStepId.values()],
+        tx,
+      );
+      // After the edits, which a done step no longer takes, and before an
+      // archive, which takes every step still unfinished off its week
+      await completeProjectSteps(
+        userId,
+        projectId,
+        completeStepIds,
+        activePlanId,
         tx,
       );
 
@@ -196,8 +212,9 @@ export async function patchProject(
       updatedSteps: updateSteps.map(({stepId}) => toChangeRef(stepId)),
       movedSteps: moveSteps.map(({stepId}) => toChangeRef(stepId)),
       removedSteps: removeStepIds.map(toChangeRef),
+      completedSteps: completeStepIds.map(toChangeRef),
       ...(archivedChange !== undefined && {archived: archivedChange}),
     },
-    project: toProjectContext(projectAfterPatch, activePlan?.id ?? null),
+    project: toProjectContext(projectAfterPatch, activePlanId),
   };
 }

@@ -22,6 +22,7 @@ const NO_CHANGES = {
   moveSteps: [],
   updateStepIds: [],
   removeStepIds: [],
+  completeStepIds: [],
 };
 
 const path = ['a', 'b', 'c', 'd'].map(id => ({id, status: TaskStatus.BACKLOG}));
@@ -77,26 +78,28 @@ describe('applyStepPatch', () => {
       ],
       updateStepIds: ['ghost', 'd', 'd'],
       removeStepIds: ['b', 'done'],
+      completeStepIds: ['a', 'a'],
     });
     expect(conflicts).toEqual({
       notInProject: ['ghost'],
       done: ['done'],
       removedAndChanged: [],
-      repeated: ['d'],
+      repeated: ['d', 'a'],
       // b and done are removed but used as positions; c goes before itself
       invalidPositions: ['b', 'done', 'c'],
     });
     expect(hasNoStepConflicts(conflicts)).toBe(false);
   });
 
-  it('rejects a step removed and also moved or edited', () => {
+  it('rejects a step removed and also moved, edited or completed', () => {
     const {conflicts} = applyStepPatch(path, {
       ...NO_CHANGES,
       updateStepIds: ['a'],
       moveSteps: [{stepId: 'b'}],
-      removeStepIds: ['a', 'b'],
+      removeStepIds: ['a', 'b', 'c'],
+      completeStepIds: ['c'],
     });
-    expect(conflicts.removedAndChanged).toEqual(['a', 'b']);
+    expect(conflicts.removedAndChanged).toEqual(['a', 'b', 'c']);
   });
 });
 

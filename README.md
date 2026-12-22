@@ -71,6 +71,7 @@ What you can do in the app today, page by page. How it is built lives in [design
 
 - Add the app to Claude as a custom connector (its `/api/mcp` address) and plan the week in conversation.
 - Claude recaps last week, asks what to keep or change, then writes the plan, habits and projects once you agree.
+- Tell Claude which project steps you finished and it marks them done, whether or not they were on this week.
 - It also manages one-offs: adds them, moves them between quadrants, marks them done and puts them on this week.
 
 ### Priorities

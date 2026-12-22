@@ -258,25 +258,27 @@ export async function trackAdhocTasks(
 }
 
 /**
- * Complete one-offs in place: DONE + doneAt, and — when an active plan is
+ * Complete tasks in place: DONE + doneAt, and — when an active plan is
  * given — attach the unassigned ones to it, so each completion lands in the
  * board's Done column and its points count for the week. An existing planId
  * is never re-attributed: the linking write is scoped to planId = null, and
- * the rest (tracked tasks) get a status-only write. Returns the tasks
- * completed; ids that aren't the user's unfinished one-offs are skipped.
+ * the rest (tasks on a week) get a status-only write. `kind` says which of
+ * the user's unfinished tasks may complete; other ids are skipped. Returns
+ * the tasks completed.
  */
-export async function completeAdhocTasks(
+export async function completeTasksInPlace(
   userId: string,
   taskIds: string[],
+  kind: Pick<Prisma.TaskWhereInput, 'type' | 'projectId' | 'project'>,
   activePlanId: string | null,
   tx?: Prisma.TransactionClient,
 ): Promise<TaskItem[]> {
   if (taskIds.length === 0) return [];
   const db = tx ?? prisma;
   const where: Prisma.TaskWhereInput = {
+    ...kind,
     id: {in: taskIds},
     userId,
-    type: TaskType.AD_HOC,
     status: {not: TaskStatus.DONE},
   };
   const data = {status: TaskStatus.DONE, doneAt: new Date()};
@@ -294,6 +296,22 @@ export async function completeAdhocTasks(
     select: taskSelect,
   });
   return [...linkedTasks, ...otherTasks];
+}
+
+/** Complete the user's unfinished one-offs (see `completeTasksInPlace`). */
+export async function completeAdhocTasks(
+  userId: string,
+  taskIds: string[],
+  activePlanId: string | null,
+  tx?: Prisma.TransactionClient,
+): Promise<TaskItem[]> {
+  return completeTasksInPlace(
+    userId,
+    taskIds,
+    {type: TaskType.AD_HOC},
+    activePlanId,
+    tx,
+  );
 }
 
 /**

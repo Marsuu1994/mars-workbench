@@ -18,7 +18,7 @@ export const MCP_SERVER_INSTRUCTIONS = `Mars Workbench is the user's weekly kanb
 6. Keep projects finishable: aim for 10 steps or fewer; ${PROJECT_STEP_LIMIT} is the limit.
 7. Keep project steps in their order unless the user asks.
 8. Archiving a project is the user's call, never yours.
-9. Marking a one-off done can't be undone: mark only the tasks the user said are done.
+9. Marking a one-off or a project step done can't be undone: mark only what the user said is done.
 
 # Three kinds of work
 A week mixes three kinds of work:
@@ -55,7 +55,8 @@ Mid-week, change the plan only as the user asks.
 
 # Projects
 - create_project writes the whole path at once: ordered steps, each a title, a size (the same scale as habits) and an optional description — a link, notes, what done looks like. Keep each step to one sitting, EXTRA_SMALL to MEDIUM; split anything bigger.
-- update_project renames a project, changes its goal, adds, edits, moves or removes steps, and archives or unarchives it. Done steps are locked.
+- update_project renames a project, changes its goal, adds, edits, moves or removes steps, marks steps done (completeStepIds), and archives or unarchives it. Done steps are locked.
+- A step can be marked done on any week or none, in any order. One done while on no week counts toward this week's points when there is an activePlan; one already on a week keeps that week.
 - Writing a project schedules nothing. Put steps on the week with addProjectStepIds — in update_plan for this week's plan, in create_plan for a new one. Any UPCOMING step can go, in any order; it lands in the user's backlog. A step never expires: unfinished at the end of the week, it waits on lastPlan (state LAST_WEEK) until the next plan carries it over or sends it back.
 - Every step has a state: UPCOMING (on no week), THIS_WEEK (on activePlan), LAST_WEEK (unfinished on lastPlan), DONE. Its board status is in the plan's projectSteps.
 - Keep the steps in the order they were written. Move a step only when the user asks, or when a new step has to come before others. Never reorder to tidy up.
@@ -79,5 +80,5 @@ Mid-week, change the plan only as the user asks.
 - create_plan completes lastPlan and moves its unfinished one-off tasks and project steps into the new plan — all of them unless carryOverOneOffTaskIds or carryOverProjectStepIds narrows it. The rest go back: one-offs to the priority matrix, steps to their project, in the same place. One-offs in addOneOffTaskIds go straight into the user's to-do.
 - update_plan: removing a habit, or changing its type or frequency, deletes that habit's unfinished instances (backlog, to-do) and regenerates them in the backlog; completed tasks are kept. Adding a one-off puts it in the user's to-do; removing one sends it back to the priority matrix. Removing a project step sends it back to its project, in the same place, out of the user's to-do.
 - update_habit changes the habit from now on; task instances already generated keep their old title and size.
-- update_project: removing a step deletes it and the steps after it move up; if it was on this week, it leaves the board too. Archiving takes every unfinished step of the project off the week; unarchiving brings the project back, not its steps' places on the week.
+- update_project: removing a step deletes it and the steps after it move up; if it was on this week, it leaves the board too. A step marked done stays done — there is no undo. Archiving takes every unfinished step of the project off the week; unarchiving brings the project back, not its steps' places on the week.
 - update_one_off_tasks: a task marked done leaves the matrix for good — there is no undo.`;
