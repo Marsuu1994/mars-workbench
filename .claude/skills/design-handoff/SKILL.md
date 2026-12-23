@@ -3,7 +3,7 @@ name: design-handoff
 description: Handing a decided design to two cloud child sessions in a row — a spec session that writes the spec and opens its PR, then a build session that builds it in a PR stacked on the spec — while the owner waits and accepts both PRs at the end. Use in a cloud session when the owner calls a design decided and asks for the spec and the build to be handed off (定稿、handoff、开子 session 做 spec 和实现). Not for drawing the design (ui-design), and not when the owner wants the spec or the build done in this session (write-spec, implement-spec).
 ---
 
-> Adapted from `mars-portfolio`'s `design-handoff` skill; this repository tracks open work in `design/tracker.md`, not in issues.
+> Adapted from `mars-portfolio`'s `design-handoff` skill.
 
 # Design handoff — from a decided design to a spec PR and a build PR
 
@@ -20,7 +20,7 @@ Each session reads the rules below, then its own part. The briefs the sessions h
 - **No questions to the owner.** The owner isn't watching until the end. Where a skill or a rule sends a question to the owner, the session decides it by that rule's own guidance and the Principles (`design/design-language/README.md`), and lists each decision in its PR description under **Decided by the session**, for the owner to keep or turn down when accepting. Two cases still reach the owner, through a message to the main session, while the session carries on with the rest: a reviewer's FAIL the session thinks is wrong, and a part of the mockup that can't be built as drawn.
 - **Branches**: the spec session works on `claude/<feature>-spec` and the build session on `claude/<feature>-build`, each set as the child's outcome branch when it is started, so it is the branch the child's system prompt names (AGENTS.md › Version Control).
 - **PRs**: the owner asking for the handoff is the ask for the spec PR and the build PR (AGENTS.md › Version Control: a PR opens only when the owner asks for one).
-- **Tracker**: a handoff adds no tracker item. When the design has one, the spec session rewrites it to say the spec is written, and the build session deletes it once the build is done (`design/tracker.md` › Conventions).
+- **Issues**: a handoff opens no issue unless the owner asks for one. When the design has an issue, both PRs name it, and the build PR closes it (`Closes #n`; AGENTS.md › Workflow › Issues).
 - **Each child session owns its PR**, as any remote session does (AGENTS.md › Version Control): it subscribes to the PR's activity, gets CI green, and handles the owner's reviews and logs them by `reviews/AGENTS.md`.
 - **Only the owner merges the spec and build PRs**, the spec PR first.
 - **Reports go to the main session**, by `send_message` to the session ID in the brief: when the PR is open and green, after each review round the session handles, and when its part is done.
@@ -35,7 +35,7 @@ Each session reads the rules below, then its own part. The briefs the sessions h
 
 ## Spec session
 
-1. **Write the spec.** On the brief's branch, run the `write-spec` skill, all four steps. Its questions for the owner are decided (Rules › No questions), and its report to the owner becomes the PR description and the report to the main session. Where the skill sends open questions to the tracker item, the spec PR's description holds the decisions instead.
+1. **Write the spec.** On the brief's branch, run the `write-spec` skill, all four steps. Its questions for the owner are decided (Rules › No questions), and its report to the owner becomes the PR description and the report to the main session. Where the skill sends open questions to an issue, the spec PR's description holds the decisions instead.
 2. **Open the spec PR** against `main`, ready for review. At the top, the decided mockup's raw.githack link on `main`. Then the items added and marked *(removing)*, by ID; the reviewer's verdict; and **Decided by the session**. Subscribe to it and get CI green.
 3. **Start the build session** with `create_session`: `source_url` the repository, `source_revision` `claude/<feature>-spec`, `outcome_branch` `claude/<feature>-build`, a title naming the feature, and the build brief below, filled in. Without a `create_session` tool, send the filled brief to the main session, which starts it.
 4. **Report** to the main session: the spec PR, the build session's ID, and the decisions.
@@ -59,7 +59,7 @@ You are the spec session of a design handoff, started by the main session <main 
 - The design: <owner/repo#n>, merged. Mockup: design/mockup/<file>.html. Review log: reviews/pr-<NNN>.md.
 - The spec: design/specs/<page>.md.
 - What the owner decided in words, and what the main session decided for the owner: <list, or "nothing beyond the review log">.
-- Tracker item: <none | its heading in design/tracker.md>.
+- Issue: <none | #n, which the build PR closes>.
 ```
 
 The build brief, which the spec session fills in:
@@ -70,5 +70,5 @@ You are the build session of a design handoff, started by the spec session <spec
 - Feature: <feature>. Your branch: claude/<feature>-build, from claude/<feature>-spec.
 - The spec PR: <owner/repo#n>, not merged yet. The spec: design/specs/<page>.md. Its review log: reviews/pr-<NNN>.md, when the owner has reviewed it.
 - The decided mockup: design/mockup/<file>.html.
-- Tracker item: <none | its heading in design/tracker.md, which your PR deletes>.
+- Issue: <none | #n, which your PR closes>.
 ```

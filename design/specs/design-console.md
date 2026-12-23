@@ -1,6 +1,6 @@
 # Design Console (/design)
 
-The Design Console is the public page that shows the app's real components with sample data (`src/app/design/README.md`). This spec covers only its way in to the demos and the Demos page at `/design/demo`, where short videos show Mars Workbench in real use, each played once as the user scrolls to it. The rest of the console — the gallery's tabs and the scenario pages — isn't specified yet: the README describes it, and `design/tracker.md` › Cross-cutting › Future › Spec v2 holds the item that writes its spec.
+The Design Console is the public page that shows the app's real components with sample data (`src/app/design/README.md`). This spec covers only its way in to the demos and the Demos page at `/design/demo`, where short videos show Mars Workbench in real use, each played once as the user scrolls to it. The rest of the console — the gallery's tabs and the scenario pages — isn't specified yet: the README describes it, and #191 is the issue that writes its spec.
 
 Spec v2 (`specs/README.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
 

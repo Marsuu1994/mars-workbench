@@ -98,4 +98,4 @@ User opens **Plan** from the sidebar or the mobile dock while this week has an a
   - Modified templates (type or frequency changed): delete the template's unfinished instances and regenerate them as `BACKLOG` from the new config.
   - Regenerated instances follow the new mode; template changes set `lastSyncDate = today`.
 - A mode change alone regenerates nothing: it applies from the next daily sync.
-- Only what the user deselects leaves the week: the save carries the deselected one-offs and steps, so anything put on the week while the form was open (tracked from the matrix, scheduled from the Projects page, added by Claude) stays. Templates are the exception: the form still saves its full list, so a habit Claude adds or changes meanwhile is undone (`design/tracker.md` › Plan).
+- Only what the user deselects leaves the week: the save carries the deselected one-offs and steps, so anything put on the week while the form was open (tracked from the matrix, scheduled from the Projects page, added by Claude) stays. Templates are the exception: the form still saves its full list, so a habit Claude adds or changes meanwhile is undone (#156).

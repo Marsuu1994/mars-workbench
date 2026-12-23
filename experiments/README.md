@@ -26,7 +26,7 @@ Start with a try's `report.md`: the conclusion and the numbers behind it come fi
 | --- | --- | --- |
 | [page-structure-parallel](./page-structure-parallel/) — serial vs parallel worktree subagents on an architecture-clear refactor | [try1](./page-structure-parallel/try1/report.md), [try2](./page-structure-parallel/try2/report.md) | closed: serial wins at this size (both tries) |
 
-The series these questions belong to, and what comes next, is on the tracker under Harness engineering.
+No further question is scheduled. The series this one belonged to was planned on the old tracker and wasn't carried over when open work moved to issues (#155); a new question starts from an issue.
 
 ## Where to start
 

@@ -70,7 +70,7 @@ The user asks Claude, connected to the `/api/mcp` server, to plan or adjust thei
 
 ### Rules
 
-- `create_plan` is refused while this week has an ACTIVE plan, and rejects an empty plan (no template, carried-over or added one-off or step) and a step both carried over and added; mode defaults to NORMAL. One ACTIVE plan per user isn't yet guaranteed against two creates at the same moment (`design/tracker.md` › Plan).
+- `create_plan` is refused while this week has an ACTIVE plan, and rejects an empty plan (no template, carried-over or added one-off or step) and a step both carried over and added; mode defaults to NORMAL. One ACTIVE plan per user isn't yet guaranteed against two creates at the same moment (#157).
 - `update_plan` only changes this week's ACTIVE plan; a plan id read before a week rollover is rejected. An empty `description` clears it.
 - A patch that adds a template already in the plan, updates or removes one that isn't, or names an id twice is rejected whole; nothing is written.
 - One-offs: carried-over or removed ones must be unfinished one-off tasks of that plan; an added one must be untracked (unfinished, on no plan) and is tracked exactly as the Track This Week Flow does — `planId` set, `BACKLOG → TODO`, into the user's to-do.

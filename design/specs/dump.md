@@ -25,7 +25,7 @@ User navigates to `/kanban/dump` via the "Dump" sidebar item (desktop) or the "D
 - Day grouping and "Today"/"Yesterday" labels use the `KANBAN_TZ` anchor (same as `dateUtils`).
 - Entries longer than 6 rendered lines clamp with a "Show more" toggle (client-only).
 - Empty state (no entries at all): composer stays; feed area shows the "Nothing here yet" empty state.
-- `isProcessed` is never surfaced in the UI — it is a dormant flag reserved for a future LLM batch-processing flow (see tracker).
+- `isProcessed` is never surfaced in the UI — it is a dormant flag reserved for a future LLM batch-processing flow.
 
 ---
 
@@ -47,4 +47,4 @@ User types into the composer, pinned under the title bar, and dumps: the "Dump" 
 - Capture is **zero-decision**: no title, no category, no size — plain text only.
 - One capture at a time: the next entry can be typed while the last one saves, and dumps once it has landed.
 - Multi-line entries: Enter inserts a newline; ⌘/Ctrl+Enter dumps (desktop). Composer is IME-safe (Enter committing a composition never submits).
-- Entries are append-only in V1 — no edit, no delete (tracker: Future).
+- Entries are append-only in V1 — no edit, no delete.

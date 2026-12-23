@@ -308,7 +308,7 @@ describe('updatePlan (plan form)', () => {
     ).toEqual({description: null});
   });
 
-  // Known bug (tracker › Plan › Medium): the form saves its full template
+  // Known bug (#156): the form saves its full template
   // list, so a habit Claude changes while the form is open is reverted. Flip
   // to `it` when it's fixed.
   it.fails(

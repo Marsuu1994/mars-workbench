@@ -22,11 +22,10 @@ One command from a fresh checkout and every day after: it skips what is already 
 
 - [design/](./design/README.md) — centralized design docs:
   - [baseline](./design/baseline.md) — goal, entities, schema, decisions
-  - [tracker](./design/tracker.md) — open todos
-  - [future ideas](./design/future-ideas.md) — problems seen coming, waiting until they're worth doing
   - [reference](./design/reference.md) — actions/services/DAL inventory
   - [specs/](./design/specs) — one spec per page (spec v2; the docs in `legacy.txt` still in the legacy format)
   - [mockup/](./design/mockup) — mockups of designs not yet fully implemented
+- [issues](https://github.com/Marsuu1994/mars-workbench/issues) — open work, one label an issue; rules in AGENTS.md › Workflow › Issues
 - [experiments/](./experiments/README.md) — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
 - [reviews/](./reviews/README.md) — the owner's code reviews, one file per PR: what each comment caught and how it ended
 - Implemented UI is documented in-app at `/design` — layer-tabbed component gallery, per-feature scenario pages, and short demo videos of the app in real use
@@ -40,7 +39,7 @@ Every folder that has rules splits them by reader:
 - `AGENTS.md` is for coding agents: the rules to follow and the templates to fill, short and checkable. A `CLAUDE.md` beside it holds `@AGENTS.md`, so Claude Code loads it too.
 - The root `AGENTS.md` keeps only the rules every task needs, plus an index of the folders' `AGENTS.md`.
 
-Today only `experiments/` and `reviews/` follow this; the other folders keep their rules in their README until they migrate (tracker › Harness engineering).
+Today only `experiments/` and `reviews/` follow this; the other folders keep their rules in their README until they migrate; whether they do is decided in #185.
 
 ## Current State
 
@@ -96,4 +95,4 @@ What you can do in the app today, page by page. How it is built lives in [design
 
 - `/design` is public, signed in or not: the components with sample data, page by page, and a Demos page of short videos of the app in real use, each played once as you scroll to it.
 
-Open items: see [design/tracker.md](./design/tracker.md).
+Open work: see the [issues](https://github.com/Marsuu1994/mars-workbench/issues).

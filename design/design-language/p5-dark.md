@@ -88,7 +88,7 @@ near-ink (the P5 black-on-red layering), not white.
 
 The two reds also sit close on the wheel (primary hue 29, error hue 12). They read
 apart side by side, but check error next to primary CTAs whenever error comes back
-on cards (per-kind risk, tracker); if they blur, push error toward magenta (hue ~5).
+on cards (per-kind risk, #174); if they blur, push error toward magenta (hue ~5).
 
 ### Surface-only vars (never text)
 
