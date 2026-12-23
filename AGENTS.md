@@ -37,8 +37,6 @@ e2e/                               # Playwright specs: a spec v2 page's journeys
 design/                            # Design docs — index in design/README.md
 ├── baseline.md                    # The one app-wide baseline: goal, entities, schema, architecture decisions
 ├── design-language/               # Per-theme visual specs + the shared fx-* skeleton
-├── tracker.md                     # Roadmap — open items only
-├── future-ideas.md                # Problems seen coming but not worth doing yet, each with a first idea
 ├── session-log.md                 # A local session's parking lot, wrapped up before its final PR — rules at its top
 ├── reference.md                   # Lookup tables: server actions, services, DAL
 ├── specs/                         # One spec per page (was flows/) — rules in its README
@@ -79,6 +77,7 @@ Read the design docs only when the task involves logic, data or new flows; skip 
 - `design/specs/<feature>.md`: behaviour changes or additions
 - `design/reference.md`: server action, service or DAL changes
 - `src/app/design/scenarios/<feature>/`: the feature's screen states
+- the task's GitHub issue: what is decided and what is still open (Issues, below)
 
 Next.js APIs outrun training data: before using a routing, caching, server-action or `next.config` API you haven't checked for this version, read its page in `node_modules/next/dist/docs/`, the docs of the installed version.
 
@@ -92,8 +91,6 @@ A rule that only one kind of file needs lives with that file. Read it before you
 | --- | --- |
 | a test (`*.unit.test.ts`, `*.int.test.ts`, `*.component.test.tsx`, `e2e/`, `test/`) | `test/README.md`: how a test is written, and which layer tests what |
 | a spike (`design/spike/`) | `design/spike/README.md` |
-| `design/tracker.md` | its Conventions section |
-| `design/future-ideas.md` | its Conventions section |
 | a spec (`design/specs/`) | `design/specs/README.md`: how a spec is written |
 | the Design Console — scenarios, gallery (`src/app/design/`) | `src/app/design/README.md` |
 | a mockup (`design/mockup/`) | `design/README.md` › Mockups: how a mockup is drawn, and when a design is decided |
@@ -107,6 +104,24 @@ A rule that only one kind of file needs lives with that file. Read it before you
 Every rule has one home, and everything else points to it (PR #120): code taste and the rules every task needs live in this file, and a rule only one kind of file needs lives where the table above says.
 
 A skill, a subagent or a `.claude/context/` file points to a rule's home by file and heading and never restates it: what it adds is its own steps and the rules that hold for it alone. A rule a linter or script can check goes into the tool, with at most one line here. A rule that overlaps an existing one rewrites that rule instead of adding a second.
+
+### Issues
+
+Open work lives in GitHub issues, never in a file. An agent proposes an issue and waits, and opens it only once the owner approves. Read an issue with `gh issue view <n>` on the owner's machine, or `gh api` in a cloud session.
+
+- **An idea keeps one issue** from its first design to its last build. The session that makes a spike or a mockup links to it from the issue.
+- **A title says what to do**, and opens with its page when it belongs to one. Good: `Board: move focus to the next Todo card after finishing one by keyboard`.
+- **Every PR names its issue**: `Closes #n` when the PR finishes the issue, `Refs #n` when work on it is left.
+- **After a `Refs #n` PR merges**, the session checks the issue. When everything it asks for is done, the session closes it; otherwise it comments what is left.
+- **Open questions** a PR leaves go on the issue, where the next PR's session reads them. A design handoff's PRs (UI Workflow) carry them in their descriptions instead.
+
+Each issue carries one label:
+
+- `idea`: an idea for later, not scheduled yet. When work on the idea starts, the session moves its issue to `design`.
+- `design`: an idea being worked on, from its design to its last build. The owner decides the design fully.
+- `enhancement`: a small improvement that needs no design.
+- `bug`: something built that is wrong.
+- `harness`: a change to how the work is done: the rules, skills, agents, CI checks.
 
 ### Spike first for complex tasks
 
@@ -134,7 +149,7 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 
 ## Documentation Style
 
-- **Living docs are for the owner to re-orient, not the agent's work record.** README Current State, `design/tracker.md` and everything under `design/` say what the product is now and what's still open. Write at the doc's altitude (each doc states it at its top); length doesn't scale with diff size — a bigger change earns a higher-level summary, not a longer one; rewrite the sentence that is now wrong instead of appending a paragraph. Implementation inventory (file, component and key names, sub-change lists) lives in the code, the diff and `reference.md`; completeness lives in PR descriptions and the git history.
+- **Living docs are for the owner to re-orient, not the agent's work record.** README Current State and everything under `design/` say what the product is now; what's still open lives in the issues (Workflow › Issues). Write at the doc's altitude (each doc states it at its top); length doesn't scale with diff size — a bigger change earns a higher-level summary, not a longer one; rewrite the sentence that is now wrong instead of appending a paragraph. Implementation inventory (file, component and key names, sub-change lists) lives in the code, the diff and `reference.md`; completeness lives in PR descriptions and the git history.
 - **Docs and code comments are written for a person.** What a person can follow, an agent can too; the reverse doesn't hold.
   - Whole sentences: say who does what and when, not noun phrases or shorthand; give a term or a status its meaning the first time it appears; spell out a timing or a condition rather than naming it. Bad (a spec): "If it fails, only that card goes back — once the moves in flight have landed, which stay." Good: "If the server refuses a move, only that card goes back to where it was. While other cards are still saving, it goes back once they have saved." Bad (a comment): `// optimistic; per-task rollback (entangled)`. Good: `// The card moves before the server answers. If the save fails, only this card goes back, and it waits for any other card still saving.`
   - Lists for long descriptions: when a description runs long and splits along its own structure (parts, steps, cases), make it a list with `name: description` per item, not one long sentence. Bad: "Todo runs by kind: one-offs, then daily habits, then weekly habits, then steps; within a kind a group stays together, by its earliest createdAt; ties go to createdAt, then id." Good: "Todo is sorted:" followed by `- by kind: …`, `- by group, within a kind: …` and `- ties: …`.
@@ -148,7 +163,7 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 - **Server-only modules** — `src/services/`, the DAL, the Prisma clients and `src/utils/statsUtils.ts` — never reach `'use client'` code (ESLint checks components, hooks and stores; `import type` is fine). The rest of `src/utils/` and `src/schemas.ts` are client-safe. Components may call server actions directly: actions behave like endpoints.
 - **Component placement** — `src/components/` has three layers, decided by imports (checked in order): a component that imports a domain type/enum/schema/DAL row is **domain** → `domain/<feature>/`, or `domain/shared/` when reused by ≥2 features; the once-rendered app frame (shell, tab bar, sidebar) and providers are **application**; everything else — generic primitives reusable in any app — is **ui**. Hard rule: nothing in `ui/` imports a domain type. Bad: a `WeeklyPointsChip` importing `TaskType` in `ui/`. Good: the same chip in `domain/shared/`, composing the generic `Pill` from `ui/`.
 - **Server shapes inputs.** A page's service returns inputs — rows in their DAL shape (narrowed by `select`), server-only aggregates, lookups — never finished UI models or anything about how the page shows them; the page derives its view on the way down (*Page structure*).
-- **Page structure — the Projects page is the pattern.** A route reads its page's data through the read action, shapes it with a pure adapter from `src/utils/` when the page needs one, and renders the page's container (`<Feature>Page`) — no screen layer. The container takes the rows as props and layers its optimistic writes on top (`useOptimisticTasks`), owns the rest of the page's state and every write, and provides them through `<Feature>PageContext`; form modals close once the revalidated props land (`useModalSubmit`). The components below take their rows as props and get writes from the context, never as callback props. Whatever is derived runs where all its inputs are, on every render, and never becomes state. Bad: `ProjectDetail` taking 11 props, 8 of them callbacks it only hands on. Good: `<ProjectStep step={step} />` calling `scheduleStep(id)` from `useProjectsPageContext()`. Details (where a derivation runs, shared and overlay components, frames, the Board's pattern): `design/baseline.md` › Architecture Decision; the one page not on it yet, Plan, moves with Phase 2's Plan week (tracker).
+- **Page structure — the Projects page is the pattern.** A route reads its page's data through the read action, shapes it with a pure adapter from `src/utils/` when the page needs one, and renders the page's container (`<Feature>Page`) — no screen layer. The container takes the rows as props and layers its optimistic writes on top (`useOptimisticTasks`), owns the rest of the page's state and every write, and provides them through `<Feature>PageContext`; form modals close once the revalidated props land (`useModalSubmit`). The components below take their rows as props and get writes from the context, never as callback props. Whatever is derived runs where all its inputs are, on every render, and never becomes state. Bad: `ProjectDetail` taking 11 props, 8 of them callbacks it only hands on. Good: `<ProjectStep step={step} />` calling `scheduleStep(id)` from `useProjectsPageContext()`. Details (where a derivation runs, shared and overlay components, frames, the Board's pattern): `design/baseline.md` › Architecture Decision; the one page not on it yet, Plan, moves with Phase 2's Plan week (#173).
 
 ## Coding Conventions
 
@@ -228,7 +243,7 @@ Delegate to a subagent only work whose tool output would outgrow the brief and t
 - Never commit or push to `main`; changes land through pull requests.
 - **Branch names say what the PR does**: `claude/<feature>-<change>`, kebab-case, a few words, with the step for a multi-PR project. A remote session whose assigned branch is a random name creates a descriptive branch instead. Bad: `claude/quirky-galileo-8ofthc`, `claude/project-data-layer`. Good: `claude/week-model-pr3-project-data-layer`.
 - **Before every push**:
-  1. `design/tracker.md`: delete finished items and sub-bullets.
+  1. The issues: the PR names its issue (Workflow › Issues). When the change alters an issue's plan, say so on that issue.
   2. README Current State: rewrite the sections the change touches.
   3. AGENTS.md, or a README it indexes: only when a rule or a directory's responsibility changed.
   4. Run `npm run format`, then `lint`, `typecheck`, `knip`, `check:spec`, `check:duplicate-types`, `test:coverage` and `test:component` (and `check:themes` when CSS variables or keyframes changed). `test:coverage` and not `npm test`: CI fails below the coverage floors, which `npm test` doesn't check. CI runs e2e; run `npm run test:e2e` too when a change touches a page's flow.

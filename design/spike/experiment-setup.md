@@ -1,6 +1,6 @@
 # Spike: 下一次实验之前 — 工具放哪、仓库怎么分、按什么顺序做
 
-**Status: decided** · 2026-10-31 · 回答 tracker 条目 *Harness engineering › Setup* · 相关：`experiments/AGENTS.md`（实验的规则）、`experiments/page-structure-parallel/try2/report.md`（这一轮的教训和单位成本）、PR #82 的 `code-reviewer-agent.md`（Eval strategy）
+**Status: decided** · 2026-10-31（2026-12-23：tracker 搬到 issue，实验系列没有开 issue，它的内容搬到了文末「附：实验系列」）· 回答当时的 tracker 条目 *Harness engineering › Setup* · 相关：`experiments/AGENTS.md`（实验的规则）、`experiments/page-structure-parallel/try2/report.md`（这一轮的教训和单位成本）、PR #82 的 `code-reviewer-agent.md`（Eval strategy）
 
 > 语言说明：正文中文；仓库名、分支名、脚本名、代码标识保留英文（lab repository / controller branch / `check:clicks` / `make-review-branch.sh`），和仓库里的叫法一一对应。
 
@@ -116,7 +116,7 @@ mars-workbench-evals/
 | 4 | evals 仓库：owner 建仓装 App；controller 建 page-structure case（16 个实现、裁决过的答案、清单） | owner + 一个 session | 2 | case v1 |
 | 5 | reviewer model（Harness › 3 的测量）：十个 try2 diff 用 Opus、Sonnet 审（站得住再加 Haiku），和已有的 Fable 比；同时是 PR #82 的 Round 1 | 一个实验 | 4 | 选定 reviewer；code review agent 的去留 |
 | 6 | implementer model 和 effort（Harness › 2）：Opus low / medium、Sonnet、Haiku 各 3–5 个 run，对照是 try2 的五个 A；质量用 5 选出的 reviewer 判 | 一个实验 | 5 | 实现阶段的默认 model 和 effort |
-| 7 | 规则落地（tracker *Rules the page-structure runs were missing*） | 几个小 PR | — | AGENTS.md 规则、检查脚本、lint |
+| 7 | 规则落地（#187） | 几个小 PR | — | AGENTS.md 规则、检查脚本、lint |
 | 8 | 规则管不管用（Harness › 4） | 一个实验 | 4、7 | 哪些缺陷类别可以改成每月跑 |
 | 9 | error framework（Harness › 1b）：串行对并行，跑出真问题就成为第二个 case | 一个实验 | error handling spike（PR #32）通过；8 在前 | 第二个 case |
 | 10 | sweep model（Harness › 5）：Fable 和 Opus 各 sweep 同一个 `main` 快照 | 一个实验 | Step 13 的 sweep 定义（PR #94） | sweep 的默认 model |
@@ -144,3 +144,92 @@ mars-workbench-evals/
 - **evals 仓库**：公开（Q3）；答案由一个 Opus subagent 裁决、owner 只复核有分歧的（Q4）；重跑频率另议，记在 quality sweep 的 spike（PR #94）里。
 - **controller**：固定 Opus high（Q6）。
 - **顺序**：按"顺序"一节的 1–10，之后可以调（Q5）。
+
+## 附：实验系列
+
+2026-12-23 从 `design/tracker.md` 搬来。那天 open work 搬到了 GitHub issue（#155），owner 决定这个系列不开 issue，所以它的内容留在这里。
+
+- 状态：没有排期。`experiments/` 最后一次提交是 2026-10-31（try2 的报告），下面六个实验都没有开始，`experiment-controller` skill 和 evals 仓库也都还没建。
+- 重新开始：先开一个 issue（`AGENTS.md` › Workflow › Issues），再按上面「顺序」一节往下做。
+- 编号：沿用 tracker 里的编号（1–6），也就是「顺序」表里写的 Harness › 1b、2、3、4、5。下面按 tracker 当时排的先后列出。
+- 系列的定义：每个探索都作为一个实验来跑（instruction → runs → report）。一个结论如果改变了做事的方式，就落到 AGENTS.md 或它索引的 README 里。
+
+### Setup：下一个 try 之前
+
+每个 try 都遵守的预算和角色：
+
+- owner 在一个全新的用量窗口开始一个 try，所有 run 在这个窗口里同时跑。
+- controller 做 compact，在窗口重置时醒来，然后单独占一个窗口，把所有 reviewer 同时启动（最多十个）。
+- 之后，机械的事全部交给脚本，需要判断的事交给 subagent，一批一批地跑，每批的大小按量出来的单位成本定（try2 报告 › 方法上的教训）。
+- 存档里留测量数据和一份高层的 instruction，不留 run 的代码。
+
+两件要做的事，上面「东西放哪」和「通用工具清单」已经写了它们的形状，这里只记 tracker 上多出来的细节：
+
+- `experiment-controller` skill：
+  - controller notes 现在在 lab 仓库 `controller/try2` 分支的 `protocol/controller-notes.md`，要变成主仓库的 `.claude/skills/experiment-controller/`，只在点名时调用（`disable-model-invocation`）。
+  - 窗口预算的规则：`rate_limit_info.status` 会先变成 `allowed_warning`，再变成 `rejected`。2026-10-27 见过一次：唯一跑完的那个 review 报的是 `allowed_warning`，另外九个停在了 `rejected`。所以一批只在状态是 `allowed` 时才启动。
+  - 一个 try 的起点分支要删掉这个 skill，就像删掉 `experiments/` 一样，run 和 reviewer 都看不到它。
+  - 它单独一个 PR。
+- evals 仓库 `mars-workbench-evals`：由 owner 建（2026-11-01 定的）。v1 是 page-structure 这个 case：try1 的六个和 try2 的十个实现，答案从它们的评审和清单里裁决一次。一个 try 的数据什么时候进这个仓库，见 `experiments/AGENTS.md`。
+
+### 3 · Code review agent
+
+问题：需不需要一个 code review agent？它能抓到哪些 CI 和 owner 的 review 抓不到的东西？
+
+- 背景：到目前为止的盲审（Fable，try1 和 try2 共 16 份）几乎分不出候选的高下：总分 26–29 / 30，correctness 每一份都是 5，没有 blocker。真正有用的是它们的缺陷清单，其中在十个 run 里反复出现的那些成了 #187。
+- 第一个测量，reviewer model：在 evals 的 page-structure case 上，把 try2 的同样十个 diff 分别用 Fable、Opus、Sonnet 和 Haiku 来审。先跑 Opus 和 Sonnet，Sonnet 站得住再加 Haiku。
+  - 量什么：对照裁决过的答案算 recall，靠裁决算 precision，以及每次 review 的成本（Fable 实测 $3.6–4.7）。
+  - 假设：对规则类的缺陷，Opus 就够了。
+  - 它是 PR #82 的 eval strategy 的第 1 层。
+
+### 2 · 每个阶段的标准做法
+
+问题：spike、实现、review 各用哪个 model 和 effort？按完成一个任务的成本来判断，不按每个 token 的成本。
+
+- 背景（2026-10-28）：提议的分层是 Opus 做 spike，Fable 做大的、没做过的工作（effort high，单独占一个窗口），Sonnet 做实现。
+  - Sonnet 5.5 的定位是在真实仓库里做 agentic coding，Opus 是做最难的长程工作。
+  - 让便宜的实现者可行的，是这个仓库的安全网：spike 先行、AGENTS.md、带覆盖率下限和 e2e 的 CI、owner 的 review。
+  - 便宜的实现者会漏掉的，是 CI 查不了的判断项：命名、DRY、层的归属、文档的高度。
+- 成本结构：
+  - 在这些 session 里，cache read 占成本一半以上，而它在 Opus 和 Sonnet 上价格一样，所以 token 数相同时 Sonnet 只省大约四分之一。
+  - Opus 降低 effort 可能反而是更便宜的那一格。成本上的建议是先扫 effort，再换 model；没有 eval 就换 model 是风险最大的改动。
+  - Sonnet 在 low effort 下有时会跳过验证那一步，所以用 medium 或 high。
+- 第一个测量：在 evals 的 page-structure case 上，排在实验 3 的 reviewer 测量之后。
+  - 对照组：try2 的五个 Opus high 串行 run。
+  - 新增：Opus low、Opus medium、Sonnet（medium 或 high）和 Haiku 各三到五个 run。每个 effort 需要它自己的起点 commit。
+  - 怎么判：用实验 3 选出的 reviewer，加上清单、行为检查和 CI。
+  - 假设：对 spec 已经定下来的实现，Sonnet 或 low effort 的 Opus 就够了。它只测这一层。
+
+### 4 · 规则管不管用
+
+问题：从反复出现的缺陷里补的规则（#187），能不能让这些缺陷不再出现？还是说这些缺陷仍然需要一个 reviewer？
+
+- 做法：规则落地之后，用 page-structure 的起点 `83ae5a4` 加一个带新规则的 commit，同一份 prompt 跑三到五个串行 run，清单和评审 prompt 都不变。对照组是 try2 的五个串行 run。
+- 量什么：每一类缺陷的出现率，和 try2 的比：过时的文档名 10 / 10，手抄的 action 类型 7 / 10，页面类型的命名或位置 10 / 10。
+- 成本：一个窗口，大约 $55。
+- 局限：规则是一次全加进去的，所以结果只能说明这一批规则管不管用，不能说明是哪一条起的作用。
+
+### 1 · 架构已定的重构上用并行 subagent
+
+问题：设计定下来之后，并行 worktree 的做法是不是个好主意？串行对并行，比时间、token 和质量（CI、清单、行为检查、盲审）。
+
+- 已有的结论：page structure 两轮都是串行领先（`experiments/page-structure-parallel/try2/report.md`）。一个冷启动的 agent 做最大的那一页花的时间，和一个 session 做完三页一样长，所以并行需要足够大的块才能把这个开销摊掉。
+- 1b · Error framework，第二个任务：
+  - 任务：error handling 的管道（共用的 action handler、每个出口一套带类型的错误），现在是 #178。等它的 spike 通过之后，作为两种做法都要完成的那个重构。
+  - 错误路径的测试先写，以 `it.fails` 进 `main`，作为两种做法都要变绿的基准。
+  - 如果跑出了真问题，它就成为 evals 仓库的第二个 case：一个横切的任务，不像 page structure 那样一页一页的。
+  - 它的起点是更晚的 `main`，所以只在这个 case 内部比较；并且要么先跑实验 4，要么在 instruction 里写明新规则已经在它的起点里。
+
+### 5 · Quality sweep 用哪个 model
+
+问题：每两周一次的 quality sweep（#186）用 Fable 还是 Opus？
+
+- 做法：两个 model 各 sweep 同一个 `main` 快照。答案是两边发现的并集经过裁决，再加上 PR #82 的 golden set G4–G6。
+- 假设：Fable 在这里值它的价钱，因为它能找到更深的新问题和遗留问题；在每个 PR 的 review 上不值。
+
+### 6 · 把先写测试当成做法
+
+问题：验收测试在写代码之前先写好（以 `it.fails` 进 `main`，开工时翻成普通测试），让红的 CI 成为实现者照着做的 spec。和现在只给一份 spike 的 brief 相比，读错 spec 的情况会不会变少，要多花多少时间？
+
+- 1b 是第一个这样做的任务。
+- 要比较，就需要同一个任务两种做法各跑一遍。

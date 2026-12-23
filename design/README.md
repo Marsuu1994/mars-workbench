@@ -8,9 +8,7 @@ Centralized design documentation for Mars Workbench. Code is organized layer-fir
 | --- | --- |
 | [baseline.md](./baseline.md) | The one app-wide design baseline: goal, implemented features, entities, full Prisma schema, architecture decisions. |
 | [design-language/](./design-language/README.md) | Per-theme visual specs (`mars-dark` · `mars-light` · `p5-dark`, one md per theme) + the shared skeleton: `fx-*` utility API, voices, motion, contrast method, sync points, visual rules. |
-| [tracker.md](./tracker.md) | Consolidated roadmap — open items only; closed work is recorded in the git history and PR descriptions. Its format rules are in its Conventions section. |
-| [future-ideas.md](./future-ideas.md) | Problems we have seen coming but chose to wait on, each with the first idea for a fix; one moves to the tracker once it is worth doing. Its rules are in its Conventions section. |
-| [session-log.md](./session-log.md) | A local session's parking lot for notes and ideas, wrapped up into the tracker, a spike or the docs before the session's final PR. |
+| [session-log.md](./session-log.md) | A local session's parking lot for notes and ideas, wrapped up into issues, a spike or the docs before the session's final PR. |
 | [reference.md](./reference.md) | Lean lookup tables for server actions, services, and DAL functions. |
 | [specs/](./specs/README.md) | One spec per page: `shared.md`, `board.md`, `plan.md`, `priorities.md`, `projects.md`, `dump.md`, `auth.md`. Format and rules in its README. |
 | [spike/](./spike/README.md) | Point-in-time spike docs for open questions; lifecycle and shape in its README. Implemented spikes move to [spike/archived/](./spike/archived/). |
@@ -21,7 +19,7 @@ Centralized design documentation for Mars Workbench. Code is organized layer-fir
 
 A file in `mockup/` is a design that isn't fully implemented yet. A mockup is self-contained HTML — inline styles, no shared stylesheets — typically showing the current state (Before) next to the proposed design (After), plus the screens of any other flow the design cascades into.
 
-- Name it `mockup/mockup-<area>.html` from the first draft and keep that name through every round, so its link never changes; link it from the tracker item it belongs to.
+- Name it `mockup/mockup-<area>.html` from the first draft and keep that name through every round, so its link never changes; link it from its spike and its issue.
 - Link it in its PR's description, rendered through raw.githack (the repository is public, no sign-in): `https://raw.githack.com/Marsuu1994/mars-workbench/<branch>/design/mockup/<file>.html`. The Mockup links check (`npm run check:mockup-links`) fails while a mockup the PR changes isn't linked, and prints the line to paste.
 - Put the freshness script in its `<head>` — the `<script data-mockup-latest>` block of any current mockup, copied as is. A branch link on raw.githack can serve a copy minutes old; the script moves the page to the newest commit's link, which never goes stale, so the description's branch link always opens the latest round. The Mockup links check fails a changed mockup without it.
 - When the owner has to choose, draw every option side by side on one screen — not behind a switch — each with its Before / After, desktop and mobile. Rank them by `design-language/README.md` › Principles, and say which you recommend.

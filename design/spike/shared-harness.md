@@ -1,8 +1,8 @@
 # Spike: 几个项目共用一套 harness
 
-Status: awaiting owner review
+Status: decided
 
-> 第 4 版，2026-12-23。回答 [mars-portfolio#166](https://github.com/Marsuu1994/mars-portfolio/issues/166)。方向已经和 Mars 聊定（› 已定），只剩 3 题（› 待定的问题）。旧版在 git 历史里：第 3 版 `git show b1e4312:design/spike/shared-harness.md`，第 2 版 `git show 16499c5:design/spike/shared-harness.md`。
+> 第 4 版，2026-12-23。回答 [mars-portfolio#166](https://github.com/Marsuu1994/mars-portfolio/issues/166)；workbench 这边的 issue 是 [#185](https://github.com/Marsuu1994/mars-workbench/issues/185)。Mars 的决定在 › 已定。旧版在 git 历史里：第 3 版 `git show b1e4312:design/spike/shared-harness.md`，第 2 版 `git show 16499c5:design/spike/shared-harness.md`。
 >
 > 语言：叙述用中文；文件名、命令、标题和 Claude Code 的概念（skill、agent、hook、plugin、rule）保持英文，和仓库一一对应。
 
@@ -20,7 +20,7 @@ Status: awaiting owner review
 - **项目是一阵一阵的。** 同一时间基本只有一个项目在动，接下来是 workbench，以后还有一个 native 项目。
 - **每个 task 都要弄一次 harness。** 主要因为 portfolio 有两条规则写成了「每次都问 Mars」（› 冻结）。
 
-## 已定
+## 已定（Decision）
 
 Mars 在 2026-12-23 的讨论里定的：
 
@@ -30,6 +30,8 @@ Mars 在 2026-12-23 的讨论里定的：
 4. **先冻结，再建 `mars-harness`**：顺序见 › 步骤。
 5. **规则 ID 这次不加**：单独记在 [mars-portfolio#177](https://github.com/Marsuu1994/mars-portfolio/issues/177)。
 6. **冻结期间只记不改**：记在每个项目一个固定的 issue 里（› 冻结）。
+7. **`mars-harness` 先建成私有仓库**：以后随时可以改成公开；反过来，公开过的内容收不回来。
+8. **旧的手抄 PR #150**：第 5 步的 PR 开出来时关掉，里面还有用的题先记进 #185。
 
 ## 什么共享，什么留在项目里
 
@@ -110,13 +112,14 @@ flowchart LR
 | 1 | portfolio | #169–#173：文书审查出来的规则改动 | 已合并 |
 | 2 | portfolio | 收尾 PR（#22）：改顺旧段落，加上冻结的两条。**合并后文字定稿** | 下一步 |
 | 3 | portfolio | #162：规则搬进 `.claude/rules/`，不改字，用脚本比对。**合并后整套冻结** | 等第 2 步 |
-| 4 | `mars-harness`、portfolio | 建仓库，放进共享文件。项目的事实挪进 `AGENTS.md`，portfolio 用一个 PR 换成同样的版本 | 等第 3 步 |
-| 5 | workbench | 从 `mars-harness` 拷第一次，一个 PR | 等第 4 步 |
+| 4 | `mars-harness`、portfolio | 建私有仓库，放进共享文件。项目的事实挪进 `AGENTS.md`，portfolio 用一个 PR 换成同样的版本 | 等第 3 步 |
+| 5 | workbench | #185：从 `mars-harness` 拷第一次，一个 PR | 等第 4 步 |
 
 workbench 的 feature 不用等这些：搬家不碰产品代码。第 5 步合并之前，feature 用的是 workbench 现在的流程。
 
 ### 第 5 步里不是照拷的部分
 
+- **#150 收尾**：把里面还有用的题记进 #185，再关掉它。
 - **留下 workbench 自己的规则**：Layers、Data & State、i18n、MCP、Design Console，和它们在 `design/baseline.md`、`design/reference.md` 里的说明。
 - **几句会被盖掉的话先搬走**，搬进 workbench 的 `AGENTS.md`：
   - 建完 UI 要同步 Design Console；
@@ -127,7 +130,7 @@ workbench 的 feature 不用等这些：搬家不碰产品代码。第 5 步合�
 - **旧文档不 migrate**：
   - `check:docs` 的写法检查只看改到的段落；词数预算按现在的大小冻结。
   - 指针检查看的是整个仓库。12-23 用 #173 之前和之后的格式各试过一次，workbench 要修约 40 处和约 230 处，多数只是换反引号的位置，用脚本改。
-- **新的待办开 GitHub issue**：`design/tracker.md` 里旧的留着慢慢做完，不搬。
+- **待办已经搬成 issue**（#193，12-23），workbench 的 `AGENTS.md › Issues` 和 portfolio 的规则基本一样，这一步不用再做。
 
 Mars 要看的，是第 4、5 步里改了字的句子。PR 描述把它们逐句列出来。
 
@@ -160,15 +163,3 @@ Mars 要看的，是第 4、5 步里改了字的句子。PR 描述把它们逐�
 - **native 项目开始时**：代码 taste 分成通用的和 TypeScript / React 的两份，native 按自己的语言拿。
 - **规则 ID**：mars-portfolio#177，在 `mars-harness` 里加一次。
 - **`check:spec` 合成一份**：等 workbench 的旧格式 spec 都迁移完。
-
-## 待定的问题
-
-1. **PR #148 怎么办**：它是这份 spike 的 PR，还停在第 2 版。
-   - a. 把第 4 版推到 #148，在那里合并。推荐，讨论和结论留在一处。
-   - b. 关掉它，给这个分支另开一个 PR。
-2. **PR #150 怎么办**：它是旧的手抄，第 5 步会取代它。
-   - a. 第 5 步的 PR 开出来时关掉，里面还有用的题先记进 issue。推荐。
-   - b. 现在就关。
-3. **`mars-harness` 公开还是私有**
-   - a. 私有。推荐，以后随时可以改成公开；反过来，公开过的内容收不回来。
-   - b. 公开，和 portfolio 一样。

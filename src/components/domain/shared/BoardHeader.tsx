@@ -22,7 +22,7 @@ export const BoardHeader = ({periodKey}: BoardHeaderProps) => {
           {t('titleSuffix')}
         </h1>
         {/* Accent drift (primary on mobile, success on desktop) is tracked
-            in the tracker's uniform-page-header item — keep as-is for now. */}
+            in #182, the one page header — keep as-is for now. */}
         <Pill
           color="primary"
           size="md"
