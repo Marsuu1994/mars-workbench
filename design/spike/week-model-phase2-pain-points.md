@@ -321,7 +321,7 @@ Phase 1 把 risk 整个关掉是对的。要带回来，规则必须每条都对
 | Habit（N× / week） | 本周 dots | `target − done ≥ daysLeft`（含今天） | 从不 | 空心 dots 的个数 | 已有（instances + cadence） |
 | Habit（Daily） | 本周 dots | 从不：错过的那天悄悄过期，变成一个淡 dot | 从不 | — | — |
 | Project step | path | `carriedCount ≥ 2`（第三周还在） | 从不 | context 行「↩ ×2」，hover / sheet 文案 "Split it?" | `Task.carriedCount`，carry-over 时 +1 |
-| One-off | 日期 | `dueAt` 在 2 天内 | `dueAt` 是今天或已过 | 日期文字（"Due Fri" / "Due today"） | `Task.dueAt`（tracker 的 Optional due date） |
+| One-off | 日期 | `dueAt` 在 2 天内 | `dueAt` 是今天或已过 | 日期文字（"Due Fri" / "Due today"） | `Task.dueAt`（#174） |
 
 - 颜色只落在 signal line（dots、path、日期）上，**不碰 kind 边**：三种 kind 的颜色是固定的，warning 和 error 本来就留给 per-kind risk（`design/baseline.md` › Kind is derived from `TaskType`）。
 - 没有 due date 的 one-off 没有 risk：「放得久」不等于「急」，quadrant 说重要不重要，日期说什么时候。Matrix 卡片用同一条规则。
@@ -356,7 +356,7 @@ Phase 1 把 risk 整个关掉是对的。要带回来，规则必须每条都对
 
 PR 5 已合并：guide 里的 focus 软提醒（3 / 4，暂定）、`update_habit`、Rules 清单都在；context 的形状只做加法，以后加 `recentWeeks`、`limits`、`status`、`carriedCount`、`dueAt` 不用返工。第一轮想搭 PR 5 的 B0 没搭上，改成单独一个只改 guide 的小 PR（Q6）。
 
-Daily-rhythm spike 写在 Phase 1 之前；tracker 里记着拿起来时要按 kind 重组 sheet、把「Still on it」映射成留在 Todo、重推午间 nudge 的触发条件。这份 spike 补上了后两件事的输入：触发条件 = 痛点 5 的 risk，day card 的形状 = 痛点 4 的 C。
+Daily-rhythm spike 写在 Phase 1 之前；当时的 tracker 记着拿起来时要按 kind 重组 sheet、把「Still on it」映射成留在 Todo、重推午间 nudge 的触发条件。这份 spike 补上了后两件事的输入：触发条件 = 痛点 5 的 risk，day card 的形状 = 痛点 4 的 C。
 
 ---
 
@@ -409,7 +409,7 @@ Daily-rhythm spike 写在 Phase 1 之前；tracker 里记着拿起来时要按 k
 ## 拍板之后
 
 1. 方向定了以后，在 Phase 2 规划里把它排进 PR 序列（新开一份 Phase 2 spike；Phase 1 的 `week-model-restructure.md` 已经归档，不再扩写）。不等 Phase 2 就能做的小 PR：B0（只改 guide）、痛点 1 的 c（去 size chip、metrics 换个数）、痛点 5 的两列加法（`carriedCount`、`dueAt`）。
-2. Tracker：*Redesign the point system and metric tracking*、*Per-kind risk rules*、*Optional due date on one-off tasks* 和 *One entry for habits and projects* 并进 Phase 2 那一条，按结论改写或删掉。
+2. Issues：#175（points）、#174（per-kind risk 和 one-off 的 due date）按结论改写或关掉；habit 和 project 共用入口已经是 #173（Phase 2）的开放问题。
 3. 状态从 draft 改成 awaiting owner review，走 `design/spike/README.md` 的 spike 流程；实现时按 README 归档，并重写它替掉的 living docs：`baseline.md` 的 Size system / Size UI、`specs/board.md` 的 Progress Tracking 和 Risk 两节、README 的 Board。
 
 ---

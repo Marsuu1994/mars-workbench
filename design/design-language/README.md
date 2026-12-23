@@ -274,7 +274,7 @@ R14).
 **5.3 Kinds differ by colour and mark, never by layout.** Habit green, project-step
 purple, one-off blue — the same on card edges, rings and sparks (#115 R2) — and a
 habit's dots against a step's segmented path; the layout stays the card's. Told apart
-by people with colour-vision deficiency too (tracker: one-off blue and step purple are
+by people with colour-vision deficiency too (#171: one-off blue and step purple are
 too close). Bad: a backlog habit card without the description its project neighbours
 have (#109 R11).
 

@@ -22,7 +22,7 @@ Awaited first by every read or write that depends on the active plan — a page'
 - Idempotent — safe to call from every page on every load.
 - Wrapped in React `cache()`: concurrent calls within one server render pass (the root layout and the page) dedupe to a single run. Server Actions run in their own request, so mutations re-check fresh state.
 - This is what makes a matrix-first or plan-page-first landing after week rollover behave exactly like a board landing (e.g. the no-plan "Create Plan" CTA never dead-ends on a stale `ACTIVE` plan).
-- `runDailySync` / `runEndOfPeriodSync` remain standalone functions — the long-term home is a scheduled cron job just after midnight in `KANBAN_TZ`, with `ensureSynced` kept as the idempotent page-side fallback (see the Cron-driven sync item in `design/tracker.md`).
+- `runDailySync` / `runEndOfPeriodSync` remain standalone functions — the long-term home is a scheduled cron job just after midnight in `KANBAN_TZ`, with `ensureSynced` kept as the idempotent page-side fallback.
 
 ---
 

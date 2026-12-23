@@ -11,7 +11,7 @@ Rules for writing, running and reporting a try. `README.md` here is the overview
 5. The report follows the template below, conclusion first; its appendix says where each number lives in the lab repository.
 6. When the report is written, decide whether the try's implementations become a case in the evals repository (`mars-workbench-evals`): only when they caught real problems, meaning defects CI missed that adjudication confirms. A case holds the task, the base ref, each implementation with how it was produced, the adjudicated ground truth and the checks. The lab repository stays the source and is archived as usual.
 
-Running a try as its controller: the controller notes are on the lab repository's controller branch (`protocol/controller-notes.md`) until they become a skill (tracker › Harness engineering › Setup).
+Running a try as its controller: the controller notes are on the lab repository's controller branch (`protocol/controller-notes.md`).
 
 ## Template · instruction.md
 
@@ -20,7 +20,7 @@ The protocol at the altitude a reader needs to judge the result; step-by-step co
 ```markdown
 # <question> · tryN — <the question in one line>
 
-**Status: planned | running | paused | executed <date>** · 来源：<spike、tracker 条目> · Lab 仓库：<link>
+**Status: planned | running | paused | executed <date>** · 来源：<spike、issue> · Lab 仓库：<link>
 
 ## 问题        想知道什么，答案会改变什么决定；预注册的假设和判定规则
 ## 任务        每组都做的真实任务；起点 commit；任务的 spec 在哪
