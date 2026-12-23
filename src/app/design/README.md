@@ -1,6 +1,10 @@
 # Design Console
 
-`/design` documents implemented UI with the real components: a gallery tabbed by layer (Tokens & FX · UI · Application · Domain) and per-feature scenario pages (`/design/scenarios/<feature>/`) that render each screen with pinned fixture states. Two cards under the gallery's header lead to the scenario pages and to the Demos page (`/design/demo`). What the cards and the Demos page do is specified in `design/specs/design-console.md`; the rest of the console is described here. AGENTS.md › UI Workflow holds the rules every session needs — the console is the source of truth, and production comes first; this file is how the console works.
+`/design` documents implemented UI with the real components: a gallery tabbed by layer, and scenario pages by feature. This file is how the console works. The rules for using it are in `AGENTS.md › Where built UI shows` and `.claude/rules/workflow.md › UI Workflow`.
+
+- **The gallery's layers**: Tokens & FX · UI · Application · Domain.
+- **The scenario pages** (`/design/scenarios/<feature>/`) render each screen with pinned fixture states.
+- **Two cards** under the gallery's header lead to the scenario pages and to the Demos page (`/design/demo`). What the cards and the Demos page do is specified in `design/specs/design-console.md`.
 
 ## Access
 

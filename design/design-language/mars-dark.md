@@ -1,7 +1,7 @@
 # mars-dark — "Sora dark" (Mission Control HUD · night ops)
 
 > **Status: shipped · the default theme.** Skeleton, `fx-*` API and shared voices:
-> [README.md](./README.md). Sibling skin: [mars-light.md](./mars-light.md) (same
+> `design/design-language/README.md`. Sibling skin: `design/design-language/mars-light.md` (same
 > HUD concept at dawn).
 
 ## Concept

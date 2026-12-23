@@ -59,7 +59,7 @@ User opens **Projects** from the sidebar or the mobile dock → `/kanban/project
 
 ### Rules
 
-- Only the user archives a project: from this modal (after a confirm), from the All steps done state (one click), or by agreeing to Claude's `update_project` (`mcp.md`).
+- Only the user archives a project: from this modal (after a confirm), from the All steps done state (one click), or by agreeing to Claude's `update_project` (`design/specs/mcp.md`).
 - On archive, the project's unfinished steps leave whatever plan they are on — this week's, off the board too, or last week's pending one — and return to the project (`planId = null`, `BACKLOG`); done steps keep their plan link.
 - An archived project takes no changes — title, goal, steps, their order — until it is unarchived; the server refuses them on every path.
 - Unarchive restores the project with its path intact and selects it (mobile: its detail).

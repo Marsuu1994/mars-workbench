@@ -238,7 +238,7 @@ describe('formatDuplicateTypes', () => {
       ]),
     ).toBe(
       [
-        'A shape is declared more than once (AGENTS.md › Coding Conventions › General, DRY):',
+        'A shape is declared more than once (`.claude/rules/code-style.md › General`, DRY):',
         '{frequency: number; templateId: string}\n  src/form.ts:2  InitialLine\n  src/plan.ts:7  PlanLine',
         'Keep one declaration and import it, or derive the others from it (Pick, Omit, extends).',
       ].join('\n\n'),

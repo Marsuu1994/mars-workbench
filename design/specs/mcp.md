@@ -1,6 +1,6 @@
 # MCP Flows
 
-Flows for planning with Claude over the remote MCP server (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user agrees. Connecting Claude and the token checks: `auth.md`. Where a flow here leans on a page's flow, it names the doc.
+Flows for planning with Claude over the remote MCP server (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user agrees. Connecting Claude and the token checks: `design/specs/auth.md`. Where a flow here leans on a page's flow, it names the doc.
 
 ---
 
@@ -37,11 +37,11 @@ The user asks Claude, connected to the `/api/mcp` server, about their one-offs: 
 
 1. Claude reads the guide and calls `get_planning_context`, whose `oneOffTasks` lists every unfinished one-off in matrix order with its quadrant, its state (`UNTRACKED` on no week, `THIS_WEEK`, `LAST_WEEK`) and the day it was created (see "Plan with Claude (MCP) Flow").
 2. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — what it checks before proposing, and that nothing is written before the user agrees.
-3. `create_one_off_tasks`: 1–20 tasks, each a title, size, quadrant and optional description, created exactly as the Add Priority Task Flow (`priorities.md`) creates one (`AD_HOC`, `BACKLOG`, `planId = null`) in one INSERT, listed on the matrix in the order given.
+3. `create_one_off_tasks`: 1–20 tasks, each a title, size, quadrant and optional description. Each is created exactly as the Add Priority Task Flow (`design/specs/priorities.md`) creates one (`AD_HOC`, `BACKLOG`, `planId = null`), in one INSERT, listed on the matrix in the order given.
 4. `update_one_off_tasks`, one transaction:
-   - `completeTaskIds` completes tasks exactly as the Complete One-off Flow (`priorities.md`) does: a task on no week joins this week's ACTIVE plan when there is one (and stays on no week when there isn't); a task still on last week's plan keeps it, so its points count for last week.
+   - `completeTaskIds` completes tasks exactly as the Complete One-off Flow (`design/specs/priorities.md`) does. A task on no week joins this week's ACTIVE plan when there is one (and stays on no week when there isn't). A task still on last week's plan keeps it, so its points count for last week.
    - `reprioritizeTasks` moves tasks between quadrants as the matrix's Reprioritize Flow does: only the quadrant changes, the task takes its place in the new quadrant's order by creation, and a tracked one-off stays on its week.
-5. Putting one-offs on this week goes through the plan tools' `addOneOffTaskIds` — `create_plan` for a new plan, `update_plan` for the active one — which tracks them as the Track This Week Flow (`priorities.md`) does (see "Plan with Claude (MCP) Flow"); `update_plan`'s `removeOneOffTaskIds` sends a tracked one-off back to the matrix.
+5. Putting one-offs on this week goes through the plan tools' `addOneOffTaskIds`: `create_plan` for a new plan, `update_plan` for the active one. It tracks them as the Track This Week Flow (`design/specs/priorities.md`) does (see "Plan with Claude (MCP) Flow"). `update_plan`'s `removeOneOffTaskIds` sends a tracked one-off back to the matrix.
 6. Each write returns the tasks as they now stand, for Claude to report back.
 
 ### Rules
@@ -64,8 +64,10 @@ The user asks Claude, connected to the `/api/mcp` server, to plan or adjust thei
 2. Claude calls `get_planning_context`: sync first (`ensureSynced`), then today and the week; either this week's ACTIVE plan as `activePlan` (template lines with progress so far, its one-offs and project steps with their status) or, once a week has ended and before the next plan exists, the ended PENDING_UPDATE plan as `lastPlan` (per-template stats, its one-offs and project steps — done, and unfinished ones that carry over) — so last week can be recapped only when the new week is planned; the reusable templates; the projects with their whole paths (each step's state: `UPCOMING` / `THIS_WEEK` / `LAST_WEEK` / `DONE`); the archived projects; and the matrix's unfinished one-offs (each with its quadrant and state: `UNTRACKED` / `THIS_WEEK` / `LAST_WEEK`).
 3. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — the recap, what it checks before proposing, and that nothing is written before the user agrees.
 4. Projects and habits are settled first: `create_project` / `update_project` (see "Draft Projects with Claude (MCP) Flow") and `update_habit` (a template's title, description, size).
-5. No active plan → `create_plan`: existing templates by id plus brand-new ones, mode, description, `carryOverOneOffTaskIds` and `carryOverProjectStepIds` (each omitted = all of the last plan's unfinished one-offs / steps), `addOneOffTaskIds` (untracked one-offs) and `addProjectStepIds` (upcoming steps). Runs the shared creation guard, then one transaction — create the new templates, then the Create Plan Flow's step 6 (`plan.md`) (generates BACKLOG instances, carries or returns one-offs and steps, completes the pending plan), then tracks the added one-offs as the Track This Week Flow does.
-6. Active plan → `update_plan` with a patch: add existing / create new / update type or frequency / remove templates, add or remove one-offs, add or remove project steps, mode, description. The patch is applied to the plan's current links, and the resulting full list runs through the Update Plan Flow's regeneration (`plan.md`) in one transaction with any new templates.
+   <!-- doc-style: allow block-length — a legacy doc can't gain list items -->
+5. No active plan → `create_plan`: existing templates by id plus brand-new ones, mode, description, `addOneOffTaskIds` (untracked one-offs) and `addProjectStepIds` (upcoming steps). `carryOverOneOffTaskIds` and `carryOverProjectStepIds` pick what the last plan left unfinished; each omitted = all of its one-offs / steps. Runs the shared creation guard, then one transaction. It creates the new templates, then runs the Create Plan Flow's step 6 (`design/specs/plan.md`): generates BACKLOG instances, carries or returns one-offs and steps, completes the pending plan. Last, it tracks the added one-offs as the Track This Week Flow does.
+   <!-- doc-style: allow block-length — a legacy doc can't gain list items -->
+6. Active plan → `update_plan` with a patch: add existing / create new / update type or frequency / remove templates, add or remove one-offs, add or remove project steps, mode, description. The patch is applied to the plan's current links, and the resulting full list runs through the Update Plan Flow's regeneration (`design/specs/plan.md`) in one transaction with any new templates.
 7. Each write returns what it changed and the plan, project or habit as it now stands, for Claude to report back.
 
 ### Rules

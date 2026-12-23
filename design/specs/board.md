@@ -2,11 +2,11 @@
 
 The board is where the user works through the week. Each time a habit runs this week, the plan has one task for it (a *habit task*). Habit tasks and this week's project steps wait in the backlog until the user pulls them into Todo; one-offs go straight into Todo. As the user finishes tasks, they move them to Done.
 
-Spec v2 (`specs/README.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
+Spec v2 (`.claude/rules/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
 
 ## States
 
-Opening `/kanban` runs the sync first (`specs/shared.md`). The page then shows one of three screens, depending on what the server sends back.
+Opening `/kanban` runs the sync first (`design/specs/shared.md`). The page then shows one of three screens, depending on what the server sends back.
 
 - **ST-1 New user** — The user has no plan for this week and no ended plan waiting (neither `ACTIVE` nor `PENDING_UPDATE`). The server sends nothing. The page shows an empty board that asks for a first plan, and its button opens the plan page (A1).
 - **ST-2 Returning user** — Last week's plan has ended (`PENDING_UPDATE`) and there is no plan for this week yet. The server sends a recap of last week that counts every task on that plan: habit tasks, project steps and one-offs, the expired ones included. The empty board shows the recap, and its button opens the plan page for this week's plan (A1). The recap shows:
@@ -135,7 +135,9 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 
 ## Motion
 
-What plays when a card is selected, completed and counted. How each motion looks (what moves, how far, for how long) is its `fx-*` utility's, in `design/design-language/README.md` › Motion and › FX utility layer. Each ends with the layout as it is at rest, and when the system asks for reduced motion, none of them plays, apart from the one fade FX-2 keeps.
+What plays when a card is selected, completed and counted.
+
+How each motion looks (what moves, how far, for how long) is its `fx-*` utility's, in `design/design-language/README.md › Motion` and `design/design-language/README.md › FX utility layer`. Each ends with the layout as it is at rest, and when the system asks for reduced motion, none of them plays, apart from the one fade FX-2 keeps.
 
 - **FX-1** Pressing ✓ Complete (A12) first plays a *juice* on the card where it stands: one of `fx-juice-wobble`, `fx-juice-shine`, `fx-juice-burst` and `fx-juice-flip`, picked at random each time, and never the same one twice in a row on the page. Under reduced motion no juice plays.
 - **FX-2** Once the juice has played, the card is tossed into today's ring with `fx-toss`: a copy of the card, drawn above the board so that no column cuts it off, flies from the card's place to today's cell, and the card leaves Todo once it lands (MV-6). The cards that were below it then slide up into the space with `fx-slide`. Under reduced motion nothing flies or slides: the card fades out where it stands with `fx-fade-out`, then leaves Todo, and the cards below it take its place at once. Left open on purpose (owner, 2026-11-19): what a press on another Todo card does while a card is in flight. Only rare use reaches it, so it has no item and no test, and the implementation does whatever is simplest.

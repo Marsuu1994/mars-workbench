@@ -1,0 +1,62 @@
+{
+  "caps": [
+    {
+      "kind": "the guide",
+      "paths": ["AGENTS.md"],
+      "words": 600
+    },
+    {
+      "kind": "a rule README",
+      "paths": [
+        "design/design-language/*.md",
+        "src/app/design/README.md",
+        "experiments/AGENTS.md"
+      ],
+      "words": 1500
+    },
+    {
+      "kind": "a folder map",
+      "paths": [
+        "README.md",
+        "test/README.md",
+        "design/README.md",
+        "reviews/README.md",
+        "experiments/README.md"
+      ],
+      "words": 600
+    },
+    {
+      "kind": "a skill",
+      "paths": [".claude/skills/*/SKILL.md"],
+      "words": 800
+    },
+    {
+      "kind": "an agent",
+      "paths": [".claude/agents/*.md"],
+      "words": 800
+    },
+    {
+      "kind": "a context file",
+      "paths": [".claude/context/*.md"],
+      "words": 300
+    },
+    {
+      "kind": "a rule file",
+      "paths": [".claude/rules/*.md"],
+      "words": 1258
+    }
+  ],
+  "descriptionCharacters": 600,
+  "baseline": {
+    "AGENTS.md": 805,
+    "README.md": 1195,
+    ".claude/rules/specs.md": 2670,
+    ".claude/rules/project-tests.md": 1488,
+    "design/design-language/README.md": 1703,
+    "design/design-language/p5-dark.md": 2388,
+    "design/design-language/principles.md": 2133,
+    ".claude/skills/design-handoff/SKILL.md": 1134,
+    ".claude/skills/implement-spec/SKILL.md": 950,
+    ".claude/agents/implement-spec-reviewer.md": 876
+  }
+}

@@ -1,6 +1,6 @@
 # Baseline Design
 
-The one app-wide baseline: the product's goal, its entities and schema, and the architecture decisions with their reasons. Implementation detail lives in the code and `reference.md`.
+The one app-wide baseline: the product's goal, its entities and schema, and the architecture decisions with their reasons. Implementation detail lives in the code and `design/reference.md`.
 
 ## Goal
 
@@ -15,7 +15,8 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 3. **Plan creation** — User creates a weekly plan by selecting task templates. First-time users create new templates; returning users can load templates from their last plan, and keep or let go last week's unfinished one-offs and project steps (a step let go returns to its project).
 4. **Task templates** — Reusable blueprints with title, description, and size (`TaskSize` enum: XS/S/M/L/XL). Type and frequency are configured per-plan in PlanTemplate.
 5. **Auto-generation** — After plan creation, generate all necessary task instances. Daily tasks are regenerated each day.
-6. **Daily status recompute** — On the first page load each day (every kanban page — board, priorities, projects, plan create/edit — and the app's sidebar and dock await the shared `syncService.ensureSynced` entry point), expire unfinished daily tasks from earlier days and generate today's daily tasks. Idempotent. See the **Shared** flows in `./specs/shared.md`.
+6. **Daily status recompute** — On the first page load each day, expire unfinished daily tasks from earlier days and generate today's daily tasks. Idempotent. See the **Shared** flows in `design/specs/shared.md`.
+   - Every kanban page (board, priorities, projects, plan create/edit) and the app's sidebar and dock await the shared `syncService.ensureSynced` entry point.
 7. **Standardized sizing** — Tasks use a `TaskSize` enum (XS=1pt, S=2pt, M=3pt, L=5pt, XL=8pt) mapped to fibonacci points via `SIZE_TO_POINTS`. Points are denormalized on Task at creation time for efficient DB aggregation. Template/ad-hoc modals use a full-width pill toggle selector (XS|S|M|L|XL) with effort hint text and L/XL split warning. Aggregates over points use the denormalized `points` column directly.
 8. **Missed daily tasks expire** — a daily task not done by the end of its day expires; the habit's week dots show that day as an empty dot.
 9. **Risk level visualization** — switched off in Phase 1: cards carry no risk badge, border or clock threshold until per-kind rules return (#174).
@@ -26,18 +27,39 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 
 1. **Mobile Kanban + PWA app** — PWA manifest, service worker, mobile board layout, bottom tab bar dock, safe-area insets for iOS/Android standalone mode.
 2. **Workspace sidebar** — Kanban workspace nav (Board/Plan). Board disabled with tooltip when no active plan; Plan shows "New" nudge badge. Edit Plan button removed from board header (Plan entry in sidebar).
-3. **Backlog** — Collapsible right-edge panel (desktop) for staging template-generated task instances (`status = BACKLOG`) before pulling them onto the board with ↑ Todo (`BACKLOG → TODO`); on mobile, a bottom sheet opened from a peeking "Backlog" pill. One habit's tasks, or one project's steps, wait as one group: a card showing the next task, on a thin pile of the rest (a project's opens into its queue), so a heavy week reads as a few cards. The card is the board's own card for the group's next task, so it reads the same before and after the pull, and `↑ Todo` pulls it on both widths. The day rings count board tasks only, never the backlog. See **Backlog** in `./specs/board.md` and the Board scenarios at `/design/scenarios/board`.
-4. **Priorities page (Eisenhower matrix)** — Full-page 2×2 priority matrix at `/kanban/priorities` (sidebar item + mobile dock tab) for organizing one-off `AD_HOC` tasks by urgency/importance (`Task.quadrant`, unassigned tasks are `BACKLOG` with `planId = null`). Cards drag freely between quadrants (reprioritize); every card's "Move to" chooser (desktop send-button popover / mobile bottom sheet) either tracks the task into the current ACTIVE plan (`BACKLOG → TODO`) or completes it in place (`→ DONE`, linked to the active plan when one exists so the points count for the week, otherwise `planId` stays null — no confirm, a 5 s undo toast instead); quadrant "Add" buttons reuse the ad-hoc task modal to create matrix tasks. Board-side ad-hoc creation is removed; deselecting an ad-hoc task from a plan returns it to the matrix (DONE tasks stay linked to preserve point history). See the **Priorities** flows in `./specs/priorities.md` and the Priorities scenarios at `/design/scenarios/priorities`.
-5. **Dump page** — Friction-free brain dump at `/kanban/dump` (sidebar item + 5th mobile dock tab): plain-text entries (noise, negatives, ideas) save in one action with zero decisions (auto-growing IME-safe composer, ⌘/Ctrl+Enter to dump), and a day-grouped, newest-first feed with cursor-based infinite scroll and a 6-line clamp is the reading view. Deliberately storage-only in V1 — no tags, no categories, no LLM; append-only; `DumpEntry.isProcessed` is reserved for a future LLM batch-processing flow (TBD). See the **Dump** flows in `./specs/dump.md` and the Dump scenarios at `/design/scenarios/dump`.
-6. **Projects** — a goal plus an ordered path of steps (at most 50) that never expire, on their own Projects page (`/kanban/projects`, a sidebar item and dock tab before Plan). Steps go onto the week one at a time — from the Projects page, the plan form's carry-over or Claude — and move across the board like any task; a project whose steps are all done shows "All steps done" until the user archives it. See `./specs/projects.md` and the Projects scenarios at `/design/scenarios/projects`.
-7. **Plan with Claude (MCP)** — Claude, connected to `/api/mcp` as a custom connector, reads the planning guide and the week (plans, habits, projects with their paths, the matrix's one-offs) and, once the user agrees, creates or patches the plan, edits habits, creates or patches projects (marking their steps done too), and adds one-offs to the matrix, completes them or moves them between quadrants — never onto a week. See `./specs/mcp.md`.
+3. **Backlog** — Holds template-generated task instances (`status = BACKLOG`) before the user pulls them onto the board with ↑ Todo (`BACKLOG → TODO`). See **Backlog** in `design/specs/board.md` and the Board scenarios at `/design/scenarios/board`.
+   - Desktop shows a collapsible right-edge panel; mobile, a bottom sheet opened from a peeking "Backlog" pill.
+   - One habit's tasks, or one project's steps, wait as one group: a card showing the next task, on a thin pile of the rest. A project's pile opens into its queue. So a heavy week reads as a few cards.
+   - The card is the board's own card for the group's next task, so it reads the same before and after the pull, and `↑ Todo` pulls it on both widths.
+   - The day rings count board tasks only, never the backlog.
+4. **Priorities page (Eisenhower matrix)** — Full-page 2×2 priority matrix at `/kanban/priorities` (sidebar item + mobile dock tab) for organizing one-off `AD_HOC` tasks by urgency and importance. See the **Priorities** flows in `design/specs/priorities.md` and the Priorities scenarios at `/design/scenarios/priorities`.
+   - A task's place is `Task.quadrant`. Unassigned tasks are `BACKLOG` with `planId = null`.
+   - Cards drag freely between quadrants (reprioritize).
+   - Every card has a "Move to" chooser: a send-button popover on desktop, a bottom sheet on mobile. It tracks the task into the current ACTIVE plan (`BACKLOG → TODO`), or completes it in place (`→ DONE`).
+   - A task completed in place is linked to the active plan when one exists, so the points count for the week; otherwise `planId` stays null. There is no confirm, but a 5 s undo toast.
+   - Quadrant "Add" buttons reuse the ad-hoc task modal to create matrix tasks. Board-side ad-hoc creation is removed.
+   - Deselecting an ad-hoc task from a plan returns it to the matrix. DONE tasks stay linked, to preserve point history.
+5. **Dump page** — Friction-free brain dump at `/kanban/dump` (sidebar item + 5th mobile dock tab). See the **Dump** flows in `design/specs/dump.md` and the Dump scenarios at `/design/scenarios/dump`.
+   - Plain-text entries (noise, negatives, ideas) save in one action with zero decisions: an auto-growing IME-safe composer, ⌘/Ctrl+Enter to dump.
+   - The reading view is a day-grouped, newest-first feed with cursor-based infinite scroll and a 6-line clamp.
+   - Deliberately storage-only in V1: no tags, no categories, no LLM; append-only. `DumpEntry.isProcessed` is reserved for a future LLM batch-processing flow (TBD).
+6. **Projects** — a goal plus an ordered path of steps (at most 50) that never expire. They have their own Projects page (`/kanban/projects`, a sidebar item and dock tab before Plan). See `design/specs/projects.md` and the Projects scenarios at `/design/scenarios/projects`.
+   - Steps go onto the week one at a time, from the Projects page, the plan form's carry-over or Claude, and move across the board like any task.
+   - A project whose steps are all done shows "All steps done" until the user archives it.
+7. **Plan with Claude (MCP)** — Claude, connected to `/api/mcp` as a custom connector, reads and writes the week. See `design/specs/mcp.md`.
+   - It reads the planning guide and the week: plans, habits, projects with their paths, and the matrix's one-offs.
+   - Once the user agrees, it creates or patches the plan, edits habits, and creates or patches projects, marking their steps done too.
+   - It adds one-offs to the matrix, completes them or moves them between quadrants, never onto a week.
 
 ### Auth
 
 - Sign-up / login via Google OAuth (Supabase Auth), migrated from local PostgreSQL to Supabase and deployed on Vercel.
 - Route protection — unauthenticated users are redirected to login; authenticated users are redirected away from `/auth/login`.
 - Collapsible app sidebar with sign-out flow (states in the `/design` gallery's Application tab; login + settings in `/design/scenarios/auth`).
-- Theme preference — the user picks one of three themes in the Settings overlay: `mars-light` ("Sora light"), `mars-dark` ("Sora dark", default for new users), `p5-dark` ("P5 dark", per the Calling Card proposal). Persisted in an SSR-readable cookie (no DB schema change; the root layout stamps `data-theme` server-side so there is no theme flash). Explicit choice only — no time- or system-preference auto-switching. Side-effect flow in `./specs/auth.md`.
+- Theme preference — the user picks one of three themes in the Settings overlay. Side-effect flow in `design/specs/auth.md`.
+  - The themes: `mars-light` ("Sora light"), `mars-dark` ("Sora dark", default for new users), `p5-dark` ("P5 dark", per the Calling Card proposal).
+  - Persisted in an SSR-readable cookie: no DB schema change, and the root layout stamps `data-theme` server-side so there is no theme flash.
+  - Explicit choice only: no time- or system-preference auto-switching.
 
 Open work lives in the repository's [issues](https://github.com/Marsuu1994/mars-workbench/issues).
 
@@ -284,7 +306,7 @@ model DumpEntry {
   - The cards render into layout frames through `children` (`<BoardColumn count={todoCards.length}>{renderTodo()}</BoardColumn>`), so frames take no model props and presentational components take exactly the model they render.
   - Rejected: `fetchBoard` returning finished card models that the client keeps as state, with a move handler patching every sibling card's dots by hand.
   - Every page but Plan follows the page structure below; the Plan page waits for Phase 2's Plan week, which is built on it (#173).
-* **Page structure** (AGENTS.md › Layers; the Projects page is the reference)
+* **Page structure** (`.claude/rules/project-layers.md › Page structure`; the Projects page is the reference)
   - **Where a derivation runs** comes first: in the lowest layer that holds all of its inputs and sits downstream of the last thing that changes them, computed on each render and never kept as state. A derivation from server data alone — the week to show when there is no plan, a form's initial selections — runs in the route, through a pure adapter in `src/utils/`. One that reads rows the client patches optimistically, or client state (the URL, the open modal, a drag), and feeds many components runs once in the container (`toBoardCards`: each habit line's week of dots and each project's path, over every task on the board). One that needs only the rows a component is given runs in that component (`ProjectCard` → `summarizeProject(steps)`). An optimistic write patches rows only, so whatever is derived from them has to be recomputed downstream of it.
   - The route reads the page's data through its read action, shapes it with the page's adapter when there is one, and renders the container; there is no screen layer. Services return raw inputs and know nothing of how a page shows them.
   - The container (`<Feature>Page`, client) owns the page's client state — the rows' optimistic layer, URL state, the open modal, popovers and toasts — and every write, and renders the page's own chrome. It provides the writes, navigation and page-wide values (`activePlanId`) as `<Feature>PageContext`, read with `use<Feature>PageContext()`.

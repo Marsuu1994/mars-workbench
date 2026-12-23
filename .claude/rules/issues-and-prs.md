@@ -1,0 +1,55 @@
+# Issues and pull requests
+
+## Issues
+
+Open work lives in GitHub issues, never in a file. An agent proposes an issue and waits, and opens it only once the owner approves. Read an issue with `gh issue view <n>` on the owner's machine, or the GitHub tools in a cloud session.
+
+- **An idea keeps one issue** from its first design to its last build. The session that makes a spike or a mockup links to it from the issue.
+- **Every PR names its issue**: `Closes #n` when the PR finishes the issue, `Refs #n` when work on it is left.
+- **After a `Refs #n` PR merges**, the session checks the issue. When everything it asks for is done, the session closes it; otherwise it comments what is left.
+- **Open questions** a PR leaves go on the issue, where the next PR's session reads them. A design handoff's PRs (`.claude/rules/workflow.md › UI Workflow`) carry them in their descriptions instead.
+
+Each issue carries one label:
+
+- `idea`: an idea for later, not scheduled yet. When work on the idea starts, the session moves its issue to `design`.
+- `design`: an idea being worked on, from its design to its last build. The owner decides the design fully.
+- `enhancement`: a small improvement that needs no design.
+- `bug`: something built that is wrong.
+- `harness`: a change to how the work is done: the rules, skills, agents, CI checks.
+
+## Version Control
+
+- **Local sessions** (on the owner's machine): the session makes and stages the changes, summarizes them, and waits for approval. It commits, pushes or takes another outward-facing VCS action only with the owner's explicit permission.
+- **Remote sessions** (cloud containers):
+  - Push: the session commits and pushes with `git push -u origin <branch>` without asking. The one exception is a change that applies one option of a decision the owner hasn't answered yet (`.claude/rules/owner.md`).
+  - Open PR: once a PR is open, the session subscribes to its activity and sees it through: red CI and review comments are the session's to fix.
+- **Merge**: when the owner approves the merge in a remote session, the session:
+  1. merges its open PR with a merge commit. If GitHub refuses, the session says why and stops;
+  2. stops watching the PR;
+  3. checks the PR's issue when the PR names it with `Refs #n` (`› Issues`), then reports the merge in one line;
+  4. archives itself. GitHub deletes the merged branch.
+- **The owner approves a merge** with **合并**, "merge" or words that mean the same, and the session asks when it isn't sure. The owner asking for a design handoff approves the merge of the design PR too.
+- **Branch names say what the PR does**: `<kind>/<what-it-does>`, kebab-case, a few words. A cloud session names its own branch, without asking the owner, instead of the one its system prompt fixes. The kinds:
+  - `design/`: a design (`ui-design`).
+  - `spike/`: a spike.
+  - `build/`: spec items with their code and tests (`spec-and-build`).
+  - `spec/`: a spec PR with no code (`write-spec`).
+  - `implement/`: the implementation PR that follows a spec PR (`implement-spec`).
+  - `harness/`: the rules, skills, agents, hooks or CI checks.
+  - `fix/`: a small change that touches no spec item, such as copy or a style.
+- **Harness problems are noted, not fixed on the spot.** The harness is the rules, skills, agents, check scripts and CI. A session that finds a problem in it comments on the `Harness notes` issue and goes on with its task, without asking the owner.
+  - The owner reads the notes when they have time and decides what to change.
+  - What a doc says about the code, such as a README's list of test helpers, is updated with the code, not noted.
+  - A note says where the problem is, what happened, the change it suggests, and the PR where the session met it.
+  - The session reads the earlier notes first. When one already names the problem, the new note says so, and the session tells the owner in its last report.
+  - The session changes the harness on the spot only when the task can't go on without the change, or when the rule would make the work wrong. The owner can also ask for a change.
+  - Such a change is the smallest one that works, and the PR description says what it is and why.
+- **Before every push**:
+  1. The issues: the PR names its issue (`› Issues`). When the change alters an issue's plan, the session says so on that issue.
+  2. `README.md › Current State`: update it as the comment under its heading says.
+  3. If the change alters a rule or what a folder holds, update the doc that says so: its rule file, AGENTS.md or that folder's README.
+  4. Run `npm run format`, then `npm run check` and `npm test`, and `npm run test:e2e` when a page changed.
+- **The PR description** lets the owner decide without opening the diff:
+  - The description quotes every line the owner is asked to confirm, and every line a rule change rewrites, with its file and section. It quotes each line under `Now:` and `After:`.
+  - Everything the owner must decide sits under one `For Mars to confirm` heading (`.claude/rules/owner.md`). Each decision under it gives its options and the one the session recommends.
+  - Once the owner answers, the session adds `Done in <commit>: <what changed>` under the decision. It never deletes the decision.

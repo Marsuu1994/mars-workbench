@@ -103,9 +103,30 @@ jobs:
         uses: ./.github/actions/setup
 
       # Every item in a spec v2 doc is named by a test that holds it
-      # (design/specs/README.md › Items and IDs).
+      # (`.claude/rules/specs.md › Items and IDs`).
       - name: Check spec coverage
         run: npm run check:spec
+
+  docs:
+    name: Doc style
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history, so the check finds where this branch left main.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Node and dependencies
+        uses: ./.github/actions/setup
+        with:
+          install: 'false'
+
+      # Dependency-free script, run by Node: the shape of every block this
+      # branch changes, and every doc's pointers and headings
+      # (`.claude/rules/doc-style.md`).
+      - name: Check the doc style
+        run: npm run check:docs
 
   duplicate-types:
     name: Duplicate types
@@ -127,7 +148,7 @@ jobs:
         run: npx prisma generate
 
       # No two types under src/ are declared with the same shape
-      # (AGENTS.md › Coding Conventions › General, DRY).
+      # (`.claude/rules/code-style.md › General`, DRY).
       - name: Check duplicate types
         run: npm run check:duplicate-types
 

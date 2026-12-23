@@ -1,7 +1,7 @@
 # mars-light — "Sora light" (Mission Control HUD · dawn on Mars)
 
 > **Status: shipped.** Skeleton, `fx-*` API and shared voices:
-> [README.md](./README.md). Sibling skin: [mars-dark.md](./mars-dark.md) (same
+> `design/design-language/README.md`. Sibling skin: `design/design-language/mars-dark.md` (same
 > HUD concept at night). The HUD identity rules (sans/mono voices,
 > color-by-channel) are listed there.
 
