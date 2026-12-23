@@ -27,7 +27,7 @@ This project adds to `.claude/rules/tests.md › Which layer`:
 - **A rule on the server, and an action's server side**: integration.
 - **An action's client side** (the action it calls, the optimistic change, the rollback): component.
 - **A behaviour whose parts live in different layers** is tested in each. The returning user's recap is computed on the server (integration) and shown by the empty board (component), both tests naming ST-2.
-- **What only a real server shows** is e2e's too: the page getting the saved data without a reload, a redirect, what's still there after a reload. A component test can only stand in for these, so a journey step asserts them, even when their logic lives in a lower layer.
+- **What only a real server shows** is e2e's too: the page getting the saved data without a reload, and a redirect. A component test can only stand in for these and for a reload, so a journey step asserts them, even when their logic lives in a lower layer.
   - `design/specs/board.md › MV-7` is the example. The integration test checks the action asks for a reload, and the component test fakes the new props. Only J12's reload shows the finished task still counted in today's ring.
 - Bad: an e2e test per progress-bar state.
 - Good: one completion asserting today's count went up, and the counts' edge cases in `boardService.int.test.ts`.
@@ -57,7 +57,7 @@ This project adds to `.claude/rules/tests.md › Which layer`:
 
 - **Render the page's container, or a component under it, with `renderPage`** (`test/component/renderPage.tsx`). It gives the root layout's providers, and `test/component/setup.ts` loads the app's stylesheet once.
 - **Fixtures** come from the page's Design Console scenarios (`src/app/design/scenarios/<feature>/fixtures.ts`), so the console and the tests read the same week.
-- **Server actions are the mock boundary**: `vi.mock('@/actions/<module>', () => ({…: vi.fn()}))`. It takes a factory, since the real module imports Prisma, which a browser can't load.
+- **Server actions are the mock boundary**: `vi.mock('@/actions/<module>', () => ({…: vi.fn()}))`. The real module imports Prisma, which a browser can't load, so the mock takes a factory.
   - The server's answer is a revalidated page and then the action's result: `rerender` with the server's new props, then resolve the action's promise.
 - **React settles every pending transition together**: an optimistic change rolls back only once every write in flight has answered. A test that leaves a save unanswered answers it before it ends, or the next test's rollbacks wait on it.
 - **Read what the user sees**: computed styles (`getComputedStyle`), position on the page and focus. Read the DOM and retry with `expect.poll`. A locator built from an element (`page.elementLocator`) pins the element's text, which a move changes.
@@ -81,7 +81,7 @@ The demo videos (`.claude/rules/project-specs.md › This project's displayed ob
   - A legacy doc's spec keeps one `test.describe` per flow, named after the doc's `##` heading, until the doc migrates.
 - **Both widths**: the `desktop` and `mobile` projects run every product spec. Where the two differ, the step is a helper in `e2e/actions/` that takes `isMobile`, so a test is written once.
   - A rule the spec gives for one width only is `test.skip` on the other, quoting the doc, never a skip to get green.
-- **The `design-console` project** is desktop only, since the console draws phone widths in its own frames. It checks that every scenario and gallery tab renders and its play steps run, and walks `design/specs/design-console.md`'s journeys. J2, the one journey a phone needs, sets a phone's window itself.
+- **The `design-console` project**: the console draws phone widths in its own frames, so the project is desktop only. It checks that every scenario and gallery tab renders and its play steps run, and walks `design/specs/design-console.md`'s journeys. J2, the one journey a phone needs, sets a phone's window itself.
 - **Any console error fails a test** (`e2e/fixtures.ts`).
 - **Locate by role and visible text**, the way a user finds a control. A page can hold a hidden copy of some text, such as its other layout or a streamed Suspense chunk, so match the visible one (`expectToSee`).
 - **Open the page with `openPage()`** before clicking or typing: it waits until React has hydrated the page.

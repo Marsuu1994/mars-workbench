@@ -38,7 +38,7 @@ The session decides each item's layer before it builds the item. When no layer f
   - A bug fix starts with a test that fails, in the lowest layer that reproduces it.
   - A test for behaviour not built yet fails before the code lands.
   - The session checks a test for behaviour that already exists by breaking the code once: the test must turn red, then the code goes back.
-- **Await every promise a test starts**: a `userEvent` action, `expect.poll` or `expect.element` that isn't awaited never runs, and the assertion after it passes whatever the code does. `npm run lint` catches one left floating.
+- **Await every promise a test starts**: a `userEvent` action, `expect.poll` or `expect.element` that isn't awaited never runs, and the assertion after it passes whatever the code does.
 - **Wait for the change before asserting**: an assertion runs only once the page has had its chance to change — after a frame, after a transition, with `expect.poll`.
   - This matters most for an assertion that is already true before anything happens ("it stays", "nothing moves"). When such an assertion runs too early, it passes whether the code works or not.
 - **Never wait for what should already be there**: some items hold from the moment the page opens, such as a motion that runs or a state shown first. A test asserts each one straight after the render. A wait for one, in the test or a shared `beforeEach`, passes however late it comes.
@@ -55,8 +55,8 @@ A page with a spec (`.claude/rules/specs.md`) has an ID on every item and a sub-
 Every spec numbers its items from 1, so a short ID (`SEC-1`, `A8`) can stand for an item in several specs. The full ID stands for one, wherever it is written: `it('home:RL-4 home:MO-8 …')`, `test('home:J1 home:J1-1 home:J1-2 …')`, a journey's `test.step('home:A1 …')`.
 
 - **Name the spec** on the test file's first line: `// Spec: design/specs/home.md`. A file that holds items of two specs names both, a line each. Its titles name each item by its full ID, so an ID both specs have (`product-section:A8`, `display-box:A8`) is never in doubt.
-- **Write it from the item's text**: the assertions are the outcomes the item states: its counts, caps, order and what is absent. The session reads them off the item, not off the code under test.
+- **Write it from the item's text**: the assertions are the outcomes the item states: its counts, caps, order and what is absent. The session reads them off the item, not off the code under test. An item that can't be asserted as written is a question about the spec.
 - **Write tests sparingly**: the IDs one scenario can assert together share one test. A test is split only when the layer differs or the scenario needs its own setup.
 - **A title names only what the test proves**: for each ID in its title, the test has an assertion that fails when that item breaks. A journey step that only reaches a state names no ID.
-- **`npm run check:spec`** (CI) checks every spec and the tests that name its items, and each failure's message says what is wrong (`scripts/specCoverage.mts`). A skipped or commented-out test holds nothing, and a `describe.skip` fails the check, since the tests inside would still count.
+- **`npm run check:spec`** (CI) checks every spec and the tests that name its items, and each failure's message says what is wrong. A skipped or commented-out test holds nothing, and a `describe.skip` fails the check, since the tests inside would still count.
 - **`npm run check:spec -- --list <page>`** prints the page's items, each with where it stands (held, pending, removing, bug) and the tests holding it. CI writes the same list for every spec into the job summary.

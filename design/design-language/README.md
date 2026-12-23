@@ -58,7 +58,7 @@ A theme is a **skin over a shared skeleton**, never a fork of components:
 The table below is the utility API and its **HUD skin** (shared by `mars-dark` / `mars-light`); `design/design-language/p5-dark.md` specifies its own skin per utility.
 
 - All utilities derive colors from daisyUI tokens via `color-mix()`.
-- A keyframe never mixes a color itself: the utility mixes it in a variable and the keyframe reads it (`npm run check:themes`). Tailwind's fallback for `color-mix()` over a variable can't sit in a keyframe, and the build ships the keyframe empty.
+- A keyframe never mixes a color itself (`npm run check:themes`). Tailwind's fallback for `color-mix()` over a variable can't sit in a keyframe, and the build ships the keyframe empty. So the utility mixes the color in a variable, and the keyframe reads it.
 - They live in `@layer components`, so any Tailwind utility can override their properties.
 - Loops animate opacity/transform only (composite-friendly). `prefers-reduced-motion` disables them, and the board's motion and `fx-fade-in` with them, except `fx-fade-out`.
 

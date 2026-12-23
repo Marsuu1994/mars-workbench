@@ -119,7 +119,7 @@ The Design Console shows all built UI with the real components and pinned data: 
 
 - **Where to look**: the gallery at `/design`, tabbed by layer, and the scenario pages at `/design/scenarios/<feature>`. Select a tab with `getByRole('tab', {name})`.
 - **The theme** is set by `data-theme` on `<html>`: `mars-dark`, `mars-light` or `p5-dark`.
-- **A new or changed scenario tab or play step** needs a browser check too (`.claude/rules/workflow.md › UI Workflow`).
+- **A new or changed scenario tab or play step, or a change to how overlays stack,** needs a browser check too (`.claude/rules/workflow.md › UI Workflow`).
 - **A bug seen only on a device** (iOS, WebKit, the installed app): ask the owner for a screenshot or recording before trying headless Chromium.
 
 ### Shared harness

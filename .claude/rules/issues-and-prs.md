@@ -29,6 +29,7 @@ Each issue carries one label:
   3. checks the PR's issue when the PR names it with `Refs #n` (`› Issues`), then reports the merge in one line;
   4. archives itself. GitHub deletes the merged branch.
 - **The owner approves a merge** with **合并**, "merge" or words that mean the same, and the session asks when it isn't sure. The owner asking for a design handoff approves the merge of the design PR too.
+- **`main` changes only through a pull request**: a session never commits or pushes to it.
 - **Branch names say what the PR does**: `<kind>/<what-it-does>`, kebab-case, a few words. A cloud session names its own branch, without asking the owner, instead of the one its system prompt fixes. The kinds:
   - `design/`: a design (`ui-design`).
   - `spike/`: a spike.
@@ -50,6 +51,7 @@ Each issue carries one label:
   3. If the change alters a rule or what a folder holds, update the doc that says so: its rule file, AGENTS.md or that folder's README.
   4. Run `npm run format`, then `npm run check` and `npm test`, and `npm run test:e2e` when a page changed.
 - **The PR description** lets the owner decide without opening the diff:
+  - It says what the PR is now, not what its first commit was, so a push that changes that updates it.
   - The description quotes every line the owner is asked to confirm, and every line a rule change rewrites, with its file and section. It quotes each line under `Now:` and `After:`.
   - Everything the owner must decide sits under one `For Mars to confirm` heading (`.claude/rules/owner.md`). Each decision under it gives its options and the one the session recommends.
   - Once the owner answers, the session adds `Done in <commit>: <what changed>` under the decision. It never deletes the decision.

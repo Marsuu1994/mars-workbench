@@ -20,7 +20,7 @@ Check exactly those. Don't explore other pages or invent checks; if a check can'
 ## Setup
 
 1. If there is no `node_modules`, set the repository up as `AGENTS.md › Session start` says. What it needs to show built UI, and where: `AGENTS.md › Where built UI shows`.
-2. If `curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/` doesn't print 200, start the dev server in the background (`nohup npm run dev > <scratch dir>/dev.log 2>&1 &`) and poll that URL until it does; the first compile of a page takes up to a minute.
+2. Check the address in `AGENTS.md › Where built UI shows` with `curl -s -o /dev/null -w '%{http_code}' <address>`. If it doesn't print 200, start the dev server in the background (`nohup npm run dev > <scratch dir>/dev.log 2>&1 &`) and poll until it does. A page's first compile takes up to a minute.
 3. Write your script outside the repository: in your scratchpad directory when you have one, else under `/tmp`.
 
 ## The script

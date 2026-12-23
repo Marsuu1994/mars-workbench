@@ -28,7 +28,7 @@ What only Mars Workbench's code follows. How code is written in any project is i
   - Bad: `const NOOP = () => {};` above the component, for the one `onClose={NOOP}`.
   - Good: `onClose={() => {}}`.
 - Constants a whole feature shares go in the feature's `constants/` folder.
-- Server Components are the default. Add `'use client'` only when interactivity requires it, on the smallest component that needs it.
+- Server Components are the default. Add `'use client'` only when interactivity requires it.
 
 ## Copy
 
