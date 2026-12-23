@@ -26,7 +26,7 @@ Start with a try's `report.md`: the conclusion and the numbers behind it come fi
 | --- | --- | --- |
 | [page-structure-parallel](./page-structure-parallel/) — serial vs parallel worktree subagents on an architecture-clear refactor | [try1](./page-structure-parallel/try1/report.md), [try2](./page-structure-parallel/try2/report.md) | closed: serial wins at this size (both tries) |
 
-No further question is scheduled. The series this one belonged to was planned on the old tracker and wasn't carried over when open work moved to issues (#155); a new question starts from an issue.
+No further question is scheduled. The series this one belongs to, six questions and the setup the next try needs, is kept in `design/spike/experiment-setup.md` › 附：实验系列; it starts again from an issue.
 
 ## Where to start
 
