@@ -243,6 +243,7 @@ export async function moveProjectStep(
       moveSteps: [{stepId, beforeStepId}],
       updateStepIds: [],
       removeStepIds: [],
+      completeStepIds: [],
     });
     if (!hasNoStepConflicts(conflicts)) return {error: 'stepNotFound'} as const;
 

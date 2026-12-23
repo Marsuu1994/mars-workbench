@@ -26,7 +26,7 @@ export interface StepMove extends StepPlacement {
 
 /**
  * What a change does to a project's path (see `applyStepPatch`): steps added
- * where they go, moved, edited (in place) or removed. Shared by the Projects
+ * where they go, moved, edited or completed (in place), or removed. Shared by the Projects
  * page's drag reorder and MCP's `update_project`, so both number steps alike.
  */
 export interface StepPathPatch {
@@ -34,6 +34,7 @@ export interface StepPathPatch {
   moveSteps: readonly StepMove[];
   updateStepIds: readonly string[];
   removeStepIds: readonly string[];
+  completeStepIds: readonly string[];
 }
 
 /** One slot of a patched path: an existing step, or the patch's n-th new one. */
@@ -45,7 +46,7 @@ export interface StepPathPatchConflicts {
   notInProject: string[];
   /** done steps are locked, also as a position */
   done: string[];
-  /** removed and also edited or moved */
+  /** removed and also edited, moved or completed */
   removedAndChanged: string[];
   /** named more than once in the same list */
   repeated: string[];

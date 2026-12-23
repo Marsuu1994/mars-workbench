@@ -46,7 +46,13 @@ const listUnique = (ids: Iterable<string>) => [...new Set(ids)];
  */
 export function applyStepPatch(
   steps: readonly Pick<TaskItem, 'id' | 'status'>[],
-  {addSteps, moveSteps, updateStepIds, removeStepIds}: StepPathPatch,
+  {
+    addSteps,
+    moveSteps,
+    updateStepIds,
+    removeStepIds,
+    completeStepIds,
+  }: StepPathPatch,
 ): {path: StepPathEntry[]; conflicts: StepPathPatchConflicts} {
   const stepById = new Map(steps.map(step => [step.id, step]));
   const removedStepIds = new Set(removeStepIds);
@@ -58,6 +64,7 @@ export function applyStepPatch(
     ...updateStepIds,
     ...movedStepIds,
     ...removeStepIds,
+    ...completeStepIds,
     ...positionStepIds,
   ];
 
@@ -72,7 +79,7 @@ export function applyStepPatch(
       }),
     ),
     removedAndChanged: listUnique(
-      [...updateStepIds, ...movedStepIds].filter(stepId =>
+      [...updateStepIds, ...movedStepIds, ...completeStepIds].filter(stepId =>
         removedStepIds.has(stepId),
       ),
     ),
@@ -80,6 +87,7 @@ export function applyStepPatch(
       ...findRepeatedIds(updateStepIds),
       ...findRepeatedIds(movedStepIds),
       ...findRepeatedIds(removeStepIds),
+      ...findRepeatedIds(completeStepIds),
     ]),
     invalidPositions: listUnique([
       ...positionStepIds.filter(stepId => removedStepIds.has(stepId)),

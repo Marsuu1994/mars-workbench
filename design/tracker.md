@@ -191,6 +191,7 @@ How agents work on this repository: the experiments under `experiments/` (rules 
 
 ### Future
 
+- [ ] Progress as building a robot — a game-like view where finishing habits and project steps builds a robot piece by piece: small parts make up a hand or a foot, the limbs join the body, and an animation shows the finished robot at the end (owner's idea, 2026-12-23; only noted, nothing designed yet)
 - [ ] Native iOS app — a spike first, after Phase 2's board ships: an HTTP API over the services (route handlers, Bearer auth from Supabase's native sign-in; AGENTS.md's route-handler rule changes with it), offline and sync, the SwiftUI structure, and the web phone layout's role once the app exists (a maintained fallback, recommended). Groundwork in `design/spike/archived/board-desktop-phone-journeys.md` › Native iOS 的影响
 - [ ] Cron-driven sync — move the daily / end-of-period sync to a scheduled job (e.g. Vercel Cron hitting a route just after midnight in `KANBAN_TZ`); pages keep the idempotent `ensureSynced` as fallback. `runDailySync` / `runEndOfPeriodSync` are already standalone for this
 - [ ] User-configurable timezone — Date utils are currently anchored to `America/Los_Angeles` via `KANBAN_TZ` constant. Consider making this a user setting stored in the database for multi-user support or if the user relocates (traveling users)

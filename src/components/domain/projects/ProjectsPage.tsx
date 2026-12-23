@@ -146,6 +146,7 @@ export const ProjectsPage = ({
       moveSteps: [{stepId, beforeStepId}],
       updateStepIds: [],
       removeStepIds: [],
+      completeStepIds: [],
     });
     const {numberByStepId} = numberStepPath(path);
     runOptimisticTasksUpdate(
