@@ -71,7 +71,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `update_plan` | Patch this week's active plan (add / new / update / remove templates, add / drop one-offs, add / remove steps, mode, description) | `planningService.patchActivePlan` |
 | `update_habit` | Change a template's title, description or size | `planningService.updateHabit` |
 | `create_project` | Create a project with its whole path | `projectPlanningService.createProjectFromSpec` |
-| `update_project` | Patch a project (title, goal, archive, add / edit / move / remove steps), all or nothing | `projectPlanningService.patchProject` |
+| `update_project` | Patch a project (title, goal, archive, add / edit / move / remove / complete steps), all or nothing | `projectPlanningService.patchProject` |
 | `create_one_off_tasks` | Add 1–20 one-offs to the priority matrix, on no week | `oneOffPlanningService.createOneOffTasks` |
 | `update_one_off_tasks` | Mark one-offs done and move them between quadrants, all or nothing | `oneOffPlanningService.patchOneOffTasks` |
 
@@ -106,7 +106,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `updateHabit` | Change a template's own fields; already generated instances keep theirs |
 | **`projectPlanningService.ts`** | |
 | `createProjectFromSpec` | MCP `create_project`: `projectService.createProject` → the project as the planning tools describe it |
-| `patchProject` | MCP `update_project`: `applyStepPatch` → one transaction (delete, edit, add, renumber, title / goal, archive last); throws `PlanningError` on any conflict or past the step limit |
+| `patchProject` | MCP `update_project`: `applyStepPatch` → one transaction (delete, edit, add, renumber, complete, title / goal, archive last); throws `PlanningError` on any conflict or past the step limit |
 | **`oneOffPlanningService.ts`** | |
 | `createOneOffTasks` | MCP `create_one_off_tasks`: one INSERT through `createMatrixTasks`, in the order given |
 | `patchOneOffTasks` | MCP `update_one_off_tasks`: `ensureSynced` → ids checked against the user's unfinished one-offs (`PlanningError` on any problem) → one transaction (`completeAdhocTasks`, then quadrant moves) |
@@ -161,6 +161,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `updateTaskStatus` | Set a task's status (+`doneAt` on DONE); returns updated row or null |
 | `updateAdhocTaskQuadrants` | Move owned AD_HOC tasks to an Eisenhower quadrant |
 | `trackAdhocTasks` | Attach unassigned matrix tasks to a plan (BACKLOG → board) in one write — Track This Week and MCP's `addOneOffTaskIds` alike |
+| `completeTasksInPlace` | The one completion write behind `completeAdhocTasks` and `completeProjectSteps`: DONE (+`doneAt`), a null `planId` filled with the active plan |
 | `completeAdhocTasks` | Set owned non-DONE AD_HOC tasks to DONE (+`doneAt`), filling a null `planId` with the active plan — the matrix's Done and MCP alike |
 | `revertAdhocCompletion` | Put a DONE AD_HOC task back to its pre-complete status (clear `doneAt`, optional plan detach), guarded on DONE |
 | `expireStaleDailyTasks` | Expire non-DONE daily tasks older than the cutoff (1-day rollover buffer) |

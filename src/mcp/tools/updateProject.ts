@@ -11,7 +11,8 @@ export const registerUpdateProjectTool = (server: McpServer) => {
       title: 'Update project',
       description: TOOL_DESCRIPTIONS.UPDATE_PROJECT,
       inputSchema: projectPatchSchema,
-      // Removing steps deletes them; archiving takes steps off the week.
+      // Removing steps deletes them, marking them done can't be undone, and
+      // archiving takes steps off the week.
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,

@@ -49,9 +49,9 @@ export const PLANNING_ERROR = {
   STEPS_NOT_IN_PROJECT: (stepIds: string[]) =>
     `Not steps of this project: ${stepIds.join(', ')}.`,
   STEPS_DONE: (stepIds: string[]) =>
-    `Done steps are locked — they can't be edited, moved, removed or used as beforeStepId: ${stepIds.join(', ')}.`,
+    `Done steps are locked — they can't be edited, moved, removed, completed again or used as beforeStepId: ${stepIds.join(', ')}.`,
   STEPS_REMOVED_AND_CHANGED: (stepIds: string[]) =>
-    `Removed and also edited or moved in the same call: ${stepIds.join(', ')}.`,
+    `Removed and also edited, moved or completed in the same call: ${stepIds.join(', ')}.`,
   STEPS_LISTED_TWICE: (stepIds: string[]) =>
     `Steps listed more than once in the same list: ${stepIds.join(', ')}.`,
   STEP_POSITION_INVALID: (stepIds: string[]) =>

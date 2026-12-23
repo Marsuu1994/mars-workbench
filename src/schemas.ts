@@ -488,6 +488,11 @@ export const projectPatchSchema = z
     removeStepIds: uuidListSchema
       .default([])
       .describe('Steps that are not done, to delete'),
+    completeStepIds: uuidListSchema
+      .default([])
+      .describe(
+        "Unfinished steps to mark done, on this week or not. Done is final: the user can't undo it",
+      ),
   })
   .refine(
     input =>
@@ -499,6 +504,7 @@ export const projectPatchSchema = z
         input.updateSteps,
         input.moveSteps,
         input.removeStepIds,
+        input.completeStepIds,
       ].some(list => list.length > 0),
     {message: 'The patch changes nothing'},
   );
