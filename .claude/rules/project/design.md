@@ -53,7 +53,7 @@ The theme lives only on `<html data-theme>`. The server renders it from the cook
 
 - All utilities derive colours from daisyUI tokens via `color-mix()`.
 - **A keyframe never mixes a colour itself** (`npm run check:themes`). Tailwind's fallback for `color-mix()` over a variable can't sit in a keyframe, and the build ships the keyframe empty. So the utility mixes the colour in a variable, and the keyframe reads it.
-- They live in `@layer components`, so any Tailwind utility can override their properties.
+- The utilities live in `@layer components`, so any Tailwind utility can override their properties.
 - A new or changed utility updates its row in `design/design-language/README.md › FX utility layer`.
 
 ## Type
@@ -80,7 +80,7 @@ Every page works at a desktop and a phone width. The tests that hold both: `.cla
 - **Ambient loops are rare and slow**: the LED pulse, 2.4s.
 - **Drag lift** is a class swap, never a transition.
 - **Backgrounds never move**, except the login crawl.
-- **Loops animate opacity and transform only.** `prefers-reduced-motion` disables them, and the board's motion and `fx-fade-in` with them, except `fx-fade-out`.
+- **Loops animate opacity and transform only**, so they are cheap to composite. `prefers-reduced-motion` disables them, and the board's motion and `fx-fade-in` with them, except `fx-fade-out`.
 - **A theme's doc** may compress timings, as p5-dark does. It never breaks the opacity and transform rule or the `prefers-reduced-motion` opt-out.
 
 ## Contrast

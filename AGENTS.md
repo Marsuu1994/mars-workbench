@@ -92,7 +92,7 @@ Every machine runs the npm that `package.json` pins (`devEngines`), as CI and Ve
 - `.claude/rules/common/owner.md`: how a session talks with the owner
 - `.claude/rules/common/issues-and-prs.md`: issues, branches, pushes, merges and PR descriptions
 - `.claude/rules/common/workflow.md`: when to write a spike, how UI is made, and when each subagent runs
-- `.claude/rules/project/workflow.md`: production data, and the session log
+- `.claude/rules/project/workflow.md`: production data, bugs seen only on a device, and the session log
 
 `common/` holds the shared rules, and `project/` this app's own. A rule that only one kind of file needs lives in a file with `paths:`. Read it before you edit:
 
@@ -119,7 +119,6 @@ The Design Console shows all built UI with the real components and pinned data: 
 - **Where to look**: the gallery at `/design`, tabbed by layer, and the scenario pages at `/design/scenarios/<feature>`. Select a tab with `getByRole('tab', {name})`.
 - **The theme** is set by `data-theme` on `<html>`: `mars-dark`, `mars-light` or `p5-dark`.
 - **A new or changed scenario tab or play step, or a change to how overlays stack,** needs a browser check too (`.claude/rules/common/workflow.md › UI Workflow`).
-- **A bug seen only on a device** (iOS, WebKit, the installed app): ask the owner for a screenshot or recording before trying headless Chromium.
 
 ### Shared harness
 

@@ -45,7 +45,7 @@
   ],
   "descriptionCharacters": 600,
   "baseline": {
-    "AGENTS.md": 812,
+    "AGENTS.md": 736,
     "README.md": 1195,
     ".claude/rules/common/specs.md": 2670,
     ".claude/rules/project/tests.md": 1490,
