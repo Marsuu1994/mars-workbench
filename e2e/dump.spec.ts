@@ -16,4 +16,34 @@ test.describe('Dump Landing Flow (View)', () => {
     ).toBeVisible();
     await expectToSee(page, ENTRY);
   });
+
+  test('an app installed from the dump opens on the dump, one from the board on the board', async ({
+    page,
+    playwright,
+    baseURL,
+  }) => {
+    // A browser fetches a manifest without the session cookie
+    const signedOut = await playwright.request.newContext({
+      baseURL,
+      storageState: {cookies: [], origins: []},
+    });
+    const readStartUrl = async () => {
+      const href = await page
+        .locator('link[rel="manifest"]')
+        .getAttribute('href');
+      const response = await signedOut.get(href!);
+      return (await response.json()).start_url;
+    };
+
+    await page.goto('/kanban/dump');
+    expect(await readStartUrl()).toBe('/kanban/dump');
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-title"]'),
+    ).toHaveAttribute('content', 'Dump');
+
+    await page.goto('/kanban');
+    expect(await readStartUrl()).toBe('/kanban');
+
+    await signedOut.dispose();
+  });
 });

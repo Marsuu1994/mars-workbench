@@ -26,12 +26,13 @@ export const config = {
      * - api/mcp (MCP endpoint: clients carry no session cookie and must get
      *   the endpoint's own response, never a redirect to the login page)
      * - .well-known (OAuth discovery metadata, fetched without a session)
-     * - sw.js and manifest.json (PWA files the login page loads too: a
-     *   service worker script may not arrive through a redirect, and a
-     *   redirected manifest parses as HTML)
+     * - sw.js, manifest.json and manifest-dump.json (PWA files: a service
+     *   worker script may not arrive through a redirect, and browsers fetch
+     *   a manifest without the session cookie, so a protected one would
+     *   redirect to the login page and parse as HTML)
      * - Public assets: images and videos (svg, png, jpg, etc., and mp4 for
      *   the Design Console's demos, which load signed out)
      */
-    '/((?!_next/static|_next/image|favicon.ico|api/mcp|\\.well-known|sw\\.js$|manifest\\.json$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/mcp|\\.well-known|sw\\.js$|manifest(?:-dump)?\\.json$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)',
   ],
 };
