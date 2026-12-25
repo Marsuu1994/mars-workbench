@@ -7,16 +7,16 @@ paths:
 
 # Tests
 
-How a test is written in any project. What only this project's tests follow, the layers it adds included, is in `.claude/rules/project-tests.md`.
+How a test is written in any project. What only this project's tests follow, the layers it adds included, is in `.claude/rules/project/tests.md`.
 
-These two files are the one home of the rules for writing a test. The `implement-spec` skill and the `implement-spec-reviewer` agent point here rather than restate them (`.claude/rules/doc-style.md › HOME-1`).
+These two files are the one home of the rules for writing a test. The `implement-spec` skill and the `implement-spec-reviewer` agent point here rather than restate them (`.claude/rules/common/doc-style.md › HOME-1`).
 
 ## Which layer
 
 A behaviour is tested in the layer its logic lives in:
 
 - a derivation in a pure helper: unit;
-- what a component or a page shows, and what it does when the reader acts on it: component. That covers its parts and their look, layout and scrolling, hover, the theme, every motion and reduced motion. A displayed object is held only as `.claude/rules/project-tests.md › Displayed objects` says;
+- what a component or a page shows, and what it does when the reader acts on it: component. That covers its parts and their look, layout and scrolling, hover, the theme, every motion and reduced motion. A displayed object is held only as `.claude/rules/project/tests.md › Displayed objects` says;
 - a journey: e2e.
 
 What a unit or component test can hold is held there, never by e2e alone. e2e is the high-level check, and holds only two things:
@@ -46,11 +46,11 @@ The session decides each item's layer before it builds the item. When no layer f
 
 ## Copy
 
-- **Copy comes from the code**: a test reads a string the page shows from the same constant or content file the page does, so a copy edit doesn't break it. A fixed UI word an item quotes (`.claude/rules/specs.md › Content`), such as a section's title, is the exception: the test writes it as the spec does.
+- **Copy comes from the code**: a test reads a string the page shows from the same constant or content file the page does, so a copy edit doesn't break it. A fixed UI word an item quotes (`.claude/rules/common/specs.md › Content`), such as a section's title, is the exception: the test writes it as the spec does.
 
 ## Spec IDs
 
-A page with a spec (`.claude/rules/specs.md`) has an ID on every item and a sub-ID on every bullet, one level only (`.claude/rules/specs.md › Items and IDs › Sub-IDs`). A test names the items it holds at the start of its title, each by its full ID: its spec's file name without `.md`, a colon and its ID (`home:RL-4`).
+A page with a spec (`.claude/rules/common/specs.md`) has an ID on every item and a sub-ID on every bullet, one level only (`.claude/rules/common/specs.md › Items and IDs › Sub-IDs`). A test names the items it holds at the start of its title, each by its full ID: its spec's file name without `.md`, a colon and its ID (`home:RL-4`).
 
 Every spec numbers its items from 1, so a short ID (`SEC-1`, `A8`) can stand for an item in several specs. The full ID stands for one, wherever it is written: `it('home:RL-4 home:MO-8 …')`, `test('home:J1 home:J1-1 home:J1-2 …')`, a journey's `test.step('home:A1 …')`.
 

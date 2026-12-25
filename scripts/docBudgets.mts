@@ -1,6 +1,6 @@
 /**
  * Each doc's word budget, as pure functions
- * (`.claude/rules/doc-style.md › Budget`; the plan is in
+ * (`.claude/rules/common/doc-style.md › Budget`; the plan is in
  * mars-portfolio's `design/spike/doc-style-ratchet.md › 预算`).
  *
  * The table is scripts/docBudgets.json:
@@ -158,7 +158,7 @@ const GROWTH_APPROVAL = /^\s*Doc growth:\s*approved by the owner\.?\s*$/im;
  * approval line on a line of its own. The owner approves in words, in the
  * session, and the session writes the line. The check can't tell who wrote
  * it: the rule that a session writes it only after the owner's words holds
- * that gap (`.claude/rules/doc-style.md › BUDGET-2`).
+ * that gap (`.claude/rules/common/doc-style.md › BUDGET-2`).
  */
 export const isGrowthApproved = (description: string) =>
   GROWTH_APPROVAL.test(description);

@@ -1,6 +1,6 @@
 /**
  * Whether a pull request's rule docs passed `doc-reviewer`, as pure
- * functions (`.claude/rules/workflow.md › Subagents`). scripts/checkDocReview.mts runs them.
+ * functions (`.claude/rules/common/workflow.md › Subagents`). scripts/checkDocReview.mts runs them.
  *
  * Once the reviewer passes a change, the PR description says
  * `Doc review: PASS at <commit>`. The check fails when a PR changes a rule

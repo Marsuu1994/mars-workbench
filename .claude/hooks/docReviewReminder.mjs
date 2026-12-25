@@ -7,7 +7,7 @@
  *
  * The reminder doesn't block the push: `check:doc-review` in CI is what
  * fails a PR whose rule docs the reviewer hasn't passed
- * (`.claude/rules/workflow.md › Subagents`). It fires only in a main session, before a `git push`, and
+ * (`.claude/rules/common/workflow.md › Subagents`). It fires only in a main session, before a `git push`, and
  * only when the branch changes a rule doc against `origin/main`.
  */
 import {execFileSync} from 'node:child_process';
@@ -21,7 +21,7 @@ const REMINDER = paths =>
   [
     `This push changes rule docs: ${paths.join(', ')}.`,
     "Run `doc-reviewer` on them before the push, if it hasn't passed them yet.",
-    'Once it passes, the PR description says `Doc review: PASS at <commit>` (`.claude/rules/workflow.md › Subagents`).',
+    'Once it passes, the PR description says `Doc review: PASS at <commit>` (`.claude/rules/common/workflow.md › Subagents`).',
   ].join(' ');
 
 const git = (...args) =>

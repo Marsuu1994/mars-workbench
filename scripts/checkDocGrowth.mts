@@ -92,6 +92,6 @@ console.error(
   `check:doc-growth: these docs grow past main's budgets:\n${listing}\n\n` +
     `Each needs the owner's approval. Before asking, cut what can go without losing a fact. ` +
     `Once the owner approves in words, write "${GROWTH_APPROVAL_LINE}" on a line of its own in the PR description ` +
-    `(\`.claude/rules/doc-style.md › BUDGET-2\`).`,
+    `(\`.claude/rules/common/doc-style.md › BUDGET-2\`).`,
 );
 process.exit(1);

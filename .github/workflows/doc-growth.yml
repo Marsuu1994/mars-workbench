@@ -3,7 +3,7 @@ name: Doc growth
 # A doc may grow past the word budget main sets for it only with the owner's
 # approval: once the owner approves in words, the session writes "Doc growth:
 # approved by the owner" in the PR description (scripts/checkDocGrowth.mts,
-# `.claude/rules/doc-style.md › BUDGET-2`). Runs when the PR opens, on every
+# `.claude/rules/common/doc-style.md › BUDGET-2`). Runs when the PR opens, on every
 # push to it, and when its description is edited, so adding the line turns
 # it green.
 on:

@@ -93,7 +93,7 @@ on cards (per-kind risk, #174); if they blur, push error toward magenta (hue ~5)
 ### Surface-only vars (never text)
 
 Like `--fx-art`, these live outside the daisyUI token set. They are role variables
-every theme declares (variable contract, `design/design-language/README.md`); the values below
+every theme declares (`.claude/rules/project/design.md › One variable contract`); the values below
 are p5-dark's, and the mars themes declare token-derived equivalents:
 
 | Var | OKLCH | ≈ Hex | Role | Constraint |
@@ -237,6 +237,6 @@ Hover motion never replaces focus styling.
 Changing this theme's palette means touching, together:
 
 - its daisyUI block and its `[data-theme='p5-dark']` variable block in `src/app/globals.css`, plus its `--login-*` vars;
-- the tables in this file: re-measure the contrast (`design/design-language/README.md › Contrast method & bars`).
+- the tables in this file: re-measure the contrast (`.claude/rules/project/design.md › Contrast`).
 
 `public/manifest.json` and `viewport.themeColor` follow the default theme, mars-dark, so they don't change. The Anton subset sits in the font pipeline next to Geist.

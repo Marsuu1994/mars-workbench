@@ -444,7 +444,7 @@ const MOBILE_OTHER_DAYS = 3;
 
 /**
  * J17 on desktop, J18 on a phone. The spec's week is seen on a Wednesday;
- * the server's clock can't be frozen (.claude/rules/project-tests.md › e2e), so the journey
+ * the server's clock can't be frozen (.claude/rules/project/tests.md › e2e), so the journey
  * runs on the real week, with the spec's Monday and Tuesday as the two days
  * before today. A week that has no two days before today yet (Monday,
  * Tuesday) can't hold it.
@@ -602,7 +602,7 @@ const runLookBack = async ({
 
 /** Why J17 and J18 skip early in the week. */
 const TOO_EARLY_IN_THE_WEEK =
-  'The journey looks back at the two days before today, and this week has none yet: the server runs on the real date (.claude/rules/project-tests.md › e2e)';
+  'The journey looks back at the two days before today, and this week has none yet: the server runs on the real date (.claude/rules/project/tests.md › e2e)';
 
 test('J17 look back at a day on desktop', async ({page, seed, isMobile}) => {
   test.skip(isMobile, 'J18 is the same week on a phone');

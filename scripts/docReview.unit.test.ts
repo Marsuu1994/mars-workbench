@@ -13,7 +13,7 @@ describe('isRuleDoc', () => {
       'AGENTS.md',
       'README.md',
       'src/components/site/drawings/README.md',
-      '.claude/rules/doc-style.md',
+      '.claude/rules/common/doc-style.md',
       '.claude/skills/write-spec/SKILL.md',
       'design/design-language/themes.md',
     ]) {

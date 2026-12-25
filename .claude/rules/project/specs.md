@@ -5,7 +5,7 @@ paths:
 
 # Project specs
 
-What only Mars Workbench's specs follow. How a spec is written in any project is in `.claude/rules/specs.md`.
+What only Mars Workbench's specs follow. How a spec is written in any project is in `.claude/rules/common/specs.md`.
 
 ## Formats in this folder
 
@@ -20,7 +20,7 @@ What only Mars Workbench's specs follow. How a spec is written in any project is
 - **States** say what the server returns in each, as well as what the screen shows for it.
 - **Rules** say where each limit holds: on the page (UI) or on the server.
 - **Both sides of a limit**: when the UI stops the user from changing data in some way, the server refuses it too. That refusal is an item of its own in Rules (`design/specs/board.md › R4` on the board, `design/specs/board.md › R1` on the server).
-  - A data rule lives where every write path passes (`.claude/rules/project-layers.md › Data rules`), so the limit holds on the server too.
+  - A data rule lives where every write path passes (`.claude/rules/project/layers.md › Data rules`), so the limit holds on the server too.
   - Only the owner makes an exception, never the agent. Its item says the server doesn't hold the limit, and which writes stay free of it.
   - The exception so far is `design/specs/board.md › R6`: only the board limits pulling to a group's next task.
 - **Ask the owner first** before a spec or a build changes data, or a rule the server holds.
@@ -31,10 +31,10 @@ The app has no content files. All its copy is fixed UI words in `src/i18n/en.jso
 
 ## Motion
 
-A motion's item differs from `.claude/rules/specs.md › Writing items from a design` in two ways:
+A motion's item differs from `.claude/rules/common/specs.md › Writing items from a design` in two ways:
 
 - It names the motion by its `fx-*` utility, not by the component that plays it.
-- It leaves out how long the motion lasts and its curve, which are the utility's (`design/design-language/README.md › Motion`).
+- It leaves out how long the motion lasts and its curve, which are the utility's (`.claude/rules/project/design.md › Motion`).
 
 ## This project's displayed objects
 

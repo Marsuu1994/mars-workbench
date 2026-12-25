@@ -7,7 +7,6 @@ Controlled comparisons of ways of working on this repository — agent workflows
 ```text
 experiments/
 ├── README.md            # this page
-├── AGENTS.md            # rules and templates for the agent that writes or runs a try
 └── <question>/          # one folder per question
     └── tryN/            # one execution: a replication, or a variant that changes one thing
         ├── instruction.md   # what was compared and how: question, arms, measures, hypotheses, budget
@@ -31,5 +30,5 @@ No further question is scheduled. The series this one belongs to, six questions 
 ## Where to start
 
 - To know what an experiment found: its latest report.
-- To plan a new one: `experiments/AGENTS.md` has the instruction template an agent fills in with you.
+- To plan a new one: `.claude/rules/project/experiments.md` has the instruction template an agent fills in with you.
 - To see how a past try was run step by step: its lab repository's controller branch.

@@ -38,7 +38,8 @@ export const DEMO_IN_VIEW_RATIO = 0.5;
 
 /**
  * The demos, newest first: the first is selected by default and its tab sits
- * on the left. Adding one: src/app/design/README.md › Demos.
+ * on the left. Adding one:
+ * .claude/rules/project/design-console.md › Adding a demo.
  */
 export const DEMOS: Demo[] = [
   {

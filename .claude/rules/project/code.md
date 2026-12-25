@@ -5,10 +5,11 @@ paths:
 
 # Project code
 
-What only Mars Workbench's code follows. How code is written in any project is in `.claude/rules/code-style.md`, and where this project's code goes is in `.claude/rules/project-layers.md`.
+What only Mars Workbench's code follows. How code is written in any project is in `.claude/rules/common/code-style.md`, and where this project's code goes is in `.claude/rules/project/layers.md`.
 
 ## General
 
+- **Next.js APIs outrun training data.** Before using a routing, caching, server-action or `next.config` API you haven't checked for this version, read its page in `node_modules/next/dist/docs/`, the docs of the installed version.
 - Domain helpers live in `src/utils/`.
 - **A type is declared once** (`npm run check:duplicate-types`, CI). Where its shape already exists, import it or derive it (`Pick`, `Omit`, `extends`) rather than write it out again.
   - Bad: `AddedTemplate` and `RemovedTemplate` declared as identical interfaces.
@@ -32,7 +33,7 @@ What only Mars Workbench's code follows. How code is written in any project is i
 
 ## Copy
 
-**User-facing copy is the mockup's, and goes through `next-intl`.** The words come from the decided mockup, or from the Design Console once it's built. How they read is in `design/design-language/principles.md › 3. Feedback`, 3.5 to 3.8.
+**User-facing copy is the mockup's, and goes through `next-intl`.** The words come from the decided mockup, or from the Design Console once it's built. How they read is in `.claude/rules/common/principles.md › 3. Feedback`, 3.5 to 3.8.
 
 - Strings live under a namespace in `src/i18n/en.json`. Client components read them with `useTranslations`; server components, actions and `generateMetadata` with `getTranslations`.
 - Use ICU for plurals and interpolation, `Enums.*` keys for enum labels, and `t.rich` for inline markup. Decorative glyphs and emoji stay in the JSX.
@@ -44,8 +45,8 @@ What only Mars Workbench's code follows. How code is written in any project is i
 
 - Heroicons JSX imports for icons, not inline SVG. Brand marks and charts may draw their own SVG.
 - Tailwind utility classes, no inline styles. `style` only carries dynamic values, such as a CSS variable or a computed width.
-- Semantic daisyUI tokens, never hardcoded colours like `text-yellow-400`. What each channel means is in `design/design-language/README.md`.
-- One theme scope per page, and one variable contract that every theme declares (`npm run check:themes`, CI): `design/design-language/README.md › Architecture: one skeleton, N skins`.
+- Semantic daisyUI tokens, never hardcoded colours like `text-yellow-400`. What each channel means: `.claude/rules/project/design.md › Colour`.
+- Themes and their variables: `.claude/rules/project/design.md › Themes`.
 
 ## Design Console
 

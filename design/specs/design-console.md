@@ -2,7 +2,7 @@
 
 The Design Console is the public page that shows the app's real components with sample data (`src/app/design/README.md`). This spec covers only its way in to the demos and the Demos page at `/design/demo`, where short videos show Mars Workbench in real use, each played once as the user scrolls to it. The rest of the console — the gallery's tabs and the scenario pages — isn't specified yet: the README describes it, and #191 is the issue that writes its spec.
 
-Spec v2 (`.claude/rules/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
+Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
 
 ## Gallery
 
@@ -47,7 +47,7 @@ Each demo's video is played by the same player. One button in the video's bottom
 
 ## Motion
 
-How each motion looks (what moves, for how long) is its `fx-*` utility's, in `design/design-language/README.md › Motion` and `design/design-language/README.md › FX utility layer`. Each ends with the layout as it is at rest.
+How each motion looks (what moves, for how long) is its `fx-*` utility's, in `.claude/rules/project/design.md › Motion` and `design/design-language/README.md › FX utility layer`. Each ends with the layout as it is at rest.
 
 - **FX-1** The corner button fades in with `fx-fade-in` each time it appears:
   - where there was no button: once the video starts (**Pause**), and when it waits for a press from the start (**Play**, PL-7).

@@ -30,17 +30,17 @@ supabase/                          # Local Supabase stack config (Postgres + Aut
 scripts/                           # Repo checks run in CI; the local stack's setup, seed, and dev and e2e sessions
 test/                              # Test helpers — map in test/README.md; unit, integration and component tests sit next to their modules
 e2e/                               # Playwright specs: a spec v2 page's journeys, a legacy doc's flows
-.claude/                           # Claude Code skills, subagents and their shared context; rules/ holds the rules sessions follow; settings.json and hooks/ hold a reviewer to its job and remind a session of a skill or a review
+.claude/                           # Claude Code skills, subagents and their shared context; rules/ holds the rules sessions follow (common/ is shared, project/ is this app's own); settings.json and hooks/ hold a reviewer to its job and remind a session of a skill or a review
 design/                            # Design docs — index in design/README.md
 ├── baseline.md                    # The one app-wide baseline: goal, entities, schema, architecture decisions
-├── design-language/               # Per-theme visual specs + the shared fx-* skeleton
-├── session-log.md                 # A local session's parking lot, wrapped up before its final PR — rules at its top
+├── design-language/               # Per-theme visual specs + the table of fx-* utilities
+├── session-log.md                 # A local session's parking lot, wrapped up before its final PR
 ├── reference.md                   # Lookup tables: server actions, services, DAL
 ├── specs/                         # One spec per page; legacy.txt lists the ones not in spec v2 yet
 ├── spike/                         # Spike docs for open questions; archived/ = implemented
 └── mockup/                        # Self-contained HTML mockups of designs not yet fully implemented
-experiments/                       # Controlled comparisons of ways of working: one folder per question, an instruction and a report per try — README for people, rules in its AGENTS.md
-reviews/                           # The owner's code reviews, one file per PR: each comment, its kind and its outcome — README for people, rules in .claude/rules/reviews.md
+experiments/                       # Controlled comparisons of ways of working: one folder per question, an instruction and a report per try — README for people, rules in .claude/rules/project/experiments.md
+reviews/                           # The owner's code reviews, one file per PR: each comment, its kind and its outcome — README for people, rules in .claude/rules/common/reviews.md
 src/
 ├── proxy.ts                       # Route protection (Supabase session check)
 ├── app/                           # App Router routes, api/mcp/ and its OAuth metadata, the Design Console (design/)
@@ -58,7 +58,7 @@ src/
 ├── utils/                         # Domain helpers (client-safe, except statsUtils.ts)
 ├── schemas.ts                     # All zod schemas
 ├── lib/                           # Infrastructure only: prisma.ts, supabase/, auth/, db/ (DAL)
-└── components/                    # Three layers (Component placement in .claude/rules/project-layers.md)
+└── components/                    # Three layers (Component placement in .claude/rules/project/layers.md)
     ├── ui/                        # Design-system primitives only — zero domain imports
     ├── application/               # App frame + providers (shell, tab bar, sidebar, contexts)
     └── domain/                    # All business components — shared/ + one folder per feature
@@ -74,9 +74,7 @@ Read the design docs only when the task involves logic, data or new flows; skip 
 - `design/specs/<feature>.md`: behaviour changes or additions
 - `design/reference.md`: server action, service or DAL changes
 - `src/app/design/scenarios/<feature>/`: the feature's screen states
-- the task's GitHub issue: what is decided and what is still open (`.claude/rules/issues-and-prs.md › Issues`)
-
-Next.js APIs outrun training data. Before using a routing, caching, server-action or `next.config` API you haven't checked for this version, read its page in `node_modules/next/dist/docs/`, the docs of the installed version.
+- the task's GitHub issue: what is decided and what is still open (`.claude/rules/common/issues-and-prs.md › Issues`)
 
 A fresh checkout runs one of these:
 
@@ -91,27 +89,28 @@ Every machine runs the npm that `package.json` pins (`devEngines`), as CI and Ve
 
 `paths:` at the top of a file in `.claude/rules/` lists the files its rules are for. The rules every session needs are in the files there with no `paths:`. Claude Code loads them when the session starts:
 
-- `.claude/rules/owner.md`: how a session talks with the owner
-- `.claude/rules/issues-and-prs.md`: issues, branches, pushes, merges and PR descriptions
-- `.claude/rules/workflow.md`: when to write a spike, how UI is made, and when each subagent runs
+- `.claude/rules/common/owner.md`: how a session talks with the owner
+- `.claude/rules/common/issues-and-prs.md`: issues, branches, pushes, merges and PR descriptions
+- `.claude/rules/common/workflow.md`: when to write a spike, how UI is made, and when each subagent runs
+- `.claude/rules/project/workflow.md`: production data, and the session log
 
-A rule that only one kind of file needs lives in a file in `.claude/rules/` with `paths:`, or in a doc beside that kind of file. Read it before you edit:
+`common/` holds the shared rules, and `project/` this app's own. A rule that only one kind of file needs lives in a file with `paths:`. Read it before you edit:
 
 | Before you edit… | Read first |
 | --- | --- |
-| code (`.ts`, `.tsx`, `.mts`, `.mjs`, `.css`) | `.claude/rules/code-style.md` and `.claude/rules/project-code.md` |
-| anything in `src/`, `prisma/` or `scripts/` | `.claude/rules/project-layers.md`: where code goes, data rules, page structure |
-| a test (`*.unit.test.ts`, `*.int.test.ts`, `*.component.test.tsx`, `e2e/`, `test/`) | `.claude/rules/tests.md` and `.claude/rules/project-tests.md` |
-| a spec (`design/specs/`) | `.claude/rules/specs.md` and `.claude/rules/project-specs.md` |
-| a spike (`design/spike/`) | `.claude/rules/spikes.md` |
-| a mockup (`design/mockup/`) | `.claude/rules/mockups.md` |
-| the Design Console: scenarios, gallery (`src/app/design/`) | `src/app/design/README.md` |
-| an experiment (`experiments/`) | `experiments/AGENTS.md` |
-| `reviews/`, or addressing the owner's review on a PR | `.claude/rules/reviews.md` |
-| themes, `globals.css`, visual patterns, how user-facing copy reads | `design/design-language/README.md` and `design/design-language/principles.md` |
+| code (`.ts`, `.tsx`, `.mts`, `.mjs`, `.css`) | `.claude/rules/common/code-style.md` and `.claude/rules/project/code.md` |
+| anything in `src/`, `prisma/` or `scripts/` | `.claude/rules/project/layers.md`: where code goes, data rules, page structure |
+| a test (`*.unit.test.ts`, `*.int.test.ts`, `*.component.test.tsx`, `e2e/`, `test/`) | `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md` |
+| a spec (`design/specs/`) | `.claude/rules/common/specs.md` and `.claude/rules/project/specs.md` |
+| a spike (`design/spike/`) | `.claude/rules/common/spikes.md` |
+| a mockup (`design/mockup/`) | `.claude/rules/common/mockups.md`, `.claude/rules/common/principles.md` and `.claude/rules/project/design.md` |
+| the Design Console: scenarios, gallery (`src/app/design/`) | `.claude/rules/project/design-console.md`, and `src/app/design/README.md`: how the console works |
+| an experiment (`experiments/`) | `.claude/rules/project/experiments.md` |
+| `reviews/`, or addressing the owner's review on a PR | `.claude/rules/common/reviews.md` |
+| themes, `globals.css`, visual patterns, how user-facing copy reads | `.claude/rules/project/design.md`, `.claude/rules/common/principles.md`, and `design/design-language/README.md`: the themes and the `fx-*` utilities |
 | how a page's data flows from server to client | `design/baseline.md › Architecture Decision` |
-| a rule, to add or change one | `.claude/rules/adding-a-rule.md` |
-| any doc (a `.md` file) | `.claude/rules/doc-style.md`: Claude Code loads it on its own only when a session edits a doc or reads one in a subfolder, so read it before writing a doc |
+| a rule, to add or change one | `.claude/rules/common/adding-a-rule.md` |
+| any doc (a `.md` file) | `.claude/rules/common/doc-style.md`: Claude Code loads it on its own only when a session edits a doc or reads one in a subfolder, so read it before writing a doc |
 
 ### Where built UI shows
 
@@ -119,21 +118,16 @@ The Design Console shows all built UI with the real components and pinned data: 
 
 - **Where to look**: the gallery at `/design`, tabbed by layer, and the scenario pages at `/design/scenarios/<feature>`. Select a tab with `getByRole('tab', {name})`.
 - **The theme** is set by `data-theme` on `<html>`: `mars-dark`, `mars-light` or `p5-dark`.
-- **A new or changed scenario tab or play step, or a change to how overlays stack,** needs a browser check too (`.claude/rules/workflow.md › UI Workflow`).
+- **A new or changed scenario tab or play step, or a change to how overlays stack,** needs a browser check too (`.claude/rules/common/workflow.md › UI Workflow`).
 - **A bug seen only on a device** (iOS, WebKit, the installed app): ask the owner for a screenshot or recording before trying headless Chromium.
 
 ### Shared harness
 
-`mars-harness` holds the files projects share, at the same paths. `.claude/harness-version` names the last synced commit. The app's facts go here or in `.claude/rules/project-*.md`, never in a shared file. For 「同步 harness」, follow [its README](https://github.com/Marsuu1994/mars-harness#readme).
-
-### Production data
-
-- **Local work never touches production.** `.env.local` points at the local Supabase stack, and `next dev` and the local scripts refuse any other database or Supabase URL.
-- Production credentials live only in `.env.prod`. `npm run db:deploy:prod` uses them, and a session runs it only when the owner asks.
+`mars-harness` holds the files projects share, at the same paths. `.claude/harness-version` names the last synced commit. The app's facts go here or in `.claude/rules/project/*.md`, never in a shared file. For 「同步 harness」, follow [its README](https://github.com/Marsuu1994/mars-harness#readme).
 
 ## Documentation Style
 
-Every doc follows `.claude/rules/doc-style.md`: the rules, each with an ID, and which of them a script checks.
+Every doc follows `.claude/rules/common/doc-style.md`: the rules, each with an ID, and which of them a script checks.
 
 ## Commands
 
@@ -152,7 +146,7 @@ npm run check:spec   # Every item in a spec v2 doc is held by a test that names 
 npm run check:duplicate-types  # No type under src/ repeats another's shape (CI; needs the generated Prisma client)
 npm run e2e:timing -- <report.json>  # Each e2e spec's time per project, from Playwright's JSON report (CI job summary)
 npm run check        # The eight static checks to run before a push (CI)
-npm run check:docs   # Every doc follows .claude/rules/doc-style.md (CI)
+npm run check:docs   # Every doc follows .claude/rules/common/doc-style.md (CI)
 npm run brief:doc-review  # The brief for a doc-reviewer round (.claude/agents/doc-reviewer.md)
 npm run check:doc-review  # A PR that changes a rule doc says doc-reviewer passed it (CI; PR_BODY locally)
 npm run check:doc-growth  # A doc past main's word budget has the owner's approval (CI; PR_BODY locally)

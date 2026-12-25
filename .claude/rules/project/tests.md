@@ -7,7 +7,7 @@ paths:
 
 # Project tests
 
-What only Mars Workbench's tests follow. How a test is written in any project is in `.claude/rules/tests.md`.
+What only Mars Workbench's tests follow. How a test is written in any project is in `.claude/rules/common/tests.md`.
 
 Four layers, each where it pays:
 
@@ -22,7 +22,7 @@ CI runs all four on every push, every e2e spec included.
 
 ## Which layer
 
-This project adds to `.claude/rules/tests.md › Which layer`:
+This project adds to `.claude/rules/common/tests.md › Which layer`:
 
 - **A rule on the server, and an action's server side**: integration.
 - **An action's client side** (the action it calls, the optimistic change, the rollback): component.
@@ -34,7 +34,7 @@ This project adds to `.claude/rules/tests.md › Which layer`:
 
 ## Copy and spec IDs
 
-- **Copy**: all of the app's copy is fixed UI words (`.claude/rules/project-specs.md › Content files`), so a test writes a string as the spec does.
+- **Copy**: all of the app's copy is fixed UI words (`.claude/rules/project/specs.md › Content files`), so a test writes a string as the spec does.
 - **Short IDs**: `design/specs/board.md` and `design/specs/design-console.md` were written before full IDs, and their tests' titles name short ones (`it('CARD-2 R4 …')`). `check:spec` takes both forms. A new or edited title uses the full ID (`board:CARD-2`).
 
 ## Unit and integration
@@ -65,7 +65,7 @@ This project adds to `.claude/rules/tests.md › Which layer`:
 
 ## Displayed objects
 
-The demo videos (`.claude/rules/project-specs.md › This project's displayed objects`) are tested for whether they play, read off `paused` and `currentTime`, never for what a frame shows.
+The demo videos (`.claude/rules/project/specs.md › This project's displayed objects`) are tested for whether they play, read off `paused` and `currentTime`, never for what a frame shows.
 
 ## e2e
 

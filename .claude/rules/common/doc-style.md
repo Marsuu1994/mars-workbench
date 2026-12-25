@@ -8,9 +8,9 @@ paths:
 
 The rules every doc in this repository follows. Docs are written for the owner to read; agents read them too.
 
-- A session that writes a doc follows these rules, and `doc-reviewer` judges the change by their IDs (`.claude/rules/workflow.md › Subagents`).
+- A session that writes a doc follows these rules, and `doc-reviewer` judges the change by their IDs (`.claude/rules/common/workflow.md › Subagents`).
 - Each rule says who checks it. (script): `check:docs` or `check:doc-growth` checks it, and a test of that script names the rule's ID at the start of its title (`it('PLAIN-1: passes a sentence of the longest length, …')`). (llm): `doc-reviewer` judges it.
-- IDs take the form `AREA-n`, and a new ID is one more than the highest in its area (`.claude/rules/specs.md › Items and IDs`). A Bad or Good example under a rule has no ID of its own.
+- IDs take the form `AREA-n`, and a new ID is one more than the highest in its area (`.claude/rules/common/specs.md › Items and IDs`). A Bad or Good example under a rule has no ID of its own.
 
 ## Each kind of doc
 
@@ -19,9 +19,9 @@ Each kind of doc has one job, and its own rules live where the last column says.
 | ID | Kind | Its job | Its rules |
 | --- | --- | --- | --- |
 | JOB-1 | AGENTS.md | The facts and commands of the project, and where the rules live | Here |
-| JOB-2 | A folder's README | The rules for one kind of file, or a map of the folder | Here |
-| JOB-3 | A spec | How one module of the project behaves: a page, a section, or a part several sections share | `.claude/rules/specs.md` |
-| JOB-4 | A spike | One open question: the options, and what the owner decided | `.claude/rules/spikes.md` |
+| JOB-2 | A folder's README | A map of the folder, or the facts its files share | Here |
+| JOB-3 | A spec | How one module of the project behaves: a page, a section, or a part several sections share | `.claude/rules/common/specs.md` |
+| JOB-4 | A spike | One open question: the options, and what the owner decided | `.claude/rules/common/spikes.md` |
 | JOB-5 | A skill | The steps of one workflow that sessions repeat | Here |
 | JOB-6 | An agent | Its brief, under the heading The brief; what it reads; and its report | Here |
 | JOB-7 | A context file | What a skill and its reviewer both read: where each rule lives, and the inputs | Here |
@@ -39,7 +39,7 @@ If a doc holds something that belongs to another kind of doc, move it there and 
 - **HOME-2** (script) A pointer, whole in backticks, finds what it names: a doc, then a heading, bold label or ID after each `›`.
   - The doc is a path from the root, or a skill's or agent's name: `AGENTS.md › Session start`. A link into the repository becomes its path.
   - In its own doc, a pointer can start at `›`: `› One home`. An ID in its own doc is written bare, such as "(DEMO-4)".
-- **HOME-3** (llm) A pointer to a rule with an ID names the file and the ID, for example `.claude/rules/doc-style.md › EDIT-1`.
+- **HOME-3** (llm) A pointer to a rule with an ID names the file and the ID, for example `.claude/rules/common/doc-style.md › EDIT-1`.
 - **HOME-4** (llm) A pointer sits in parentheses, unless it is part of the sentence.
 
 ## What is true now
@@ -61,7 +61,7 @@ If a doc holds something that belongs to another kind of doc, move it there and 
 - **EDIT-6** (llm) When a change points to a section that breaks these rules, the session reports it to the owner. The owner decides whether to rewrite it now, in later PRs, or not at all.
   - The report gives the file and section, and the rules it breaks.
   - The report quotes the sentences that would change, as they read now, and what they would become.
-  - The session reports a harness section in a note (`.claude/rules/issues-and-prs.md › Version Control › Harness problems are noted, not fixed on the spot`).
+  - The session reports a harness section in a note (`.claude/rules/common/issues-and-prs.md › Version Control › Harness problems are noted, not fixed on the spot`).
 
 ## Budget
 

@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
       'no-console': ['error', {allow: ['error', 'warn']}],
     },
   },
-  // Server-only modules never reach client code (`.claude/rules/project-layers.md › Layers`). Type
+  // Server-only modules never reach client code (`.claude/rules/project/layers.md › Layers`). Type
   // imports are erased at build time, so a component may still type its
   // props with a DAL row.
   {
@@ -36,7 +36,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Pages and layouts read through server actions (`.claude/rules/project-layers.md › Layers`): the
+  // Pages and layouts read through server actions (`.claude/rules/project/layers.md › Layers`): the
   // action is the one layer between a route's UI and the server. Route
   // handlers (`route.ts`) and the Design Console are left out.
   {
@@ -59,7 +59,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // Code style for production code (`.claude/rules/code-style.md`). The Design Console
+  // Code style for production code (`.claude/rules/common/code-style.md`). The Design Console
   // is the console's own scaffolding, so it is left out.
   {
     files: ['src/**/*.{ts,tsx}'],

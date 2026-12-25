@@ -5,7 +5,7 @@ paths:
 
 # Code style
 
-How code is written in any project. What only this project's code follows is in `.claude/rules/project-code.md`.
+How code is written in any project. What only this project's code follows is in `.claude/rules/project/code.md`.
 
 ## General
 

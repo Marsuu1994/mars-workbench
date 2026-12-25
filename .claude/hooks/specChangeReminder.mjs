@@ -9,7 +9,7 @@
  *
  * A session can change a spec from a task that names no skill, such as a
  * harness issue, and then skip the skill and the reviewers
- * (`.claude/rules/workflow.md › Subagents`). The reminder doesn't block anything: it puts the rule in front
+ * (`.claude/rules/common/workflow.md › Subagents`). The reminder doesn't block anything: it puts the rule in front
  * of the session at the moment it starts on a spec. It fires once a session,
  * so the context doesn't fill with copies, and never in a subagent, whose
  * brief already says what to do.
@@ -25,10 +25,10 @@ const SPECS_DIR = 'design/specs/';
 const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
 
 const REMINDER = [
-  `This edits a file in ${SPECS_DIR}. A change to a spec's items goes through a skill (\`.claude/rules/workflow.md › UI Workflow\`).`,
+  `This edits a file in ${SPECS_DIR}. A change to a spec's items goes through a skill (\`.claude/rules/common/workflow.md › UI Workflow\`).`,
   '`spec-and-build` takes a decided mockup whose spec outline has 20 lines or fewer, and any change no mockup drives.',
   'A design handoff takes the rest: `write-spec`, then `implement-spec`.',
-  'Before the push, `write-spec-reviewer` checks the items, and `implement-spec-reviewer` checks the code that builds them and the tests that hold them (`.claude/rules/workflow.md › Subagents`).',
+  'Before the push, `write-spec-reviewer` checks the items, and `implement-spec-reviewer` checks the code that builds them and the tests that hold them (`.claude/rules/common/workflow.md › Subagents`).',
 ].join(' ');
 
 /** Whether the call edits a file in the specs */

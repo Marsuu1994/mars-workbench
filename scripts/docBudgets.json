@@ -7,17 +7,14 @@
     },
     {
       "kind": "a rule README",
-      "paths": [
-        "design/design-language/*.md",
-        "src/app/design/README.md",
-        "experiments/AGENTS.md"
-      ],
+      "paths": ["design/design-language/*.md", "src/app/design/README.md"],
       "words": 1500
     },
     {
       "kind": "a folder map",
       "paths": [
         "README.md",
+        ".claude/README.md",
         "test/README.md",
         "design/README.md",
         "reviews/README.md",
@@ -42,7 +39,7 @@
     },
     {
       "kind": "a rule file",
-      "paths": [".claude/rules/*.md"],
+      "paths": [".claude/rules/*/*.md"],
       "words": 1258
     }
   ],
@@ -50,11 +47,10 @@
   "baseline": {
     "AGENTS.md": 812,
     "README.md": 1195,
-    ".claude/rules/specs.md": 2670,
-    ".claude/rules/project-tests.md": 1490,
-    "design/design-language/README.md": 1705,
+    ".claude/rules/common/specs.md": 2670,
+    ".claude/rules/project/tests.md": 1490,
     "design/design-language/p5-dark.md": 2388,
-    "design/design-language/principles.md": 2133,
+    ".claude/rules/common/principles.md": 2135,
     ".claude/skills/design-handoff/SKILL.md": 1134,
     ".claude/skills/implement-spec/SKILL.md": 950,
     ".claude/agents/implement-spec-reviewer.md": 876

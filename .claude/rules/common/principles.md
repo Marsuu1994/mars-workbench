@@ -1,3 +1,8 @@
+---
+paths:
+  - "design/mockup/**"
+---
+
 # Principles
 
 How a screen should feel, whatever the project and the theme. An agent checks a design against these before proposing it, and ranks its options by them.

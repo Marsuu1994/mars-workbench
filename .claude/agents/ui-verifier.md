@@ -1,6 +1,6 @@
 ---
 name: ui-verifier
-description: Checks a UI change in the browser against a short brief and returns a PASS / FAIL / UNSURE verdict per check, so the main session never holds the screenshots and scripts. Use it when `.claude/rules/workflow.md › UI Workflow` calls for a browser check. Give it the brief that `.claude/agents/ui-verifier.md › The brief` lists. It never edits the repository.
+description: Checks a UI change in the browser against a short brief and returns a PASS / FAIL / UNSURE verdict per check, so the main session never holds the screenshots and scripts. Use it when `.claude/rules/common/workflow.md › UI Workflow` calls for a browser check. Give it the brief that `.claude/agents/ui-verifier.md › The brief` lists. It never edits the repository.
 tools: Bash, Read, Glob, Grep
 model: inherit
 ---

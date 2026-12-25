@@ -1,0 +1,15 @@
+# Project workflow
+
+What every session in Mars Workbench follows, beside `.claude/rules/common/workflow.md`.
+
+## Production data
+
+- **Local work never touches production.** `.env.local` points at the local Supabase stack, and `next dev` and the local scripts refuse any other database or Supabase URL.
+- Production credentials live only in `.env.prod`. `npm run db:deploy:prod` uses them, and a session runs it only when the owner asks.
+
+## Session log
+
+`design/session-log.md` is a local session's parking lot for notes and ideas that would derail the task. Before the session's final PR opens, the session wraps it up:
+
+1. It reports each note to the owner, with where it should go: an issue, a spike, a doc, or nowhere.
+2. Once the owner agrees, it moves or drops each note, and leaves only the file's header.

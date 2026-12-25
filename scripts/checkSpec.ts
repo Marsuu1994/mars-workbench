@@ -2,7 +2,7 @@
  * `npm run check:spec` (CI):
  * - every item in a spec v2 doc is held by a test whose title names it, and
  *   no title names an item that isn't there
- *   (`.claude/rules/specs.md › Items and IDs`);
+ *   (`.claude/rules/common/specs.md › Items and IDs`);
  * - the legacy docs (design/specs/legacy.txt) only get fewer, and none grows,
  *   compared with main where this branch left it.
  *

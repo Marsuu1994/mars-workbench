@@ -1,11 +1,11 @@
 # Tests
 
-The helpers the tests share, and the commands that run them. How a test is written: `.claude/rules/tests.md` and `.claude/rules/project-tests.md`.
+The helpers the tests share, and the commands that run them. How a test is written: `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md`.
 
 Shared helpers live here in `test/`:
 
 - `component/`: the page's providers and stylesheet for component tests, and the browser commands they call (holding the pointer down);
-- `factories.ts`: data written through the services (and, for an earlier day of the week, straight to the table: `.claude/rules/project-tests.md › Build data through the services`);
+- `factories.ts`: data written through the services (and, for an earlier day of the week, straight to the table: `.claude/rules/project/tests.md › Build data through the services`);
 - `time.ts`: frozen moments of one week;
 - `buildTask.ts`: DAL rows for unit tests;
 - `seedData.ts` and `seedWeek.ts`: the dev user's seeded week (`npm run db:seed`);

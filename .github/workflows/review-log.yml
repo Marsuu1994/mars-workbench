@@ -1,7 +1,7 @@
 name: Review log
 
 # Every review the owner submits on a PR has an entry in reviews/pr-<NNN>.md
-# (`.claude/rules/reviews.md`). Runs on every push and on each submitted review; a
+# (`.claude/rules/common/reviews.md`). Runs on every push and on each submitted review; a
 # pending review fires nothing, so the check never runs against drafts.
 on:
   push:

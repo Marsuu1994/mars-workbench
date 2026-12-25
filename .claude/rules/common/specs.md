@@ -14,13 +14,13 @@ A spec says what the page, or the section, shows and what a reader can do on it,
 A part that several sections show the same way gets one spec of its own in `design/specs/common/`, named for the part as a reader would call it. An example is the display box that a product section and a Work section both use.
 
 - The common spec holds what the part is wherever it shows: its parts, how it looks, what pressing it does. A section's spec says only what that section puts in it, how many, how they are laid out, and what it adds on top, such as the product section's carousel.
-- The section's spec names the part in its Context and points to the common spec there. An item that needs one of the part's facts points to its ID, as `.claude/rules/doc-style.md › HOME-3` says, instead of saying it again.
+- The section's spec names the part in its Context and points to the common spec there. An item that needs one of the part's facts points to its ID, as `.claude/rules/common/doc-style.md › HOME-3` says, instead of saying it again.
 - A part gets a common spec once a second section shows it. Until then its items stay in the one section's spec.
-- A test of the part names the common spec on its first line (`// Spec: design/specs/common/display-box.md`). A test file that holds items of both names both specs, a line each, and names every item by its full ID (`.claude/rules/tests.md › Spec IDs`). `npm run check:spec -- --list common/display-box` lists its items.
+- A test of the part names the common spec on its first line (`// Spec: design/specs/common/display-box.md`). A test file that holds items of both names both specs, a line each, and names every item by its full ID (`.claude/rules/common/tests.md › Spec IDs`). `npm run check:spec -- --list common/display-box` lists its items.
 
 ## Where the rules live
 
-This file is the one home of the rules for writing a spec in any project. What only this project's specs follow is in `.claude/rules/project-specs.md`. The `write-spec` skill and the `write-spec-reviewer` agent point here rather than restate them (`.claude/rules/doc-style.md › HOME-1`); how a test holds an item is `.claude/rules/tests.md`'s.
+This file is the one home of the rules for writing a spec in any project. What only this project's specs follow is in `.claude/rules/project/specs.md`. The `write-spec` skill and the `write-spec-reviewer` agent point here rather than restate them (`.claude/rules/common/doc-style.md › HOME-1`); how a test holds an item is `.claude/rules/common/tests.md`'s.
 
 ## Spec v2
 
@@ -50,7 +50,7 @@ Sections, in order:
 - One ID is one thing a test's title can state in a sentence. A card's parts are one item, not one per field. Two statements are two items, even about the same thing: the page following the system is one, the page keeping a picked theme another.
 - A fact is stated once, in the item it belongs to. Another item that needs it points to that item's ID instead of saying it again.
 - An item that covers more than one case, such as each width, each theme or each state, gives every case a bullet of its own.
-- Every item is held by at least one test that names its ID in its title (`.claude/rules/tests.md › Spec IDs`).
+- Every item is held by at least one test that names its ID in its title (`.claude/rules/common/tests.md › Spec IDs`).
 - An item's marker says where it stands, and sits before its ID, so it is the first thing a reader sees: `- *(pending)* **SEC-13** …`, `| *(pending)* A8 | …`. `check:spec` reads a marker nowhere else. The markers matter most while the spec is merged and its implementation PR isn't yet:
   - no marker: built, and held by a test.
   - *(pending)*: designed but not built. No test may name it yet. The implementation PR drops the marker and writes its test.
@@ -66,20 +66,20 @@ Sections, in order:
 
 ### Content
 
-The words and facts a part shows live in the mockup until the design is built, and in the project's content files after (`.claude/rules/project-specs.md › Content files`). So a copy edit changes no spec.
+The words and facts a part shows live in the mockup until the design is built, and in the project's content files after (`.claude/rules/project/specs.md › Content files`). So a copy edit changes no spec.
 
 - **Name the part, never quote it**: an item never writes out the site's copy or a content fact. That means names, roles, years, taglines, titles, descriptions, and counts that come from the content. The item names the part instead: "the case's name", "the employer label's years".
 - **Fixed UI words stay**: an item may quote words that don't change when the content does. They are of two kinds:
   - a page's or a section's title, and its link in the header or the navigation;
   - the words a component holds for its own control or banner, such as **View more** and **Coming soon**.
-- **Tests read the words from the content file**: `.claude/rules/tests.md › Copy`.
+- **Tests read the words from the content file**: `.claude/rules/common/tests.md › Copy`.
 - **The `write-spec-reviewer` agent catches quoted content** that no check does.
 
 Bad: "**SEC-2-1** **Mars Portfolio**". Good: "**SEC-9** Each box's seal strip shows only its case's name."
 
 ### Writing items from a design
 
-A design's items come from its decided mockup (what counts as decided: `.claude/rules/mockups.md`) and from what the owner said on its PR.
+A design's items come from its decided mockup (what counts as decided: `.claude/rules/common/mockups.md`) and from what the owner said on its PR.
 
 - **Covers the design**: everything the decided mockup shows is in the spec, in the section it belongs to (`› Spec v2`):
   - each state: States;
@@ -110,7 +110,7 @@ A design's items come from its decided mockup (what counts as decided: `.claude/
 
 ### Displayed objects
 
-A displayed object is something the page shows for the reader to look at rather than read or use. Which ones this project has: `.claude/rules/project-specs.md › This project's displayed objects`.
+A displayed object is something the page shows for the reader to look at rather than read or use. Which ones this project has: `.claude/rules/project/specs.md › This project's displayed objects`.
 
 A displayed object's items state only:
 
@@ -122,7 +122,7 @@ A displayed object's items state only:
   - what it does when the reader acts on it, such as a click that does nothing;
   - which objects in a section move and which stay still;
   - for a motion that sets things off across the page: where they go off and where never, how many show at once, and how long each lasts.
-- **Its performance**, where the owner decides it: how smoothly it moves, as a reader would notice it (60 frames a second), held by a check CI can run steadily (`.claude/rules/project-tests.md › Displayed objects`).
+- **Its performance**, where the owner decides it: how smoothly it moves, as a reader would notice it (60 frames a second), held by a check CI can run steadily (`.claude/rules/project/tests.md › Displayed objects`).
 
 What a displayed object shows gets no item and no test:
 
@@ -135,12 +135,12 @@ The owner checks those by eye on the preview. A section's spec still says where 
 
 ### What a spec doesn't say
 
-- **Which test holds an item**: the test's title does, and `npm run check:spec -- --list <page>` lists them. Which layer tests it: `.claude/rules/tests.md › Which layer`.
+- **Which test holds an item**: the test's title does, and `npm run check:spec -- --list <page>` lists them. Which layer tests it: `.claude/rules/common/tests.md › Which layer`.
 - **Content**: the mockup before the design is built, the content files after (`› Content`).
 - **Pixels, colours, positions**: the mockup before the design is built, the built UI after.
-- **How a motion looks**: its curve and how far things move are in `design/design-language/README.md › Motion` and the code.
+- **How a motion looks**: its curve and how far things move are in `.claude/rules/project/design.md › Motion` and the code.
 - **What a displayed object shows**: its parts, words, colours and frames are for the owner's eye on the preview (`› Displayed objects`).
-- **Behaviour only the mockup's code has**: it isn't part of the design (`.claude/rules/mockups.md`). Ask the owner instead.
+- **Behaviour only the mockup's code has**: it isn't part of the design (`.claude/rules/common/mockups.md`). Ask the owner instead.
 - **Anything a reader can't see on the page**: elements and their attributes, the names given to them, how a value is computed, thresholds and tuning values. These live in the code and the component's constants. A spec states the page's behaviour at the level a reader with no coding background can follow.
-- **Conventions every page follows**: the widths a page is built and tested at, the themes, the rules for motion: `design/design-language/README.md`. A spec applies them without restating them.
+- **Conventions every page follows**: the widths a page is built and tested at, the themes, the rules for motion: `.claude/rules/project/design.md`. A spec applies them without restating them.
 - **Decisions and their reasons**: the spike.

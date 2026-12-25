@@ -1,6 +1,6 @@
 /**
  * The doc style checks as pure text functions, so they can be tested without
- * touching files or git (.claude/rules/doc-style.md; the plan is in
+ * touching files or git (.claude/rules/common/doc-style.md; the plan is in
  * mars-portfolio's design/spike/doc-style-ratchet.md). The command, `npm run check:docs`, is
  * scripts/checkDocs.mts.
  *
@@ -598,7 +598,7 @@ const strayArrowQuote = (text: string, index: number) =>
  * instead of a doc or `›`, or finds no heading, no bold label and no table ID
  * in the doc it names. Each step after `›` is
  * looked for in the whole doc, so
- * `.claude/rules/issues-and-prs.md › Version Control › Before every push` is
+ * `.claude/rules/common/issues-and-prs.md › Version Control › Before every push` is
  * found by its section and its bold label.
  */
 export const findPointerProblems = (

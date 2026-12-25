@@ -15,7 +15,7 @@ One command from a fresh checkout and every day after: it skips what is already 
 - **Sign in with Google**: copy `supabase/.env.example` to `supabase/.env` and fill in the Google OAuth client's id and secret (its authorized redirect URIs include `http://127.0.0.1:54321/auth/v1/callback`), then `npm run db:stop && npm run db:setup`. To land on the seeded data, uncomment `SEED_EMAIL` in `.env.local` and set it to your Gmail, then `npm run db:reset` and sign in again. The reset also removes the separate, empty user an earlier Google sign-in created, and the seed prints the address it used.
 - **Without Google** (scripts, agents, Playwright): `npm run dev:session` signs in as the seeded dev user and writes its cookies.
 - **Day to day**: `npm run up`; `npm run db:stop` stops the stack (data kept), `npm run db:reset` wipes and reseeds, `npm run setup` does everything but the dev server. `npx prisma migrate dev` works against the stack.
-- **Tests**: conventions in `.claude/rules/tests.md` and `.claude/rules/project-tests.md`.
+- **Tests**: conventions in `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md`.
   - `npm test` runs the unit and integration tests with their coverage floors, then the component tests in Chromium. The integration tests need a local Postgres: the stack, or `TEST_DATABASE_URL`.
   - `npm run test:e2e` runs the Playwright suite, reusing a running dev server: one e2e spec per spec doc, each test as its own fresh user, at desktop and mobile width.
   - `npm run check:spec` checks that every item of a spec v2 doc is held by a test.
@@ -30,7 +30,7 @@ One command from a fresh checkout and every day after: it skips what is already 
   - `design/reference.md` — actions/services/DAL inventory
   - `design/specs` — one spec per page (spec v2; the docs in `legacy.txt` still in the legacy format)
   - `design/mockup` — mockups of designs not yet fully implemented
-- [issues](https://github.com/Marsuu1994/mars-workbench/issues) — open work, one label an issue; rules in `.claude/rules/issues-and-prs.md › Issues`
+- [issues](https://github.com/Marsuu1994/mars-workbench/issues) — open work, one label an issue; rules in `.claude/rules/common/issues-and-prs.md › Issues`
 - `experiments/README.md` — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
 - `reviews/README.md` — the owner's code reviews, one file per PR: what each comment caught and how it ended
 - Implemented UI is documented in-app at `/design` — layer-tabbed component gallery, per-feature scenario pages, and short demo videos of the app in real use

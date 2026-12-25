@@ -1,6 +1,6 @@
 /**
  * `npm run check:duplicate-types` (CI): no two types under src/ are declared
- * with the same shape (`.claude/rules/code-style.md › General`, DRY). A
+ * with the same shape (`.claude/rules/common/code-style.md › General`, DRY). A
  * repeat is one the diff that adds it doesn't show, so neither its author nor
  * its reviewer sees it; this reads every declaration instead.
  *

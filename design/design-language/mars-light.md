@@ -37,4 +37,4 @@ components).
 - **Accent on base-200 is 4.27:1 — icon/large-text grade only**; never use
   `text-accent` for small body copy on base-200 surfaces.
 - The light `--fx-art` dust-mote SVG data-URI bakes its colors — re-tint by hand
-  on any palette change (see Sync points in the README).
+  on any palette change (`.claude/rules/project/design.md › What a colour change updates`).

@@ -541,7 +541,7 @@ describe('findLegacyProblems', () => {
   it('reports a doc off the list without IDs', () => {
     const extraDocs = [{name: 'stats.md', markdown: LEGACY_DOC}];
     expect(findLegacyProblems(legacyCheck({extraDocs}))).toEqual([
-      'design/specs/stats.md has no IDs: a doc not on design/specs/legacy.txt is written in spec v2 (`.claude/rules/specs.md › Spec v2`).',
+      'design/specs/stats.md has no IDs: a doc not on design/specs/legacy.txt is written in spec v2 (`.claude/rules/common/specs.md › Spec v2`).',
     ]);
   });
 

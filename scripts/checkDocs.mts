@@ -1,6 +1,6 @@
 /**
  * `npm run check:docs` (CI): the docs hold the doc style
- * (.claude/rules/doc-style.md). The checks themselves are pure, in
+ * (.claude/rules/common/doc-style.md). The checks themselves are pure, in
  * scripts/docStyle.mts.
  *
  * - The shape of every block this branch adds or edits, against where it
@@ -141,7 +141,7 @@ const budgetProblems: DocProblem[] = findBudgetProblems(
 problems.push(...budgetProblems);
 
 // Every (script) rule is held by a script test that names its ID.
-const RULE_DOC_PATH = '.claude/rules/doc-style.md';
+const RULE_DOC_PATH = '.claude/rules/common/doc-style.md';
 const scriptTests = git('ls-files', 'scripts/*.unit.test.ts')
   .split('\n')
   .filter(path => path !== '')
@@ -225,7 +225,7 @@ if (summaryPath) {
 if (problems.length > 0) {
   console.error(problems.map(formatProblem).join('\n'));
   console.error(
-    `\n${problems.length} problems. The rules: .claude/rules/doc-style.md.`,
+    `\n${problems.length} problems. The rules: .claude/rules/common/doc-style.md.`,
   );
   process.exit(1);
 }

@@ -2,7 +2,7 @@
 
 The board is where the user works through the week. Each time a habit runs this week, the plan has one task for it (a *habit task*). Habit tasks and this week's project steps wait in the backlog until the user pulls them into Todo; one-offs go straight into Todo. As the user finishes tasks, they move them to Done.
 
-Spec v2 (`.claude/rules/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
+Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
 
 ## States
 
@@ -137,7 +137,7 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 
 What plays when a card is selected, completed and counted.
 
-How each motion looks (what moves, how far, for how long) is its `fx-*` utility's, in `design/design-language/README.md › Motion` and `design/design-language/README.md › FX utility layer`. Each ends with the layout as it is at rest, and when the system asks for reduced motion, none of them plays, apart from the one fade FX-2 keeps.
+How each motion looks (what moves, how far, for how long) is its `fx-*` utility's, in `.claude/rules/project/design.md › Motion` and `design/design-language/README.md › FX utility layer`. Each ends with the layout as it is at rest, and when the system asks for reduced motion, none of them plays, apart from the one fade FX-2 keeps.
 
 - **FX-1** Pressing ✓ Complete (A12) first plays a *juice* on the card where it stands: one of `fx-juice-wobble`, `fx-juice-shine`, `fx-juice-burst` and `fx-juice-flip`, picked at random each time, and never the same one twice in a row on the page. Under reduced motion no juice plays.
 - **FX-2** Once the juice has played, the card is tossed into today's ring with `fx-toss`: a copy of the card, drawn above the board so that no column cuts it off, flies from the card's place to today's cell, and the card leaves Todo once it lands (MV-6). The cards that were below it then slide up into the space with `fx-slide`. Under reduced motion nothing flies or slides: the card fades out where it stands with `fx-fade-out`, then leaves Todo, and the cards below it take its place at once. Left open on purpose (owner, 2026-11-19): what a press on another Todo card does while a card is in flight. Only rare use reaches it, so it has no item and no test, and the implementation does whatever is simplest.

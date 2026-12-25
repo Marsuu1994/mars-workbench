@@ -15,11 +15,11 @@ When the decided mockup leaves out a case the items need — a state it doesn't 
 
 ## 2. Write
 
-1. **Start from the decided mockup's spec outline** (`.claude/rules/mockups.md`). Each line becomes a new item, a change to an existing one, or a question for the owner. If the drawing or the notes show something the outline leaves out, ask the owner about it.
-2. **Find the built items the design makes wrong or narrower**, the way `spec-and-build › 2. Sort the change` finds its touched items. Change each one, as `.claude/rules/specs.md › Items and IDs` says when the spec is merged first.
-3. **Write the items** by `.claude/rules/specs.md`: the markers and IDs by `.claude/rules/specs.md › Items and IDs`, the items themselves by `.claude/rules/specs.md › Writing items from a design` and `.claude/rules/specs.md › Content`.
+1. **Start from the decided mockup's spec outline** (`.claude/rules/common/mockups.md`). Each line becomes a new item, a change to an existing one, or a question for the owner. If the drawing or the notes show something the outline leaves out, ask the owner about it.
+2. **Find the built items the design makes wrong or narrower**, the way `spec-and-build › 2. Sort the change` finds its touched items. Change each one, as `.claude/rules/common/specs.md › Items and IDs` says when the spec is merged first.
+3. **Write the items** by `.claude/rules/common/specs.md`: the markers and IDs by `.claude/rules/common/specs.md › Items and IDs`, the items themselves by `.claude/rules/common/specs.md › Writing items from a design` and `.claude/rules/common/specs.md › Content`.
 4. **Run `npm run check:spec`**, and fix the spec until it passes.
-5. **Read the spec once as its reader would**, someone with no coding background, against `.claude/rules/specs.md` and `.claude/rules/doc-style.md`. Fix every sentence that breaks those docs, or that reader wouldn't understand, before the reviewer sees it.
+5. **Read the spec once as its reader would**, someone with no coding background, against `.claude/rules/common/specs.md` and `.claude/rules/common/doc-style.md`. Fix every sentence that breaks those docs, or that reader wouldn't understand, before the reviewer sees it.
 
 ## 3. Review
 
@@ -30,7 +30,7 @@ When the decided mockup leaves out a case the items need — a state it doesn't 
 ## 4. Report and hand off
 
 1. Report to the owner: the items added and marked *(removing)*, by ID, one line each; the reviewer's verdict; and the questions, each with your recommendation.
-2. The spec lands with no code, on a spec PR of its own (`.claude/rules/workflow.md › UI Workflow`). Which issue it names, and where the questions still open go: `.claude/rules/issues-and-prs.md › Issues`.
+2. The spec lands with no code, on a spec PR of its own (`.claude/rules/common/workflow.md › UI Workflow`). Which issue it names, and where the questions still open go: `.claude/rules/common/issues-and-prs.md › Issues`.
 3. The implementation starts from `main` with the `implement-spec` skill, from the spec and the mockup, not from this session's context.
 
 In a design handoff, `design-handoff › Spec session` says where the questions and the implementation go instead.

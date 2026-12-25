@@ -17,6 +17,9 @@ Where Mars Workbench's code goes, and how data moves through it. Only this proje
 - **MCP tools** (`src/mcp/tools/`) have the same shape: validate, then call a service, wrapped by `runTool`.
 - Pages and layouts read through actions too, never through a service, the DAL or an auth helper. So the action is the one layer between UI and server (ESLint).
 - Components may call server actions directly: actions behave like endpoints.
+- **Extend before adding**: extend an existing action or route when it can cover the case (`design/reference.md`).
+- **One handler per logical operation**, not per UI interaction. A handler can cover several related mutations, and two flows that share a mutation share its handler.
+- **API routes** are for webhooks, streaming and third-party callbacks. Everything else is a server action.
 
 ### Services
 
@@ -73,12 +76,11 @@ The details are in `design/baseline.md › Architecture Decision`: where a deriv
 
 ## Data & State
 
-- **Local work never touches production** (`AGENTS.md › Production data`).
+- **Local work never touches production** (`.claude/rules/project/workflow.md › Production data`).
 - Prefer batch writes (`createMany`, `updateMany`) over per-row loops.
 - ACID-critical multi-step writes run in `prisma.$transaction()`. DAL writes take `tx?: Prisma.TransactionClient`.
 - Use focused `select` fields unless the full model is needed.
 - A schema or entity change updates `design/baseline.md`, and a server action, service or DAL change updates `design/reference.md`, in the same PR.
-- Extend an existing action or route instead of adding a redundant one (`design/reference.md`).
 - One Zustand store per domain at `src/store/<domain>Store.ts` (`settingsStore`, `sidebarStore`), its state kept flat. Stores never fetch or touch the DB: hooks and actions bridge them.
 
 ### One-time scripts

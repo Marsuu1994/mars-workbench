@@ -1,6 +1,6 @@
 /**
  * Spec coverage as pure text checks, so it can be tested without touching
- * files: which items a spec v2 doc has (.claude/rules/specs.md), which IDs
+ * files: which items a spec v2 doc has (.claude/rules/common/specs.md), which IDs
  * each test's title names, what's wrong between the two, and the list of
  * every item with the tests holding it. The command (`npm run check:spec`)
  * is scripts/checkSpec.ts.
@@ -185,7 +185,7 @@ export const findLegacyProblems = ({
     const hasIds = parseSpecItems(markdown).length > 0;
     if (!legacyNames.has(name) && !hasIds) {
       problems.push(
-        `design/specs/${name} has no IDs: a doc not on ${LEGACY_LIST_PATH} is written in spec v2 (\`.claude/rules/specs.md › Spec v2\`).`,
+        `design/specs/${name} has no IDs: a doc not on ${LEGACY_LIST_PATH} is written in spec v2 (\`.claude/rules/common/specs.md › Spec v2\`).`,
       );
     }
     if (legacyNames.has(name) && hasIds) {

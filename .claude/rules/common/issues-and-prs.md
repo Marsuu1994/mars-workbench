@@ -7,7 +7,7 @@ Open work lives in GitHub issues, never in a file. An agent proposes an issue an
 - **An idea keeps one issue** from its first design to its last build. The session that makes a spike or a mockup links to it from the issue.
 - **Every PR names its issue**: `Closes #n` when the PR finishes the issue, `Refs #n` when work on it is left.
 - **After a `Refs #n` PR merges**, the session checks the issue. When everything it asks for is done, the session closes it; otherwise it comments what is left.
-- **Open questions** a PR leaves go on the issue, where the next PR's session reads them. A design handoff's PRs (`.claude/rules/workflow.md › UI Workflow`) carry them in their descriptions instead.
+- **Open questions** a PR leaves go on the issue, where the next PR's session reads them. A design handoff's PRs (`.claude/rules/common/workflow.md › UI Workflow`) carry them in their descriptions instead.
 
 Each issue carries one label:
 
@@ -21,7 +21,7 @@ Each issue carries one label:
 
 - **Local sessions** (on the owner's machine): the session makes and stages the changes, summarizes them, and waits for approval. It commits, pushes or takes another outward-facing VCS action only with the owner's explicit permission.
 - **Remote sessions** (cloud containers):
-  - Push: the session commits and pushes with `git push -u origin <branch>` without asking. The one exception is a change that applies one option of a decision the owner hasn't answered yet (`.claude/rules/owner.md`).
+  - Push: the session commits and pushes with `git push -u origin <branch>` without asking. The one exception is a change that applies one option of a decision the owner hasn't answered yet (`.claude/rules/common/owner.md`).
   - Open PR: once a PR is open, the session subscribes to its activity and sees it through: red CI and review comments are the session's to fix.
 - **Merge**: when the owner approves the merge in a remote session, the session:
   1. merges its open PR with a merge commit. If GitHub refuses, the session says why and stops;
@@ -39,12 +39,13 @@ Each issue carries one label:
   - `harness/`: the rules, skills, agents, hooks or CI checks.
   - `fix/`: a small change that touches no spec item, such as copy or a style.
 - **Harness problems are noted, not fixed on the spot.** The harness is the rules, skills, agents, check scripts and CI. A session that finds a problem in it comments on the `Harness notes` issue and goes on with its task, without asking the owner.
-  - The owner reads the notes when they have time and decides what to change.
+  - The harness changes only in an update, or when the owner asks for a change between updates. In an update, a session reads the notes and the owner picks what changes. When an update runs, and its steps, are in the README of `mars-harness`.
   - What a doc says about the code, such as a README's list of test helpers, is updated with the code, not noted.
   - A note says where the problem is, what happened, the change it suggests, and the PR where the session met it.
   - The session reads the earlier notes first. When one already names the problem, the new note says so, and the session tells the owner in its last report.
-  - The session changes the harness on the spot only when the task can't go on without the change, or when the rule would make the work wrong. The owner can also ask for a change.
-  - Such a change is the smallest one that works, and the PR description says what it is and why.
+  - When a rule blocks the task or would make the work wrong, the session doesn't change the rule. It does the work without that rule this once, says so in the PR description, and notes the problem. A rule about the owner's permission, such as for a merge, always holds.
+  - When a broken check blocks the PR, the session asks the owner whether to fix the check now.
+  - A harness change the owner asks for between updates is the smallest one that works, and the PR description says what it is and why.
 - **Before every push**:
   1. The issues: the PR names its issue (`› Issues`). When the change alters an issue's plan, the session says so on that issue.
   2. `README.md › Current State`: update it as the comment under its heading says.
@@ -53,5 +54,5 @@ Each issue carries one label:
 - **The PR description** lets the owner decide without opening the diff:
   - The description says what the PR is now, not what its first commit was. When a push changes what the PR does, the session updates the description.
   - The description quotes every line the owner is asked to confirm, and every line a rule change rewrites, with its file and section. It quotes each line under `Now:` and `After:`.
-  - Everything the owner must decide sits under one `For Mars to confirm` heading (`.claude/rules/owner.md`). Each decision under it gives its options and the one the session recommends.
+  - Everything the owner must decide sits under one `For Mars to confirm` heading (`.claude/rules/common/owner.md`). Each decision under it gives its options and the one the session recommends.
   - Once the owner answers, the session adds `Done in <commit>: <what changed>` under the decision. It never deletes the decision.

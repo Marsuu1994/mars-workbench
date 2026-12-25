@@ -1,6 +1,6 @@
 /**
  * Review log — run by the Review log workflow on every push and every
- * submitted review (`.claude/rules/reviews.md`).
+ * submitted review (`.claude/rules/common/reviews.md`).
  *
  * Every review the repository owner submits on a pull request, and every
  * review comment they leave, must have an entry in reviews/pr-<NNN>.md that
@@ -85,7 +85,7 @@ if (missing.length > 0) {
     );
   }
   console.error(
-    `${logPath}: ${missing.length} of ${expected.length} owner review items have no entry (\`.claude/rules/reviews.md\`).`,
+    `${logPath}: ${missing.length} of ${expected.length} owner review items have no entry (\`.claude/rules/common/reviews.md\`).`,
   );
   process.exit(1);
 }

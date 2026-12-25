@@ -2,7 +2,7 @@ name: Doc review
 
 # A PR that changes a rule doc says in its description that doc-reviewer
 # passed it: "Doc review: PASS at <commit>", with no rule doc changed after
-# that commit (`.claude/rules/workflow.md › Subagents`, scripts/checkDocReview.mts). Runs when
+# that commit (`.claude/rules/common/workflow.md › Subagents`, scripts/checkDocReview.mts). Runs when
 # the PR opens, on every push to it, and when its description is edited, so
 # adding the line turns it green.
 on:
