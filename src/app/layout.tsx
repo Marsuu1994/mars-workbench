@@ -8,6 +8,7 @@ import {BreakpointProvider} from '@/components/application/BreakpointProvider';
 import {AppShell} from '@/components/application/AppShell';
 import {getAppShellAction} from '@/actions/appShellActions';
 import {resolveTheme, THEME_COOKIE} from '@/utils/theme';
+import {APP_MANIFEST_PATH, buildAppleWebApp} from '@/utils/webApp';
 import './globals.css';
 
 const geistSans = Geist({
@@ -41,16 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('title'),
     description: t('description'),
-    manifest: '/manifest.json',
-    appleWebApp: {
-      capable: true,
-      // Workaround (iOS): opaque, because with "black-translucent" iOS lays
-      // out the standalone viewport short by the status-bar height at launch
-      // (until the first scroll gesture), which floats the fixed dock above
-      // the screen bottom. We never draw content under the status bar anyway.
-      statusBarStyle: 'black',
-      title: t('title'),
-    },
+    manifest: APP_MANIFEST_PATH,
+    appleWebApp: buildAppleWebApp(t('title')),
     icons: {
       icon: [
         {url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png'},
