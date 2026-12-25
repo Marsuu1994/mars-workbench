@@ -92,7 +92,7 @@ Every machine runs the npm that `package.json` pins (`devEngines`), as CI and Ve
 - `.claude/rules/common/owner.md`: how a session talks with the owner
 - `.claude/rules/common/issues-and-prs.md`: issues, branches, pushes, merges and PR descriptions
 - `.claude/rules/common/workflow.md`: when to write a spike, how UI is made, and when each subagent runs
-- `.claude/rules/project/workflow.md`: production data, bugs seen only on a device, and the session log
+- `.claude/rules/project/workflow.md`: production data, issue titles, device-only bugs, and the session log
 
 `common/` holds the shared rules, and `project/` this app's own. A rule that only one kind of file needs lives in a file with `paths:`. Read it before you edit:
 
