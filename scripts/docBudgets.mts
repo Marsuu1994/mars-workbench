@@ -37,11 +37,12 @@ export interface BudgetTable {
 export const STALE_BASELINE_MARGIN = 0.1;
 
 const CJK_IDEOGRAPH = /[\u3400-\u9fff\uf900-\ufaff]/u;
+const FRONTMATTER = /^---\n[\s\S]*?\n---\n/;
 const FENCED_CODE = /^\s*(```|~~~)[\s\S]*?^\s*\1.*$/gm;
 
-/** A doc's words, fenced code left out; a CJK ideograph counts half a word. */
+/** A doc's words, frontmatter and fenced code left out; a CJK ideograph counts half a word. */
 export const countWords = (markdown: string) => {
-  const prose = markdown.replace(FENCED_CODE, '');
+  const prose = markdown.replace(FRONTMATTER, '').replace(FENCED_CODE, '');
   const ideographs = [...prose].filter(character =>
     CJK_IDEOGRAPH.test(character),
   ).length;
@@ -137,13 +138,18 @@ export const findBudgetProblems = (
   return problems;
 };
 
-/** The docs over the limits of `main`'s table: each needs the owner's approval to grow. */
+/**
+ * The docs over the limits of `main`'s table: each needs the owner's approval
+ * to grow. A doc `main` has no limit for, such as one that moved to a new
+ * folder, is held to its cap on the branch, never to a baseline there.
+ */
 export const findGrowthPastBase = (
   baseTable: BudgetTable,
+  branchTable: BudgetTable,
   docs: DocWords[],
 ): (DocWords & {limit: number})[] =>
   docs.flatMap(({path, words}) => {
-    const limit = findLimit(baseTable, path);
+    const limit = findLimit(baseTable, path) ?? findCap(branchTable, path);
     return limit && words > limit.words
       ? [{path, words, limit: limit.words}]
       : [];

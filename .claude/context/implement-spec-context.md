@@ -6,7 +6,7 @@ What the `implement-spec` and `spec-and-build` skills and the `implement-spec-re
 
 - `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md`, in full: which layer tests an item, how every test is written, and how a test holds a spec ID.
 - `.claude/rules/project/code.md`, `.claude/rules/common/code-style.md` and `.claude/rules/common/workflow.md › UI Workflow`: where the code goes, how it is written, and how a decided mockup is built (exactly).
-- `.claude/rules/project/design.md` and `.claude/rules/common/principles.md`, in full: colour, what a colour change updates with it, how anything that moves is timed, and how copy reads. When the change touches a theme or `globals.css`, read the theme's doc in `design/design-language/` too: how a theme's look reaches a component.
+- `.claude/rules/common/design.md`, `.claude/rules/project/design.md` and `.claude/rules/common/principles.md`, in full: colour, what a colour change updates with it, how anything that moves is timed, and how copy reads. When the change touches a theme or `globals.css`, read the theme's doc in `design/design-language/` too: the theme's variables and their values.
 - `.claude/rules/common/specs.md › Items and IDs` and `.claude/rules/project/specs.md`: what the markers mean, and when an implementation PR is done.
 
 ## The inputs

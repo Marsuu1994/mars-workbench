@@ -32,6 +32,7 @@ A session loads the first three when it starts. The others load when it works on
 - `.claude/rules/common/workflow.md`: when to write a spike, how UI goes from design to code, and when each agent runs.
 - `.claude/rules/common/adding-a-rule.md`: where a new rule goes.
 - `.claude/rules/common/code-style.md`: how code is written.
+- `.claude/rules/common/design.md`: how colour, themes, widths and motion work.
 - `.claude/rules/common/doc-style.md`: how a doc is written, with an ID for each rule.
 - `.claude/rules/common/mockups.md`: how a design is drawn before it is built.
 - `.claude/rules/common/principles.md`: what every design is judged by.

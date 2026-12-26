@@ -1,5 +1,6 @@
 /**
- * `npm run brief:doc-review`: prints the brief for a `doc-reviewer` round
+ * `npm run brief:doc-review`: writes the brief for a `doc-reviewer` round to
+ * a file outside the repository, and prints that file's path. The brief is
  * (`.claude/agents/doc-reviewer.md › The brief`), all but the blanks that
  * only the session can fill in (scripts/docReviewBrief.mts).
  *
@@ -10,8 +11,12 @@
  * it stops when a rule doc has changes that aren't committed.
  *
  * It stops too when a check fails, because the round would only fail with it.
+ * When it stops, it leaves no file, so an older brief is never sent.
  */
 import {execFileSync, spawnSync} from 'node:child_process';
+import {rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {basename, join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {countWords} from './docBudgets.mts';
 import {isRuleDoc} from './docReview.mts';
@@ -26,9 +31,23 @@ const DEFAULT_BASE_BRANCH = 'origin/main';
 
 /** The checks whose results the reviewer takes as given */
 const CHECKS = [
-  {name: 'check:docs', script: 'scripts/checkDocs.mts'},
-  {name: 'check:doc-growth', script: 'scripts/checkDocGrowth.mts'},
+  {
+    name: 'check:docs',
+    script: 'scripts/checkDocs.mts',
+    args: ['--look-alikes'],
+  },
+  {
+    name: 'check:doc-growth',
+    script: 'scripts/checkDocGrowth.mts',
+    args: [],
+  },
 ];
+
+const BRIEF_PATH = join(
+  tmpdir(),
+  `doc-review-brief-${basename(process.cwd())}.md`,
+);
+rmSync(BRIEF_PATH, {force: true});
 
 const git = (...args: string[]) =>
   execFileSync('git', args, {
@@ -106,13 +125,21 @@ if (docs.length === 0) {
   );
 }
 
-const checks: CheckResult[] = CHECKS.map(({name, script}) => {
-  const {status, stdout, stderr} = spawnSync(process.execPath, [script], {
-    encoding: 'utf8',
-  });
+const checks: CheckResult[] = CHECKS.map(({name, script, args}) => {
+  const {status, stdout, stderr} = spawnSync(
+    process.execPath,
+    [script, ...args],
+    {
+      encoding: 'utf8',
+    },
+  );
   const output = `${stdout}${stderr}`;
   if (status !== 0) stop(`${name} fails; fix it before the review.\n${output}`);
   return {name, output};
 });
 
-console.log(formatBrief({base, commit, lastReviewedCommit, docs, checks}));
+writeFileSync(
+  BRIEF_PATH,
+  `${formatBrief({base, commit, lastReviewedCommit, docs, checks})}\n`,
+);
+console.log(`brief:doc-review: wrote ${BRIEF_PATH}. Fill in its blanks.`);

@@ -17,8 +17,8 @@ Spikes are not living docs: once decided they are frozen, and once implemented t
 1. **Spike** — write a self-contained doc in `design/spike/`, headed `Status: awaiting owner review` and linked from the issue it answers (`.claude/rules/common/issues-and-prs.md › Issues`). An exploration parked until its work is picked up is headed `Status: draft` instead; it moves to awaiting owner review when that work starts.
 2. **Review** — go back and forth with the owner on the spike's PR, editing the spike in place each round.
 3. **Decided** — once every open question is answered, record the answers in a Decision section and mark `Status: decided`. From here the spike is frozen; later decisions land in the issues and the PRs that make them.
-4. **Implement** — build what it decided, and update the living docs (`specs/`, `design-language/`, the README) so they stand on their own without the spike.
-5. **Archive** — in the PR that finishes step 4, `git mv` the spike to `archived/` and fix every link to it.
+4. **Implement** — build what it decided, and update the living docs (`design/specs/`, `design/design-language/`, `README.md`) so they stand on their own without the spike.
+5. **Archive** — in the PR that finishes step 4, `git mv` the spike to `design/spike/archived/` and fix every link to it.
 
 Bad: a decided spike whose last PR landed still sitting in `design/spike/` next to open ones. Good: mars-portfolio's site-scaffold spike, moved to `design/spike/archived/` in the PR that built the skeleton it decided.
 

@@ -44,6 +44,14 @@ The session decides each item's layer before it builds the item. When no layer f
 - **Never wait for what should already be there**: some items hold from the moment the page opens, such as a motion that runs or a state shown first. A test asserts each one straight after the render. A wait for one, in the test or a shared `beforeEach`, passes however late it comes.
   - What the page shows before its script runs is the first state of each client component, which only a real page load shows (`› Which layer`).
 
+## Each layer
+
+- **Both timezones**: every unit and integration project runs once in `UTC` (Vercel) and once in `America/Los_Angeles` (the owner's machine). A date bug usually shows in one of them only.
+- **A component test reads the DOM**, focus included, and retries with `expect.poll`.
+- **e2e has one spec per spec doc**, and runs at both widths, except where `.claude/rules/project/tests.md` says otherwise.
+- **Any console error fails an e2e test.**
+- **An e2e test locates by role and visible text**, the way a user finds a control.
+
 ## Copy
 
 - **Copy comes from the code**: a test reads a string the page shows from the same constant or content file the page does, so a copy edit doesn't break it. A fixed UI word an item quotes (`.claude/rules/common/specs.md › Content`), such as a section's title, is the exception: the test writes it as the spec does.
@@ -58,5 +66,5 @@ Every spec numbers its items from 1, so a short ID (`SEC-1`, `A8`) can stand for
 - **Write it from the item's text**: the assertions are the outcomes the item states: its counts, caps, order and what is absent. The session reads them off the item, not off the code under test. When an item can't be asserted as written, the session raises the item's words with the owner.
 - **Write tests sparingly**: the IDs one scenario can assert together share one test. A test is split only when the layer differs or the scenario needs its own setup.
 - **A title names only what the test proves**: for each ID in its title, the test has an assertion that fails when that item breaks. A journey step that only reaches a state names no ID.
-- **`npm run check:spec`** (CI) checks every spec and the tests that name its items, and each failure's message says what is wrong. A skipped or commented-out test holds nothing, and a `describe.skip` fails the check, since the tests inside would still count.
+- **`npm run check:spec`** (CI) checks every spec and the tests that name its items, and each failure's message says what is wrong. A skipped or commented-out test holds nothing. The tests inside a `describe.skip` would still count, so a `describe.skip` fails the check.
 - **`npm run check:spec -- --list <page>`** prints the page's items, each with where it stands (held, pending, removing, bug) and the tests holding it. CI writes the same list for every spec into the job summary.

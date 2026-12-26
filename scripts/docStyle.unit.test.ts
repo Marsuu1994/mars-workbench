@@ -16,6 +16,7 @@ import {
   sentenceWords,
   splitSentences,
   textWidth,
+  withProjectDocs,
   type PointerTarget,
 } from './docStyle.mts';
 
@@ -404,6 +405,21 @@ describe('findPointerProblems', () => {
     expect(
       problemsIn('docs/a.md', 'Write `File › Heading` to point.'),
     ).toHaveLength(1);
+  });
+});
+
+describe('withProjectDocs', () => {
+  it('lets a doc point to a doc and a heading only a project holds, and still fails any other', () => {
+    const targets = withProjectDocs(
+      [{path: 'README.md', markdown: '# Shared\n\n## Updating'}],
+      {'AGENTS.md': ['Session start'], 'README.md': ['Current State']},
+    );
+    const problemsOf = (pointer: string) =>
+      findPointerProblems(PATH, `See \`${pointer}\`.`, targets);
+    expect(problemsOf('AGENTS.md › Session start')).toEqual([]);
+    expect(problemsOf('README.md › Current State')).toEqual([]);
+    expect(problemsOf('README.md › Updating')).toEqual([]);
+    expect(problemsOf('AGENTS.md › Commands')).toHaveLength(1);
   });
 });
 

@@ -8,21 +8,21 @@ import {
 } from './docReview.mts';
 
 describe('isRuleDoc', () => {
-  it('reads AGENTS.md, any README, the .claude docs and the design language as rule docs', () => {
+  it('reads AGENTS.md and the .claude docs as rule docs', () => {
     for (const path of [
       'AGENTS.md',
-      'README.md',
-      'src/components/site/drawings/README.md',
       '.claude/rules/common/doc-style.md',
       '.claude/skills/write-spec/SKILL.md',
-      'design/design-language/themes.md',
     ]) {
       expect(isRuleDoc(path), path).toBe(true);
     }
   });
 
-  it('leaves out a page spec, a spike, a review log and code', () => {
+  it('leaves out a README, the design language, a page spec, a spike, a review log and code', () => {
     for (const path of [
+      'README.md',
+      'src/components/site/drawings/README.md',
+      'design/design-language/themes.md',
       'design/specs/home.md',
       'design/spike/doc-style-ratchet.md',
       'reviews/pr-149.md',

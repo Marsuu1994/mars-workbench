@@ -8,7 +8,10 @@
  * The workflow passes the description in PR_BODY. Locally, with no
  * description to read, it lists the rule docs the branch changes and passes.
  */
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {
   applyReplacements,
   findReviewProblem,
@@ -39,26 +42,59 @@ const docAt = (commit: string, path: string) => {
   }
 };
 
+/** The lines a change takes out and puts in, wherever in the doc they are */
+const changedLinesOf = (before: string | null, after: string | null) => {
+  const folder = mkdtempSync(join(tmpdir(), 'doc-review-'));
+  try {
+    const beforePath = join(folder, 'before.md');
+    const afterPath = join(folder, 'after.md');
+    writeFileSync(beforePath, before ?? '');
+    writeFileSync(afterPath, after ?? '');
+    // With --no-index, git exits 1 when the files differ.
+    const {stdout} = spawnSync(
+      'git',
+      ['diff', '--no-index', '--unified=0', beforePath, afterPath],
+      {encoding: 'utf8'},
+    );
+    const firstHunk = stdout.indexOf('\n@@');
+    return firstHunk < 0
+      ? ''
+      : stdout
+          .slice(firstHunk)
+          .split('\n')
+          .filter(line => /^[+-]/.test(line))
+          .join('\n');
+  } finally {
+    rmSync(folder, {recursive: true});
+  }
+};
+
 /**
- * The rule docs that aren't what the reviewer passed: the docs at that
- * commit, with the replacements the description lists made in them.
+ * The rule docs the PR changes that aren't what the reviewer passed: the
+ * docs at that commit, with the replacements the description lists made in
+ * them. When the branch has merged `main` since, a doc may hold `main`'s own
+ * changes too, so then only what the PR itself changes in it has to match.
  */
-const ruleDocsNotAsReviewed = (commit: string, body: string) => {
+const ruleDocsNotAsReviewed = (
+  commit: string,
+  body: string,
+  base: string,
+  changedRuleDocs: string[],
+) => {
   const replacements = parseReplacements(body);
-  const paths = new Set([
-    ...changedRuleDocsSince(commit),
-    ...replacements.map(({path}) => path),
-  ]);
-  return [...paths].filter(path => {
+  const reviewedBase = git('merge-base', base, commit).trim();
+  return changedRuleDocs.filter(path => {
     const reviewed = docAt(commit, path);
-    const passed =
-      reviewed === null
-        ? null
-        : applyReplacements(
-            reviewed,
-            replacements.filter(replacement => replacement.path === path),
-          );
-    return passed === null || passed !== docAt('HEAD', path);
+    const now = docAt('HEAD', path);
+    const own = replacements.filter(replacement => replacement.path === path);
+    const passed = reviewed === null ? null : applyReplacements(reviewed, own);
+    if (own.length > 0 && passed === null) return true;
+    if (passed === now) return false;
+    if (reviewedBase === base || passed === null || now === null) return true;
+    return (
+      changedLinesOf(docAt(reviewedBase, path), passed) !==
+      changedLinesOf(docAt(base, path), now)
+    );
   });
 };
 
@@ -92,7 +128,12 @@ if (reviewedCommit) {
   try {
     git('merge-base', '--is-ancestor', reviewedCommit, 'HEAD');
     isReviewedCommitOnBranch = true;
-    ruleDocsChangedSince = ruleDocsNotAsReviewed(reviewedCommit, description);
+    ruleDocsChangedSince = ruleDocsNotAsReviewed(
+      reviewedCommit,
+      description,
+      base,
+      changedRuleDocs,
+    );
   } catch {
     isReviewedCommitOnBranch = false;
   }

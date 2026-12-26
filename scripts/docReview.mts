@@ -24,21 +24,13 @@
 
 /**
  * The rule docs, as `.claude/agents/doc-reviewer.md › The rule docs` lists
- * them. A page's spec, a spike and a review log are not among them.
+ * them: the docs that say how the work is done. A README and the design
+ * language say what the project is, so `check:docs` alone holds them.
  */
-const RULE_DOCS = [
-  /^AGENTS\.md$/,
-  /(^|\/)README\.md$/,
-  /^\.claude\/.*\.md$/,
-  /^design\/design-language\/.*\.md$/,
-];
-
-/** Docs a README pattern would name, but the reviewer leaves alone */
-const NOT_RULE_DOCS = [/(^|\/)node_modules\//];
+const RULE_DOCS = [/^AGENTS\.md$/, /^\.claude\/.*\.md$/];
 
 export const isRuleDoc = (path: string) =>
-  RULE_DOCS.some(pattern => pattern.test(path)) &&
-  !NOT_RULE_DOCS.some(pattern => pattern.test(path));
+  RULE_DOCS.some(pattern => pattern.test(path));
 
 const REVIEW_LINE =
   /^[ \t]*Doc review:\s*PASS at\s+`?([0-9a-f]{7,40})`?(?:[ \t]+once replaced:?)?[ \t]*$/im;

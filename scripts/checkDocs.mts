@@ -8,11 +8,15 @@
  *   included. `DOCS_BASE` names another base.
  * - The headings and the pointers of every doc.
  *
+ * `-- --look-alikes` also prints the rule blocks that read most like each
+ * changed one, for the doc-reviewer's brief. The CI job's summary always
+ * lists them.
+ *
  * It never passes by checking nothing: when it can't find the base, it
  * fails, and its first line says how many files and blocks it read.
  */
 import {execFileSync} from 'node:child_process';
-import {appendFileSync, readFileSync} from 'node:fs';
+import {appendFileSync, existsSync, readFileSync} from 'node:fs';
 import {
   countWords,
   findBudgetProblems,
@@ -35,7 +39,9 @@ import {
   isCheckedDoc,
   parseChangedLines,
   parseDoc,
+  withProjectDocs,
   type DocProblem,
+  type ProjectDocs,
 } from './docStyle.mts';
 
 const DEFAULT_BASE_BRANCH = 'origin/main';
@@ -83,7 +89,7 @@ const docs = trackedDocs.map(path => ({
 
 // A pointer may name any doc in the repository, a frozen spike included,
 // though only the checked docs are read for their own pointers.
-const pointerTargets = [
+const heldDocs = [
   ...new Set(
     git('ls-files', '--cached', '--others', '--exclude-standard', '*.md').split(
       '\n',
@@ -92,6 +98,14 @@ const pointerTargets = [
 ]
   .filter(path => path !== '' && !path.includes('node_modules/'))
   .map(path => ({path, markdown: readFileSync(path, 'utf8')}));
+
+// mars-harness lists the docs and headings that only the projects hold, so
+// that a shared doc can point to them. A project has no such list.
+const PROJECT_DOCS_PATH = 'scripts/projectDocs.json';
+const projectDocs: ProjectDocs = existsSync(PROJECT_DOCS_PATH)
+  ? JSON.parse(readFileSync(PROJECT_DOCS_PATH, 'utf8'))
+  : {};
+const pointerTargets = withProjectDocs(heldDocs, projectDocs);
 
 const changedLines = parseChangedLines(
   git('diff', '--unified=0', '--no-color', '--no-renames', base, '--', '*.md'),
@@ -186,7 +200,7 @@ const lookAlikeLines = lookAlikes.flatMap(
     ),
   ],
 );
-if (lookAlikeLines.length > 0) {
+if (lookAlikeLines.length > 0 && process.argv.includes('--look-alikes')) {
   console.warn(
     `Look-alikes in other rule docs, for doc-reviewer to judge (not a failure):\n${lookAlikeLines.join('\n')}\n`,
   );

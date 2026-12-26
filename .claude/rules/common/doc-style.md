@@ -8,7 +8,7 @@ paths:
 
 The rules every doc in this repository follows. Docs are written for the owner to read; agents read them too.
 
-- A session that writes a doc follows these rules, and `doc-reviewer` judges the change by their IDs (`.claude/rules/common/workflow.md › Subagents`).
+- A session that writes a doc follows these rules, and `doc-reviewer` judges a change to a rule doc by their IDs (`.claude/rules/common/workflow.md › Subagents`).
 - Each rule says who checks it. (script): `check:docs` or `check:doc-growth` checks it, and a test of that script names the rule's ID at the start of its title (`it('PLAIN-1: passes a sentence of the longest length, …')`). (llm): `doc-reviewer` judges it.
 - IDs take the form `AREA-n`, and a new ID is one more than the highest in its area (`.claude/rules/common/specs.md › Items and IDs`). A Bad or Good example under a rule has no ID of its own.
 
@@ -46,7 +46,7 @@ If a doc holds something that belongs to another kind of doc, move it there and 
 
 - **NOW-1** (llm) `README.md › Current State` and everything under `design/` say what the project is now.
 - **NOW-2** (llm) What's still open lives in the issues.
-- **NOW-3** (llm) No work record, no quoted messages, no dates.
+- **NOW-3** (llm) No work record, no quoted messages, no dates. A list of the files, components or keys a change touched is a work record: it lives in the code and the diff.
 - **NOW-4** (llm) Where a rule came from lives in its spike and the PR's review log. The full story lives in the PR and the git history.
 
 ## Rewrite, don't append

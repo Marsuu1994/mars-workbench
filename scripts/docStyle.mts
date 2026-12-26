@@ -506,6 +506,27 @@ export interface PointerTarget {
   markdown: string;
 }
 
+/** The docs, and the headings in them, that a project holds and this repository doesn't */
+export type ProjectDocs = Record<string, string[]>;
+
+/** The docs held here, with each project doc's headings added to them. */
+export const withProjectDocs = (
+  targets: PointerTarget[],
+  projectDocs: ProjectDocs,
+): PointerTarget[] => {
+  const markdownByPath = new Map(
+    targets.map(({path, markdown}) => [path, markdown]),
+  );
+  for (const [path, headings] of Object.entries(projectDocs)) {
+    const added = headings.map(heading => `## ${heading}`);
+    markdownByPath.set(
+      path,
+      [markdownByPath.get(path) ?? '', ...added].join('\n\n'),
+    );
+  }
+  return [...markdownByPath].map(([path, markdown]) => ({path, markdown}));
+};
+
 /** What a heading or a label is compared by: no marks, case or end punctuation. */
 const normalized = (text: string) =>
   text
