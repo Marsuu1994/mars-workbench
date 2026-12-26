@@ -84,6 +84,7 @@ What you can do in the app today, page by page. How it is built lives in `design
 
 - Write down whatever is on your mind without sorting it. Entries are grouped by day, newest first.
 - For now it only keeps them; nothing processes them yet.
+- Add this page to your phone's home screen and it gets its own Dump icon, beside the app's, that opens straight here.
 
 ### Sign-in and settings
 
