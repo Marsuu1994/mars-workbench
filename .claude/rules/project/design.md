@@ -8,11 +8,15 @@ paths:
 
 # Project design
 
-What only Mars Workbench's design follows: colour, themes, type, widths and motion. What every design is judged by is in `.claude/rules/common/principles.md`. The themes and the table of `fx-*` utilities are in `design/design-language/README.md`, and each theme's palette is in its own doc beside it.
+What only Mars Workbench's design follows: colour, themes, type, motion and how a mockup is laid out.
+
+- How themes and widths work in any project: `.claude/rules/common/design.md`.
+- What every design is judged by: `.claude/rules/common/principles.md`.
+- The themes and the table of `fx-*` utilities: `design/design-language/README.md`. Each theme's palette is in its own doc beside it.
 
 ## Colour
 
-- **daisyUI semantic tokens carry all colour** (`--color-primary`, `text-warning`, `border-l-error`). Components only ever reference semantics.
+- **daisyUI semantic tokens carry all colour**: `--color-primary`, `text-warning`, `border-l-error`.
 - **What a channel means never changes with the theme.** A theme may change what colour a channel is, never what it means:
   - primary: action and brand;
   - secondary: project steps;
@@ -34,17 +38,16 @@ A theme is a skin over a shared skeleton, never a fork of components.
 
 ### One variable contract
 
-Every theme declares the same custom properties: its daisyUI block plus its `[data-theme='…']` block in `globals.css`. `npm run check:themes` enforces it in CI, and holds a theme added to `THEMES` to it automatically.
+The properties every theme declares (`.claude/rules/common/design.md › Colour and themes`) are its daisyUI block plus its `[data-theme='…']` block in `globals.css`. `npm run check:themes` holds a theme added to `THEMES` to them automatically.
 
 - The sections come in the same order: star chart, art, blooms, bracket, panels, edges, shadows, glows, surface and depth, ink on gradients, geometry.
-- A new variable lands in every theme in the same change. A theme with no use for one still declares its equivalent.
-- Variables are named by role, not by one theme's palette (`--fx-field`, `--fx-depth`, `--fx-card-bg`, `--radius-card`).
+- A theme with no use for a variable still declares its equivalent.
 - Bad: `--fx-blood-red` declared by p5-dark alone.
 - Good: `--fx-depth` in every theme, p5's value being its blood red.
 
 ### One theme scope per page
 
-The theme lives only on `<html data-theme>`. The server renders it from the cookie, and the settings sheet and the Design Console re-stamp it. Nothing nests a `data-theme`: a theme-gated skin rule, like `[data-theme='p5-dark'] .fx-card`, matches through any ancestor, so a nested scope would leak it into another theme.
+The server renders `<html data-theme>` from the cookie, and the settings sheet and the Design Console re-stamp it. A theme-gated skin rule, like `[data-theme='p5-dark'] .fx-card`, matches through any ancestor, so a nested `data-theme` would leak it into another theme.
 
 - Bad: `<div data-theme="mars-light">` around a preview.
 - Good: `document.documentElement.setAttribute('data-theme', next)`.
@@ -62,10 +65,6 @@ The theme lives only on `<html data-theme>`. The server renders it from the cook
 - **Geist Mono** is for telemetry, anything measured, through `fx-label`, `fx-num` and `fx-chip`.
 - p5-dark adds a third display voice, Anton, for its theme alone (`design/design-language/p5-dark.md › Typography`).
 
-## Widths
-
-Every page works at a desktop and a phone width. The tests that hold both: `.claude/rules/project/tests.md › Both widths`.
-
 ## Motion
 
 - **One easing**: `cubic-bezier(0.2, 0, 0, 1)` ("console snap").
@@ -80,16 +79,17 @@ Every page works at a desktop and a phone width. The tests that hold both: `.cla
 - **Ambient loops are rare and slow**: the LED pulse, 2.4s.
 - **Drag lift** is a class swap, never a transition.
 - **Backgrounds never move**, except the login crawl.
-- **Loops animate opacity and transform only**, so they are cheap to composite. `prefers-reduced-motion` disables them, and the board's motion and `fx-fade-in` with them, except `fx-fade-out`.
+- **Loops animate opacity and transform only**, so they are cheap to composite.
+- **Under reduced motion** the loops, the board's motion and `fx-fade-in` are off. What stays: `fx-fade-out`, and a control's colour change on hover.
 - **A theme's doc** may compress timings, as p5-dark does. It never breaks the opacity and transform rule or the `prefers-reduced-motion` opt-out.
 
 ## Contrast
 
 - Every palette value stays in the sRGB gamut.
-- Contrast is measured as numbers (OKLCH, to linear sRGB, to relative luminance, to contrast ratio), never judged by eye.
+- Contrast is measured as numbers: OKLCH, to linear sRGB, to relative luminance, to contrast ratio. No colour is judged by eye.
 - Every signal colour is body-text grade (≥ 4.5:1) on its bases.
 - X/X-content pairs are AAA (≥ 7:1), unless a theme documents a deliberate deviation, such as p5-dark's reds.
-- Each theme's doc carries the table measured when its palette was set. No script for it lives in the repository, so a palette change re-measures by hand and updates the table.
+- Each theme's doc carries its contrast table. No script for it lives in the repository, so the session measures by hand.
 
 ## What a colour change updates
 
@@ -101,3 +101,15 @@ A change to any theme's base colours updates these together:
 - the theme's doc in `design/design-language/`: its contrast table.
 
 The change is checked on the `/design` gallery's Tokens & FX tab and the scenario pages.
+
+## Mockups
+
+This says how the 设计 tab is laid out (`.claude/rules/common/mockups.md › The four tabs`):
+
+- **A design with one part** is one page.
+- **A design with several parts** has a second row of tabs. Each part has a tab, such as Entry or Layout, and the last tab, Final, puts them together.
+- Once there is a Final, the 设计 tab opens on it, so the first screen shows the whole design.
+
+## Fewer actions
+
+The board has no dragging: a move is a tap on the card. It is how the app follows `.claude/rules/common/principles.md › 1. Minimal`, 1.3.

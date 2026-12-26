@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // `next dev` would otherwise append a managed block to AGENTS.md whenever an
   // agent starts it; its one rule (read the installed version's docs) lives in
-  // .claude/rules/project/code.md › General instead
+  // .claude/rules/common/code-style.md › General instead
   agentRules: false,
   experimental: {
     // A page visited in the last 60 s comes back from the client cache, with

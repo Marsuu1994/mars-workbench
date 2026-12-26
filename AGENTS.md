@@ -103,11 +103,11 @@ Every machine runs the npm that `package.json` pins (`devEngines`), as CI and Ve
 | a test (`*.unit.test.ts`, `*.int.test.ts`, `*.component.test.tsx`, `e2e/`, `test/`) | `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md` |
 | a spec (`design/specs/`) | `.claude/rules/common/specs.md` and `.claude/rules/project/specs.md` |
 | a spike (`design/spike/`) | `.claude/rules/common/spikes.md` |
-| a mockup (`design/mockup/`) | `.claude/rules/common/mockups.md`, `.claude/rules/common/principles.md` and `.claude/rules/project/design.md` |
+| a mockup (`design/mockup/`) | `.claude/rules/common/mockups.md`, `.claude/rules/common/principles.md`, `.claude/rules/common/design.md` and `.claude/rules/project/design.md` |
 | the Design Console: scenarios, gallery (`src/app/design/`) | `.claude/rules/project/design-console.md`, and `src/app/design/README.md`: how the console works |
 | an experiment (`experiments/`) | `.claude/rules/project/experiments.md` |
 | `reviews/`, or addressing the owner's review on a PR | `.claude/rules/common/reviews.md` |
-| themes, `globals.css`, visual patterns, how user-facing copy reads | `.claude/rules/project/design.md`, `.claude/rules/common/principles.md`, and `design/design-language/README.md`: the themes and the `fx-*` utilities |
+| themes, `globals.css`, visual patterns, how user-facing copy reads | `.claude/rules/common/design.md`, `.claude/rules/project/design.md`, `.claude/rules/common/principles.md`, and `design/design-language/README.md`: the themes and the `fx-*` utilities |
 | how a page's data flows from server to client | `design/baseline.md › Architecture Decision` |
 | a rule, to add or change one | `.claude/rules/common/adding-a-rule.md` |
 | any doc (a `.md` file) | `.claude/rules/common/doc-style.md`: Claude Code loads it on its own only when a session edits a doc or reads one in a subfolder, so read it before writing a doc |
