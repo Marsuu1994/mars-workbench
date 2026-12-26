@@ -80,13 +80,13 @@ The server renders `<html data-theme>` from the cookie, and the settings sheet a
 - **Drag lift** is a class swap, never a transition.
 - **Backgrounds never move**, except the login crawl.
 - **Loops animate opacity and transform only**, so they are cheap to composite.
-- **Under reduced motion** the loops, the board's motion and `fx-fade-in` are off. What stays: `fx-fade-out`, and a control's colour change on hover.
+- **Under reduced motion** the loops, the board's motion and `fx-fade-in` are off. What stays: `fx-fade-out`, a control's colour change on hover, and `fx-countdown`, so a toast still closes on its own.
 - **A theme's doc** may compress timings, as p5-dark does. It never breaks the opacity and transform rule or the `prefers-reduced-motion` opt-out.
 
 ## Contrast
 
 - Every palette value stays in the sRGB gamut.
-- Contrast is measured as numbers: OKLCH, to linear sRGB, to relative luminance, to contrast ratio. No colour is judged by eye.
+- Contrast is measured as numbers: OKLCH, to linear sRGB, to relative luminance, to contrast ratio.
 - Every signal colour is body-text grade (≥ 4.5:1) on its bases.
 - X/X-content pairs are AAA (≥ 7:1), unless a theme documents a deliberate deviation, such as p5-dark's reds.
 - Each theme's doc carries its contrast table. No script for it lives in the repository, so the session measures by hand.
@@ -104,7 +104,7 @@ The change is checked on the `/design` gallery's Tokens & FX tab and the scenari
 
 ## Mockups
 
-This says how the 设计 tab is laid out (`.claude/rules/common/mockups.md › The four tabs`):
+This section says how the 设计 tab is laid out (`.claude/rules/common/mockups.md › The four tabs`):
 
 - **A design with one part** is one page.
 - **A design with several parts** has a second row of tabs. Each part has a tab, such as Entry or Layout, and the last tab, Final, puts them together.
@@ -112,4 +112,4 @@ This says how the 设计 tab is laid out (`.claude/rules/common/mockups.md › T
 
 ## Fewer actions
 
-The board has no dragging: a move is a tap on the card. It is how the app follows `.claude/rules/common/principles.md › 1. Minimal`, 1.3.
+The board follows `.claude/rules/common/principles.md › 1. Minimal`, 1.3, by having no dragging (`design/specs/board.md › CARD-12`).

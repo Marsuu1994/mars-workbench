@@ -33,7 +33,7 @@ What only Mars Workbench's code follows. How code is written in any project is i
 ## Styling
 
 - The icon package is Heroicons, imported as JSX.
-- Colours are semantic daisyUI tokens. What each channel means: `.claude/rules/project/design.md › Colour`.
+- Colours, and what each channel means: `.claude/rules/project/design.md › Colour`.
 - Themes and their variables: `.claude/rules/project/design.md › Themes`.
 
 ## Design Console
