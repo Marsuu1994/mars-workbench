@@ -1,7 +1,7 @@
 name: Mockup links
 
 # Every mockup a PR adds or changes is linked from its description
-# (design/README.md › Mockups). Runs when the PR opens, on every push to it,
+# (`.claude/rules/common/mockups.md`). Runs when the PR opens, on every push to it,
 # and when its description is edited — adding the link turns it green.
 # Runs that overlap are left to finish: each reads the PR's description as it
 # is when it runs, and cancelling one leaves a cancelled check on the PR's
@@ -17,6 +17,8 @@ permissions:
 jobs:
   mockup-links:
     name: Mockup links
+    # mars-harness holds this file for the projects, and has nothing to check.
+    if: github.event.repository.name != 'mars-harness'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

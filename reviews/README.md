@@ -4,19 +4,20 @@ The owner's code reviews — on GitHub, or given in a local session's chat — o
 
 ## Why
 
-- **To see patterns.** A kind of comment that keeps coming back is a rule or a tool missing (AGENTS.md › Adding a rule), the same way the page-structure experiment's ten implementations showed which rules were missing.
-- **As a dataset.** Each entry is a real problem that CI let through and a person caught. That is the ground truth a code review agent is measured against (spike `code-reviewer-agent.md`, PR #82), and a candidate case for the evals repository.
+- **To see patterns.** A kind of comment that keeps coming back is a rule or a tool missing (`.claude/rules/common/adding-a-rule.md`).
+- **As a dataset.** Each entry is a real problem that CI let through and a person caught. That is the ground truth a code review agent is measured against, and a candidate case for the evals repository.
 
 ## How it is organized
 
 ```text
 reviews/
 ├── README.md        # this page
-├── AGENTS.md        # the format, and when an agent writes an entry
 └── pr-<NNN>.md      # one file per reviewed PR, zero-padded number: pr-097.md
 ```
 
 One file per PR rather than per day or one long log: a review belongs to one PR, the PR that addresses it writes its file on its own branch (two PRs never edit the same file), and a file is one self-contained case for a dataset.
+
+The format, and when an agent writes an entry: `.claude/rules/common/reviews.md`.
 
 ## Where to start
 
