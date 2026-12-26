@@ -1,7 +1,7 @@
 name: Review log
 
 # Every review the owner submits on a PR has an entry in reviews/pr-<NNN>.md
-# (reviews/AGENTS.md). Runs on every push and on each submitted review; a
+# (`.claude/rules/common/reviews.md`). Runs on every push and on each submitted review; a
 # pending review fires nothing, so the check never runs against drafts.
 on:
   push:
@@ -19,6 +19,8 @@ concurrency:
 jobs:
   review-log:
     name: Review log
+    # mars-harness holds this file for the projects, and has nothing to check.
+    if: github.event.repository.name != 'mars-harness'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
