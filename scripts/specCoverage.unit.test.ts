@@ -197,7 +197,7 @@ describe('findSpecProblems', () => {
   it('reports an item no test holds', () => {
     const calls = HOLDING_EVERY_ITEM.replace('COL-1 COL-2', 'COL-2');
     expect(findSpecProblems([spec], [testFile(calls)])).toEqual([
-      `${SPEC_PATH}: no test holds COL-1 — name it at the start of the title of the test that checks it.`,
+      `${SPEC_PATH}: no test holds COL-1 — name its full ID, \`board:COL-1\`, at the start of the title of the test that checks it.`,
     ]);
   });
 
@@ -207,7 +207,7 @@ describe('findSpecProblems', () => {
       '',
     );
     expect(findSpecProblems([spec], [testFile(calls)])).toEqual([
-      `${SPEC_PATH}: no test holds COL-3 — name it at the start of the title of the test that checks it.`,
+      `${SPEC_PATH}: no test holds COL-3 — name its full ID, \`board:COL-3\`, at the start of the title of the test that checks it.`,
     ]);
   });
 
@@ -264,7 +264,7 @@ describe('findSpecProblems', () => {
     const calls = HOLDING_EVERY_ITEM.replace('COL-1 COL-2', 'COL-2');
     expect(findSpecProblems([spec], [testFile(calls), unmarkedHolder])).toEqual(
       [
-        `${SPEC_PATH}: no test holds COL-1 — name it at the start of the title of the test that checks it.`,
+        `${SPEC_PATH}: no test holds COL-1 — name its full ID, \`board:COL-1\`, at the start of the title of the test that checks it.`,
       ],
     );
   });
@@ -287,6 +287,75 @@ describe('findSpecProblems', () => {
     ]);
   });
 
+  it('takes a full ID for the item it names, next to short ones', () => {
+    const calls = HOLDING_EVERY_ITEM.replace(
+      'COL-1 COL-2',
+      'board:COL-1 COL-2',
+    );
+    expect(findSpecProblems([spec], [testFile(calls)])).toEqual([]);
+    expect(listSpecItems(spec, [spec], [testFile(calls)])[0]).toEqual({
+      id: 'COL-1',
+      state: 'held',
+      heldBy: [
+        'src/board.test.tsx › board:COL-1 COL-2 shows two sorted columns',
+      ],
+    });
+  });
+
+  it("reports a full ID whose spec the file doesn't name", () => {
+    const calls = `${HOLDING_EVERY_ITEM}\n${call('it', 'plan:COL-1 sorts')}`;
+    expect(findSpecProblems([spec], [testFile(calls)])).toEqual([
+      'src/board.test.tsx: a title names plan:COL-1, but the file names no spec called plan on a `// Spec:` line.',
+    ]);
+  });
+
+  it('tells two specs with the same ID apart by full IDs only', () => {
+    const [left, right] = ['left', 'right'].map(name => ({
+      path: `design/specs/${name}.md`,
+      markdown: '- **COL-1** Two columns.\n',
+    }));
+    const holding = (title: string) => ({
+      path: 'src/both.test.ts',
+      source: `// Spec: ${left.path}\n// Spec: ${right.path}\n${call('it', title)}`,
+    });
+    expect(
+      findSpecProblems(
+        [left, right],
+        [holding('left:COL-1 right:COL-1 agree')],
+      ),
+    ).toEqual([]);
+    expect(
+      findSpecProblems([left, right], [holding('COL-1 agrees')]),
+    ).toContain(
+      `src/both.test.ts: COL-1 is in ${left.path} and ${right.path} — write its full ID: \`left:COL-1\` or \`right:COL-1\`.`,
+    );
+  });
+
+  it('asks a test for each sub-ID, and an item above it', () => {
+    const withSubIds = {
+      path: SPEC_PATH,
+      markdown:
+        '- **BL-9** A pile:\n  - **BL-9-1** opens\n  - **BL-7-1** shuts\n',
+    };
+    const calls = call('it', 'board:BL-9 board:BL-7-1 a pile');
+    expect(findSpecProblems([withSubIds], [testFile(calls)])).toEqual([
+      `${SPEC_PATH}: no test holds BL-9-1 — name its full ID, \`board:BL-9-1\`, at the start of the title of the test that checks it.`,
+      `${SPEC_PATH}: BL-7-1 is a sub-ID, but its item BL-7 isn't in the spec — a sub-ID sits under its item.`,
+    ]);
+  });
+
+  it('reports a sub-ID two levels down', () => {
+    const nested = {
+      path: SPEC_PATH,
+      markdown: `${SPEC}- **COL-1-1-1** Too deep.\n`,
+    };
+    expect(
+      findSpecProblems([nested], [testFile(HOLDING_EVERY_ITEM)]),
+    ).toContain(
+      `${SPEC_PATH}: COL-1-1-1 goes two levels down — a sub-ID is one level only (\`BL-9-1\`), and a bullet under it has no ID.`,
+    );
+  });
+
   it('reports a test file holding a legacy doc', () => {
     const legacy = {
       path: 'src/plan.test.ts',
@@ -303,7 +372,7 @@ describe('findSpecProblems', () => {
 describe('listSpecItems', () => {
   it('lists every item in order, with where it stands and the tests holding it', () => {
     const calls = `${HOLDING_EVERY_ITEM}\n${call('it', 'COL-2 keeps its order')}`;
-    expect(listSpecItems(spec, [testFile(calls)])).toEqual([
+    expect(listSpecItems(spec, [spec], [testFile(calls)])).toEqual([
       {
         id: 'COL-1',
         state: 'held',
@@ -344,7 +413,7 @@ describe('listSpecItems', () => {
 
   it('marks an item without a marker or a test as not held', () => {
     const calls = HOLDING_EVERY_ITEM.replace('COL-1 COL-2', 'COL-2');
-    expect(listSpecItems(spec, [testFile(calls)])[0]).toEqual({
+    expect(listSpecItems(spec, [spec], [testFile(calls)])[0]).toEqual({
       id: 'COL-1',
       state: 'not held',
       heldBy: [],
@@ -367,10 +436,10 @@ describe('formatSpecList', () => {
       [
         SPEC_PATH,
         '',
-        'COL-1   held',
+        'COL-1     held',
         '  a.test.ts › COL-1 a | b',
         '  b.test.ts › COL-1 c',
-        'BL-8    pending',
+        'BL-8      pending',
         '',
       ].join('\n'),
     );
@@ -472,7 +541,7 @@ describe('findLegacyProblems', () => {
   it('reports a doc off the list without IDs', () => {
     const extraDocs = [{name: 'stats.md', markdown: LEGACY_DOC}];
     expect(findLegacyProblems(legacyCheck({extraDocs}))).toEqual([
-      'design/specs/stats.md has no IDs: a doc not on design/specs/legacy.txt is written in spec v2 (design/specs/README.md › Spec v2).',
+      'design/specs/stats.md has no IDs: a doc not on design/specs/legacy.txt is written in spec v2 (`.claude/rules/common/specs.md › Spec v2`).',
     ]);
   });
 

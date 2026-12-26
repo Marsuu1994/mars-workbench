@@ -1,8 +1,8 @@
 /**
  * `npm run check:spec` (CI):
  * - every item in a spec v2 doc is held by a test whose title names it, and
- *   no title names an item that isn't there (design/specs/README.md › Items
- *   and IDs);
+ *   no title names an item that isn't there
+ *   (`.claude/rules/common/specs.md › Items and IDs`);
  * - the legacy docs (design/specs/legacy.txt) only get fewer, and none grows,
  *   compared with main where this branch left it.
  *
@@ -12,7 +12,7 @@
  */
 import {spawnSync} from 'node:child_process';
 import {appendFileSync, readFileSync, readdirSync} from 'node:fs';
-import {join} from 'node:path';
+import {basename, join} from 'node:path';
 import {
   LEGACY_LIST_PATH,
   findLegacyProblems,
@@ -38,8 +38,8 @@ const readAt = (commit: string, path: string) => {
   return status === 0 ? stdout : null;
 };
 
-const docs = readdirSync(SPECS_DIR)
-  .filter(name => name.endsWith('.md') && name !== 'README.md')
+const docs = readdirSync(SPECS_DIR, {recursive: true, encoding: 'utf8'})
+  .filter(name => name.endsWith('.md') && basename(name) !== 'README.md')
   .map(name => ({name, markdown: readFileSync(join(SPECS_DIR, name), 'utf8')}));
 const legacy = parseLegacyList(readFileSync(LEGACY_LIST_PATH, 'utf8'));
 
@@ -64,7 +64,7 @@ if (listFlagIndex !== -1) {
     process.exit(1);
   }
   process.stdout.write(
-    formatSpecList(spec.path, listSpecItems(spec, testFiles)),
+    formatSpecList(spec.path, listSpecItems(spec, specs, testFiles)),
   );
   process.exit(0);
 }
@@ -74,7 +74,7 @@ if (summaryPath) {
   for (const spec of specs) {
     appendFileSync(
       summaryPath,
-      formatSpecTable(spec.path, listSpecItems(spec, testFiles)),
+      formatSpecTable(spec.path, listSpecItems(spec, specs, testFiles)),
     );
   }
 }

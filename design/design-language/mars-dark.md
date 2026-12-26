@@ -1,7 +1,7 @@
 # mars-dark — "Sora dark" (Mission Control HUD · night ops)
 
 > **Status: shipped · the default theme.** Skeleton, `fx-*` API and shared voices:
-> [README.md](./README.md). Sibling skin: [mars-light.md](./mars-light.md) (same
+> `design/design-language/README.md`. Sibling skin: `design/design-language/mars-light.md` (same
 > HUD concept at dawn).
 
 ## Concept
@@ -44,7 +44,7 @@ All pairs AAA (≥ 7:1).
 ## Theme-specific hazards
 
 - The dark `--fx-art` nebula SVG data-URI bakes its wisp/filament/star colors —
-  re-tint the URI by hand on any palette change (see Sync points in the README).
+  re-tint the URI by hand on any palette change (`.claude/rules/project/design.md › What a colour change updates`).
 - `manifest.json` and `viewport.themeColor` are keyed to this theme (it is the
   default): `background_color` = base-300 `#030610`, `theme_color` = base-100
   `#0d1321`.

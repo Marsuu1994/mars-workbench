@@ -2,13 +2,7 @@
 
 Inventory of the handlers and data-access functions that already exist, so new work extends them instead of duplicating. Detailed contracts (parameters, return shapes, error handling) live in the TypeScript types and code — this file only answers "does something for this already exist, and where?".
 
-## Principles
-
-- Before adding a new action or endpoint, check if an existing one can be extended to cover the case.
-- Keep handlers thin — validate input, call service, return result. No business logic inside handlers.
-- One handler per logical operation, not per UI interaction. A single handler can cover multiple related mutations.
-- If two flows share the same mutation, they share the same handler. Never duplicate handler logic.
-- Use Server Actions for mutations triggered from Server or Client Components, and for every read a page or layout makes (they never call a service or the DAL themselves). Use API routes when you need webhooks, streaming, or third-party callbacks.
+The rules for adding one are in `.claude/rules/project/layers.md › Actions and MCP tools`.
 
 ## Server Actions
 
@@ -77,7 +71,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 
 ## Services (src/services)
 
-`syncService.ts` flow-level spec: [specs/shared.md](./specs/shared.md).
+`syncService.ts` flow-level spec: `design/specs/shared.md`.
 
 | Function | Purpose |
 | --- | --- |

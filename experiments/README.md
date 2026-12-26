@@ -7,7 +7,6 @@ Controlled comparisons of ways of working on this repository — agent workflows
 ```text
 experiments/
 ├── README.md            # this page
-├── AGENTS.md            # rules and templates for the agent that writes or runs a try
 └── <question>/          # one folder per question
     └── tryN/            # one execution: a replication, or a variant that changes one thing
         ├── instruction.md   # what was compared and how: question, arms, measures, hypotheses, budget
@@ -20,16 +19,16 @@ One try, one lab repository, so no try's material is in another's context. What 
 
 ## Reading the results
 
-Start with a try's `report.md`: the conclusion and the numbers behind it come first, then the analysis and what the next try changes. When a number needs context, `instruction.md` says what was compared and how it was measured.
+Start with a try's report: the conclusion and the numbers behind it come first, then the analysis and what the next try changes. When a number needs context, its instruction says what was compared and how it was measured.
 
 | Question | Tries | Status |
 | --- | --- | --- |
-| [page-structure-parallel](./page-structure-parallel/) — serial vs parallel worktree subagents on an architecture-clear refactor | [try1](./page-structure-parallel/try1/report.md), [try2](./page-structure-parallel/try2/report.md) | closed: serial wins at this size (both tries) |
+| `experiments/page-structure-parallel/` — serial vs parallel worktree subagents on an architecture-clear refactor | `experiments/page-structure-parallel/try1/report.md`, `experiments/page-structure-parallel/try2/report.md` | closed: serial wins at this size (both tries) |
 
-No further question is scheduled. The series this one belongs to, six questions and the setup the next try needs, is kept in `design/spike/experiment-setup.md` › 附：实验系列; it starts again from an issue.
+No further question is scheduled. The series this one belongs to, six questions and the setup the next try needs, is kept in `design/spike/experiment-setup.md › 附：实验系列`. It starts again from an issue.
 
 ## Where to start
 
-- To know what an experiment found: its latest `report.md`.
-- To plan a new one: `AGENTS.md` here has the instruction template an agent fills in with you.
+- To know what an experiment found: its latest report.
+- To plan a new one: `.claude/rules/project/experiments.md` has the instruction template an agent fills in with you.
 - To see how a past try was run step by step: its lab repository's controller branch.

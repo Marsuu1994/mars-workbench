@@ -15,35 +15,36 @@ One command from a fresh checkout and every day after: it skips what is already 
 - **Sign in with Google**: copy `supabase/.env.example` to `supabase/.env` and fill in the Google OAuth client's id and secret (its authorized redirect URIs include `http://127.0.0.1:54321/auth/v1/callback`), then `npm run db:stop && npm run db:setup`. To land on the seeded data, uncomment `SEED_EMAIL` in `.env.local` and set it to your Gmail, then `npm run db:reset` and sign in again. The reset also removes the separate, empty user an earlier Google sign-in created, and the seed prints the address it used.
 - **Without Google** (scripts, agents, Playwright): `npm run dev:session` signs in as the seeded dev user and writes its cookies.
 - **Day to day**: `npm run up`; `npm run db:stop` stops the stack (data kept), `npm run db:reset` wipes and reseeds, `npm run setup` does everything but the dev server. `npx prisma migrate dev` works against the stack.
-- **Tests**: `npm test` runs the unit and integration tests (they need a local Postgres: the stack, or `TEST_DATABASE_URL`) and the component tests (in Chromium), `npm run test:e2e` the Playwright suite — one e2e spec per spec doc, each test as its own fresh user, at desktop and mobile width — reusing a running dev server. `npm run check:spec` checks that every item of a spec v2 doc is held by a test. Conventions in [test/README.md](./test/README.md).
+- **Tests**: conventions in `.claude/rules/common/tests.md` and `.claude/rules/project/tests.md`.
+  - `npm test` runs the unit and integration tests with their coverage floors, then the component tests in Chromium. The integration tests need a local Postgres: the stack, or `TEST_DATABASE_URL`.
+  - `npm run test:e2e` runs the Playwright suite, reusing a running dev server: one e2e spec per spec doc, each test as its own fresh user, at desktop and mobile width.
+  - `npm run check:spec` checks that every item of a spec v2 doc is held by a test.
 - **Production**: its credentials live only in `.env.prod`. Once a migration is merged, `npm run db:deploy:prod` applies it.
 
 ## Docs
 
-- [design/](./design/README.md) — centralized design docs:
-  - [baseline](./design/baseline.md) — goal, entities, schema, decisions
-  - [reference](./design/reference.md) — actions/services/DAL inventory
-  - [specs/](./design/specs) — one spec per page (spec v2; the docs in `legacy.txt` still in the legacy format)
-  - [mockup/](./design/mockup) — mockups of designs not yet fully implemented
-- [issues](https://github.com/Marsuu1994/mars-workbench/issues) — open work, one label an issue; rules in AGENTS.md › Workflow › Issues
-- [experiments/](./experiments/README.md) — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
-- [reviews/](./reviews/README.md) — the owner's code reviews, one file per PR: what each comment caught and how it ended
+- `AGENTS.md`: what the app is, how to run it, and where the rules live
+- `.claude/rules/`: the rules agent sessions follow, most of them shared through [mars-harness](https://github.com/Marsuu1994/mars-harness)
+- `design/README.md` — centralized design docs:
+  - `design/baseline.md` — goal, entities, schema, decisions
+  - `design/reference.md` — actions/services/DAL inventory
+  - `design/specs` — one spec per page (spec v2; the docs in `legacy.txt` still in the legacy format)
+  - `design/mockup` — mockups of designs not yet fully implemented
+- [issues](https://github.com/Marsuu1994/mars-workbench/issues) — open work, one label an issue; rules in `.claude/rules/common/issues-and-prs.md › Issues`
+- `experiments/README.md` — controlled comparisons of ways of working (agent workflows, models, tooling): one folder per question, an instruction and a report per try
+- `reviews/README.md` — the owner's code reviews, one file per PR: what each comment caught and how it ended
 - Implemented UI is documented in-app at `/design` — layer-tabbed component gallery, per-feature scenario pages, and short demo videos of the app in real use
 - This README holds the app-wide **Current State**; what changed and when lives in the git history and PR descriptions
 
-### How docs are split (target state)
-
-Every folder that has rules splits them by reader:
-
-- `README.md` is for people: what the folder is for, how it is organized, where to start reading.
-- `AGENTS.md` is for coding agents: the rules to follow and the templates to fill, short and checkable. A `CLAUDE.md` beside it holds `@AGENTS.md`, so Claude Code loads it too.
-- The root `AGENTS.md` keeps only the rules every task needs, plus an index of the folders' `AGENTS.md`.
-
-Today only `experiments/` and `reviews/` follow this; the other folders keep their rules in their README until they migrate; whether they do is decided in #185.
-
 ## Current State
 
-What you can do in the app today, page by page. How it is built lives in [design/](./design/README.md).
+<!--
+How a session keeps this section:
+- It says what you can do in the app today, page by page, high level only. The detail lives in the specs and the PRs.
+- A page's list changes only when what it says is no longer true. A spec written but not built, a style change or a fix leaves it as it is.
+-->
+
+What you can do in the app today, page by page. How it is built lives in `design/README.md`.
 
 ### Board
 

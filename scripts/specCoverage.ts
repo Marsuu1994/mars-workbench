@@ -1,13 +1,25 @@
 /**
  * Spec coverage as pure text checks, so it can be tested without touching
- * files: which items a spec v2 doc has (design/specs/README.md), which IDs
+ * files: which items a spec v2 doc has (.claude/rules/common/specs.md), which IDs
  * each test's title names, what's wrong between the two, and the list of
  * every item with the tests holding it. The command (`npm run check:spec`)
  * is scripts/checkSpec.ts.
  */
 
-/** An item's ID: `<AREA>-n` (`COL-2`), or `A`, `R` or `J` and a number. */
-const ID = String.raw`(?:[A-Z]+-\d+|[ARJ]\d+)`;
+/**
+ * An item's ID: `<AREA>-n` (`COL-2`), or `A`, `R` or `J` and a number; a
+ * bullet of an item can carry a sub-ID of its own, the item's ID and a
+ * number (`BL-9-1`, `J1-3`), which is an item of its own.
+ */
+const ID = String.raw`(?:[A-Z]+-\d+|[ARJ]\d+)(?:-\d+)?`;
+
+/** A list item whose ID goes a second level down (`BL-9-1-1`), which a spec never writes. */
+const NESTED_SUB_ID =
+  /^\s*-\s+(?:\*\((?:pending|removing|bug)\)\*\s+)?\*\*((?:[A-Z]+-\d+|[ARJ]\d+)(?:-\d+){2,})\b/;
+
+/** The item a sub-ID belongs to: `BL-9` for `BL-9-1`, `J1` for `J1-3`; null for an item's own ID. */
+const parentOf = (id: string): string | null =>
+  id.match(/^([A-Z]+-\d+|[ARJ]\d+)-\d+$/)?.[1] ?? null;
 
 /** An item's marker, read only where it belongs: before the ID (`*(pending)* **BL-8**`). */
 const MARKER = String.raw`\*\((pending|removing|bug)\)\*`;
@@ -25,8 +37,23 @@ const TABLE_ROW_ID = new RegExp(
   String.raw`^\|\s*(?:${MARKER}\s+)?(${ID})\s*\|`,
 );
 
-/** The IDs at the start of a test's title: `CARD-2 R4 a Done card …`. */
-const TITLE_IDS = new RegExp(String.raw`^(?:${ID}\s+)+`);
+/**
+ * An ID as a test's title writes it: a full ID, which names its spec
+ * (`board:CARD-2`), or a short one (`CARD-2`), as the titles written before
+ * full IDs do.
+ */
+const TITLE_ID = new RegExp(
+  String.raw`^(?:([a-z0-9]+(?:-[a-z0-9]+)*):)?(${ID})$`,
+);
+
+/** The IDs at the start of a test's title: `board:CARD-2 board:R4 a Done card …`. */
+const TITLE_IDS = new RegExp(
+  String.raw`^(?:(?:[a-z0-9]+(?:-[a-z0-9]+)*:)?${ID}\s+)+`,
+);
+
+/** A spec's name in a full ID: its file name without `.md` (`design-console`). */
+const specNameOf = (specPath: string) =>
+  specPath.split('/').at(-1)!.replace(/\.md$/, '');
 
 /**
  * A test call and its title: `it(`, `it.fails(`, `test(`, `test.step(`, …
@@ -61,6 +88,7 @@ export interface SpecItem {
 
 export interface TestTitle {
   title: string;
+  /** The IDs at the start of the title, as it writes them: full or short */
   ids: string[];
   /** An `it.fails`: it holds a `(bug)` item */
   fails: boolean;
@@ -76,8 +104,8 @@ export interface Spec {
   markdown: string;
 }
 
-/** How wide the terminal list's ID column is: the longest ID (`CARD-7`) and a gap. */
-const ID_COLUMN_WIDTH = 8;
+/** How wide the terminal list's ID column is: the longest sub-ID (`CARD-7-1`) and a gap. */
+const ID_COLUMN_WIDTH = 10;
 
 /** A test holding an item. */
 interface Holder {
@@ -157,7 +185,7 @@ export const findLegacyProblems = ({
     const hasIds = parseSpecItems(markdown).length > 0;
     if (!legacyNames.has(name) && !hasIds) {
       problems.push(
-        `design/specs/${name} has no IDs: a doc not on ${LEGACY_LIST_PATH} is written in spec v2 (design/specs/README.md › Spec v2).`,
+        `design/specs/${name} has no IDs: a doc not on ${LEGACY_LIST_PATH} is written in spec v2 (\`.claude/rules/common/specs.md › Spec v2\`).`,
       );
     }
     if (legacyNames.has(name) && hasIds) {
@@ -272,19 +300,29 @@ const findHolders = (specs: Spec[], testFiles: TestFile[]) => {
     }
 
     for (const {title, ids, fails} of titles) {
-      for (const id of ids) {
-        const owners = specPaths.filter(specPath =>
+      for (const writtenId of ids) {
+        const [, specName, id] = writtenId.match(TITLE_ID)!;
+        const candidates = specName
+          ? specPaths.filter(specPath => specNameOf(specPath) === specName)
+          : specPaths;
+        if (candidates.length === 0) {
+          problems.push(
+            `${path}: a title names ${writtenId}, but the file names no spec called ${specName} on a \`// Spec:\` line.`,
+          );
+          continue;
+        }
+        const owners = candidates.filter(specPath =>
           itemsBySpec.get(specPath)?.some(item => item.id === id),
         );
         if (owners.length === 0) {
           problems.push(
-            `${path}: a title names ${id}, which ${specPaths.join(' or ')} doesn't have.`,
+            `${path}: a title names ${writtenId}, which ${candidates.join(' or ')} doesn't have.`,
           );
           continue;
         }
         if (owners.length > 1) {
           problems.push(
-            `${path}: ${id} is in ${owners.join(' and ')}; split the file by spec.`,
+            `${path}: ${id} is in ${owners.join(' and ')} — write its full ID: ${owners.map(owner => `\`${specNameOf(owner)}:${id}\``).join(' or ')}.`,
           );
           continue;
         }
@@ -302,7 +340,8 @@ const findHolders = (specs: Spec[], testFiles: TestFile[]) => {
  * Everything wrong between the v2 specs and the tests, one sentence each:
  * a marker written after its ID, an item no test holds, a bug no `it.fails` holds, an item that isn't a bug
  * held only by `it.fails`, a title naming an ID its spec doesn't have (or one
- * still pending), an ID used twice, and a skipped block in a test file.
+ * still pending), an ID used twice, a sub-ID two levels down or without its
+ * item, and a skipped block in a test file.
  */
 export const findSpecProblems = (
   specs: Spec[],
@@ -310,12 +349,29 @@ export const findSpecProblems = (
 ): string[] => {
   const {problems, itemsBySpec, holdersBySpec} = findHolders(specs, testFiles);
 
+  for (const {path, markdown} of specs) {
+    for (const line of markdown.split('\n')) {
+      const nested = line.match(NESTED_SUB_ID)?.[1];
+      if (nested) {
+        problems.push(
+          `${path}: ${nested} goes two levels down — a sub-ID is one level only (\`BL-9-1\`), and a bullet under it has no ID.`,
+        );
+      }
+    }
+  }
+
   for (const [specPath, items] of itemsBySpec) {
     const seen = new Set<string>();
     const holders = holdersBySpec.get(specPath);
     for (const {id, pending, bug, misplacedMarker} of items) {
       if (seen.has(id)) problems.push(`${specPath}: ${id} is used twice.`);
       seen.add(id);
+      const parent = parentOf(id);
+      if (parent && !items.some(item => item.id === parent)) {
+        problems.push(
+          `${specPath}: ${id} is a sub-ID, but its item ${parent} isn't in the spec — a sub-ID sits under its item.`,
+        );
+      }
       if (misplacedMarker) {
         problems.push(
           `${specPath}: ${id}'s marker sits after its ID, where it isn't read — move it before the ID: \`${misplacedMarker}\`.`,
@@ -331,7 +387,7 @@ export const findSpecProblems = (
         }
       } else if (heldBy.length === 0) {
         problems.push(
-          `${specPath}: no test holds ${id} — name it at the start of the title of the test that checks it.`,
+          `${specPath}: no test holds ${id} — name its full ID, \`${specNameOf(specPath)}:${id}\`, at the start of the title of the test that checks it.`,
         );
       } else if (bug && !heldBy.some(holder => holder.fails)) {
         problems.push(
@@ -355,12 +411,17 @@ const stateOf = (item: SpecItem, heldBy: Holder[]): ItemState => {
   return heldBy.length > 0 ? 'held' : 'not held';
 };
 
-/** Every item in one spec, in order, with where it stands and the tests holding it. */
+/**
+ * Every item in one spec, in order, with where it stands and the tests
+ * holding it. Every spec is read, so a test file that names this spec and
+ * another counts too.
+ */
 export const listSpecItems = (
   spec: Spec,
+  specs: Spec[],
   testFiles: TestFile[],
 ): ListedItem[] => {
-  const {itemsBySpec, holdersBySpec} = findHolders([spec], testFiles);
+  const {itemsBySpec, holdersBySpec} = findHolders(specs, testFiles);
   const holders = holdersBySpec.get(spec.path);
   return (itemsBySpec.get(spec.path) ?? []).map(item => {
     const heldBy = holders?.get(item.id) ?? [];

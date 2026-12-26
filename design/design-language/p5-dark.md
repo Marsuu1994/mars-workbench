@@ -4,7 +4,7 @@
 > (untouched) — selected from the Settings overlay theme picker
 > (`design/specs/auth.md`, Theme Change Flow). All geometry is gated under
 > `[data-theme='p5-dark']` in `globals.css` (the "P5 DARK — geometry fork"
-> section). Skeleton, `fx-*` API and shared voices: [README.md](./README.md).
+> section). Skeleton, `fx-*` API and shared voices: `design/design-language/README.md`.
 > There is no P5 light variant; mars-light is the only light theme.
 
 ## Concept
@@ -93,7 +93,7 @@ on cards (per-kind risk, #174); if they blur, push error toward magenta (hue ~5)
 ### Surface-only vars (never text)
 
 Like `--fx-art`, these live outside the daisyUI token set. They are role variables
-every theme declares (variable contract, [README.md](./README.md)); the values below
+every theme declares (`.claude/rules/project/design.md › One variable contract`); the values below
 are p5-dark's, and the mars themes declare token-derived equivalents:
 
 | Var | OKLCH | ≈ Hex | Role | Constraint |
@@ -234,9 +234,9 @@ Hover motion never replaces focus styling.
 
 ## Sync points
 
-Changing this theme's palette means touching, together: its daisyUI block and its
-`[data-theme='p5-dark']` variable block in `src/app/globals.css` (plus its
-`--login-*` vars), and the tables in this file (re-measure the contrast, README ›
-Contrast). `public/manifest.json` and `viewport.themeColor` follow the default
-theme, mars-dark, so they don't change. The Anton subset sits in the font pipeline
-next to Geist.
+Changing this theme's palette means touching, together:
+
+- its daisyUI block and its `[data-theme='p5-dark']` variable block in `src/app/globals.css`, plus its `--login-*` vars;
+- the tables in this file: re-measure the contrast (`.claude/rules/project/design.md › Contrast`).
+
+`public/manifest.json` and `viewport.themeColor` follow the default theme, mars-dark, so they don't change. The Anton subset sits in the font pipeline next to Geist.

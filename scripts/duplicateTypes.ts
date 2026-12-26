@@ -1,6 +1,6 @@
 /**
- * Finds types declared more than once with the same shape (AGENTS.md › Coding
- * Conventions › General, DRY). It reads shapes through the type checker, not
+ * Finds types declared more than once with the same shape
+ * (`.claude/rules/common/code-style.md › General`, DRY). It reads shapes through the type checker, not
  * the source text, so an import alias, an `extends` or a `Pick` can't hide a
  * repeat, and two types that only share a name stay apart. The command
  * (`npm run check:duplicate-types`) is scripts/checkDuplicateTypes.ts.
@@ -238,7 +238,7 @@ export function formatDuplicateTypes(duplicates: DuplicateShape[]): string {
     ].join('\n'),
   );
   return [
-    `${duplicates.length === 1 ? 'A shape is' : `${duplicates.length} shapes are`} declared more than once (AGENTS.md › Coding Conventions › General, DRY):`,
+    `${duplicates.length === 1 ? 'A shape is' : `${duplicates.length} shapes are`} declared more than once (\`.claude/rules/common/code-style.md › General\`, DRY):`,
     ...blocks,
     'Keep one declaration and import it, or derive the others from it (Pick, Omit, extends).',
   ].join('\n\n');

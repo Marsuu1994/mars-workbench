@@ -1,6 +1,9 @@
 # Spike: 下一次实验之前 — 工具放哪、仓库怎么分、按什么顺序做
 
-**Status: decided** · 2026-10-31（2026-12-23：tracker 搬到 issue，实验系列没有开 issue，它的内容搬到了文末「附：实验系列」）· 回答当时的 tracker 条目 *Harness engineering › Setup* · 相关：`experiments/AGENTS.md`（实验的规则）、`experiments/page-structure-parallel/try2/report.md`（这一轮的教训和单位成本）、PR #82 的 `code-reviewer-agent.md`（Eval strategy）
+**Status: decided** · 2026-10-31 · 回答当时的 tracker 条目 *Harness engineering › Setup*
+
+- 2026-12-23：tracker 搬到 issue。实验系列没有开 issue，它的内容搬到了文末「附：实验系列」。
+- 相关：`.claude/rules/project/experiments.md`（实验的规则）、`experiments/page-structure-parallel/try2/report.md`（这一轮的教训和单位成本）、PR #82 的 `code-reviewer-agent.md`（Eval strategy）
 
 > 语言说明：正文中文；仓库名、分支名、脚本名、代码标识保留英文（lab repository / controller branch / `check:clicks` / `make-review-branch.sh`），和仓库里的叫法一一对应。
 
@@ -44,7 +47,7 @@
 
 | 类 | 例子 | 放哪 | 为什么 |
 | --- | --- | --- | --- |
-| 1 · 实验的结论和规则 | 每个 try 的 instruction 和 report；`experiments/AGENTS.md`、README | 主仓库 `experiments/` | 给人看的结论要和代码放在一起；体积小 |
+| 1 · 实验的结论和规则 | 每个 try 的 instruction 和 report；`.claude/rules/project/experiments.md`、README | 主仓库 `experiments/` | 给人看的结论要和代码放在一起；体积小 |
 | 2 · controller 的 SOP 和通用工具 | 预算规则、阶段排法、brief 模板；建 review 分支、scrub、行为检查批跑、session 用量、transcript 指标、清单的机械部分、评审收集、窗口预算 | 主仓库 `.claude/skills/experiment-controller/`（`SKILL.md` + `scripts/` + `templates/`） | 每一轮都用，要版本化；只在 owner 点名时加载（`disable-model-invocation`），平时不占 context；起点分支删掉它，run 和评审看不到 |
 | 3 · 实验的测量工具：测已有行为 | `check:clicks` 覆盖的流程（回归保护） | 写 instruction 时定下、做好，开跑前单独进主仓库 `e2e/` 或单测，进 CI | 你和 instruction 一起审过才开跑；进了 CI，每个 PR 都受益；实验直接用 `npm run test:e2e` |
 | 3′ · 实验的测量工具：测还没做的行为 | error framework 的错误路径测试（验收） | 写 instruction 时写好，以 `it.fails` 进主仓库（CI 记为预期失败，保持绿）；实验开始时起点分支把它们翻成普通测试 | CI 就是基准：做之前是已知失败，做完是通过；run 看到的红 CI 就是 spec；跑完后同一批测试就是 evals case 的检查 |
@@ -84,7 +87,7 @@ skill 的 `scripts/` 第一版。前五个从 lab 仓库的 `tools/` 搬来、�
 5. ✓ **顺序**（owner，2026-10-31）：上表的 1–10，之后可以再调。
 6. ✓ **controller 的 model**（owner，2026-10-31）：固定 Opus high。
 7. ✓ **lab 仓库的默认分支**（owner，2026-10-31）："起点"指 controller 做好的**起点分支**（主仓库 `main` 的快照加一个实验专用的 commit），run 和它们的 worktree 都从它出发。lab 仓库不推 `main`，起点分支就是它的默认分支，worktree 不会再像 B4 那样建在别的 commit 上（流程第 2 步）。
-8. **数据集**：按 `experiments/AGENTS.md` 第 6 条决定这一轮的实现要不要进 evals 仓库（抓到了 CI 漏掉、经裁决确认的真问题才进）。
+8. **数据集**：按 `.claude/rules/project/experiments.md` 第 6 条决定这一轮的实现要不要进 evals 仓库（抓到了 CI 漏掉、经裁决确认的真问题才进）。
 9. **收尾**：session 归档；owner 把 lab 仓库归档。
 
 ## evals 仓库的构想
@@ -111,7 +114,7 @@ mars-workbench-evals/
 | # | 做什么 | 谁 | 依赖 | 产出 |
 | --- | --- | --- | --- | --- |
 | 1 | 这份 spike 定下来 | owner 回答 Q1–Q7 | — | Decision |
-| 2 | `experiment-controller` skill：`SKILL.md`（上面的流程）、`scripts/`（通用工具清单）、`templates/`（brief、评审 prompt、instruction 骨架）；`experiments/AGENTS.md` 改成指向 skill | 一个 PR（和 3 一起） | 1 | skill 进主仓库 |
+| 2 | `experiment-controller` skill：`SKILL.md`（上面的流程）、`scripts/`（通用工具清单）、`templates/`（brief、评审 prompt、instruction 骨架）；`.claude/rules/project/experiments.md` 改成指向 skill | 一个 PR（和 3 一起） | 1 | skill 进主仓库 |
 | 3 | `check:clicks` 的流程按 Q1 处理，和 2 放在同一个 PR | 同 2 | 1 | e2e 覆盖三页的写入流程 |
 | 4 | evals 仓库：owner 建仓装 App；controller 建 page-structure case（16 个实现、裁决过的答案、清单） | owner + 一个 session | 2 | case v1 |
 | 5 | reviewer model（Harness › 3 的测量）：十个 try2 diff 用 Opus、Sonnet 审（站得住再加 Haiku），和已有的 Fable 比；同时是 PR #82 的 Round 1 | 一个实验 | 4 | 选定 reviewer；code review agent 的去留 |
@@ -170,7 +173,7 @@ mars-workbench-evals/
   - 窗口预算的规则：`rate_limit_info.status` 会先变成 `allowed_warning`，再变成 `rejected`。2026-10-27 见过一次：唯一跑完的那个 review 报的是 `allowed_warning`，另外九个停在了 `rejected`。所以一批只在状态是 `allowed` 时才启动。
   - 一个 try 的起点分支要删掉这个 skill，就像删掉 `experiments/` 一样，run 和 reviewer 都看不到它。
   - 它单独一个 PR。
-- evals 仓库 `mars-workbench-evals`：由 owner 建（2026-11-01 定的）。v1 是 page-structure 这个 case：try1 的六个和 try2 的十个实现，答案从它们的评审和清单里裁决一次。一个 try 的数据什么时候进这个仓库，见 `experiments/AGENTS.md`。
+- evals 仓库 `mars-workbench-evals`：由 owner 建（2026-11-01 定的）。v1 是 page-structure 这个 case：try1 的六个和 try2 的十个实现，答案从它们的评审和清单里裁决一次。一个 try 的数据什么时候进这个仓库，见 `.claude/rules/project/experiments.md`。
 
 ### 3 · Code review agent
 
