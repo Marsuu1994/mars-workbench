@@ -27,7 +27,7 @@ Directory responsibilities only — for concrete file and component names, read 
 public/                            # PWA manifest, service worker, icons
 prisma/                            # schema.prisma + migrations/
 supabase/                          # Local Supabase stack config (Postgres + Auth in Docker)
-scripts/                           # Repo checks run in CI; the local stack's setup, seed, and dev and e2e sessions
+scripts/                           # Repo checks and the local stack's commands — map in scripts/README.md
 test/                              # Test helpers — map in test/README.md; unit, integration and component tests sit next to their modules
 e2e/                               # Playwright specs: a spec v2 page's journeys, a legacy doc's flows
 .claude/                           # Claude Code skills, subagents and their shared context; rules/ holds the rules sessions follow (common/ is shared, project/ is this app's own); settings.json and hooks/ hold a reviewer to its job and remind a session of a skill or a review
