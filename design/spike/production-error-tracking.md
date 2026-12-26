@@ -4,9 +4,23 @@
 
 > 语言约定：叙述用中文；产品名、SDK API、文件名、env 变量和代码标识保留英文（Sentry、DSN、issue、breadcrumb、`onRequestError`、`captureException`、`runTool`），和代码、Sentry 控制台一一对应。
 
-这份 spike 分六部分：起因和现状；需要什么；Sentry 101（概念加通用代码示例，给没用过 Sentry 的读者）；在本项目里怎么接；几个方案的对比；实施计划和待 owner 决定的问题。
+这份 spike 分六部分：
 
-**结论先行**：推荐方案 A。接 Sentry 免费档，只管报错和告警：服务端的报错由 Next.js 的 `onRequestError` 自动交给 Sentry，MCP 工具的报错在 `runTool` 里手动上报，客户端崩溃由 `global-error.tsx` 上报。新 issue 发邮件给 owner。Sentry 抓不到的平台级问题（比如 Vercel 的 300 秒超时）继续交给已有的每日巡检。日志保留、指标、tracing 这一期都不做。
+1. 起因和现状
+2. 需要什么
+3. Sentry 101：概念加通用代码示例，给没用过 Sentry 的读者
+4. 在本项目里怎么接
+5. 几个方案的对比
+6. 实施计划和待 owner 决定的问题
+
+**结论先行**：推荐方案 A，接 Sentry 免费档，只管报错和告警。
+
+- 服务端：报错由 Next.js 的 `onRequestError` 自动交给 Sentry。
+- MCP 工具：报错在 `runTool` 里手动上报。
+- 客户端：崩溃由 `global-error.tsx` 上报。
+- 告警：新 issue 发邮件给 owner。
+- Sentry 抓不到的平台级问题（比如 Vercel 的 300 秒超时）：继续交给已有的每日巡检。
+- 日志保留、指标、tracing：这一期都不做。
 
 ## 起因和现状
 
@@ -76,7 +90,15 @@ Sentry 是一个托管的报错追踪服务。应用里装上它的 SDK，报错
 
 ### 免费档（Developer）能用什么
 
-2026-12-21 从 [sentry.io/pricing](https://sentry.io/pricing) 查到：每月 5,000 个报错 event，5 GB 日志，500 万个 tracing span，50 个 session replay，1 个用户，数据保留 30 天，告警只能发邮件（不能发 Slack），另有 1 个 uptime monitor 和 1 个 cron monitor。付费的 Team 档是每月 $26（年付）或 $29（月付）。
+2026-12-21 从 [sentry.io/pricing](https://sentry.io/pricing) 查到：
+
+- 每月 5,000 个报错 event
+- 5 GB 日志，500 万个 tracing span，50 个 session replay
+- 1 个用户，数据保留 30 天
+- 告警只能发邮件，不能发 Slack
+- 1 个 uptime monitor 和 1 个 cron monitor
+
+付费的 Team 档是每月 $26（年付）或 $29（月付）。
 
 一个人用的 app，正常情况下每月的报错远到不了 5,000。如果某个 bug 在循环里疯狂报错，超出额度后当月剩下的 event 会被丢弃，不会扣钱。
 
@@ -209,11 +231,11 @@ Sentry.init({
 
 `runTool` 现在拿不到工具名，要多一个参数，每个工具文件调用时传进来。
 
-**`src/app/global-error.tsx`**：照 Sentry 文档的写法，`useEffect` 里 `Sentry.captureException(error)`。它显示的页面本身属于 issue #178（error handling 的 presentation 部分），这一期只放一个最简单的版本，文案走 next-intl。
+其余几处：
 
-**`next.config.ts`**：现在已经是 `withNextIntl(nextConfig)`，改成 `withSentryConfig(withNextIntl(nextConfig), {org, project, authToken: process.env.SENTRY_AUTH_TOKEN, silent: !process.env.CI, widenClientFileUpload: true})`。
-
-**用户**：在 `getCurrentUserId` 之后 `Sentry.setUser({id: userId})`，只有 Supabase 的 user id。`sendDefaultPii: false` 让 SDK 不带 IP 和请求头。
+- **`src/app/global-error.tsx`**：照 Sentry 文档的写法，`useEffect` 里 `Sentry.captureException(error)`。它显示的页面本身属于 issue #178（error handling 的 presentation 部分），这一期只放一个最简单的版本，文案走 next-intl。
+- **`next.config.ts`**：现在已经是 `withNextIntl(nextConfig)`，改成 `withSentryConfig(withNextIntl(nextConfig), {org, project, authToken: process.env.SENTRY_AUTH_TOKEN, silent: !process.env.CI, widenClientFileUpload: true})`。
+- **用户**：在 `getCurrentUserId` 之后 `Sentry.setUser({id: userId})`，只有 Supabase 的 user id。`sendDefaultPii: false` 让 SDK 不带 IP 和请求头。
 
 ### 环境变量和账号
 
