@@ -9,7 +9,7 @@ What only Mars Workbench's specs follow. How a spec is written in any project is
 
 ## Formats in this folder
 
-- `design/specs/board.md` and `design/specs/design-console.md` were written before sub-IDs and Context, so they catch up as they are edited (`› Catching up`).
+- `design/specs/board.md` and `design/specs/design-console.md` are in spec v2, written before sub-IDs and Context, so they catch up as they are edited (`› Catching up`).
 - An app-wide decision and its reasons live in `design/baseline.md › Architecture Decision`, not only in the spike.
 - The docs `design/specs/legacy.txt` lists are legacy docs (`› Legacy docs`).
 - A page without a screen, such as sync or MCP, has only the sections it needs. MCP's Actions are its tools, one row per tool.
@@ -46,7 +46,6 @@ The demo videos on the Demos page are the only displayed objects. The board's mo
 
 What `npm run check:spec` holds, comparing with main where the branch left it:
 
-- the list: it only gets shorter, and an entry leaves it in the change that fixes it;
 - an item on the list: a change that edits it gives each of its bullets a sub-ID, and names them in the tests' titles;
 - a doc on the list: a change that adds or edits any of its items writes its Context;
 - a pointer renamed in an item isn't an edit.
