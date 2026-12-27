@@ -198,11 +198,12 @@ describe('findLookAlikes', () => {
 });
 
 describe('isRuleDoc', () => {
-  it('reads AGENTS.md, the READMEs, .claude and the design language, and not a page spec', () => {
+  it('reads AGENTS.md, the READMEs, .claude, the design language and the docs directly in design/, and not a page spec', () => {
     expect(isRuleDoc('AGENTS.md')).toBe(true);
     expect(isRuleDoc('test/README.md')).toBe(true);
     expect(isRuleDoc('.claude/agents/ui-verifier.md')).toBe(true);
     expect(isRuleDoc('design/design-language/themes.md')).toBe(true);
+    expect(isRuleDoc('design/baseline.md')).toBe(true);
     expect(isRuleDoc('design/specs/home.md')).toBe(false);
   });
 });

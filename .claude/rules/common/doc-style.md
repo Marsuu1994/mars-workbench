@@ -8,8 +8,8 @@ paths:
 
 The rules every doc in this repository follows. Docs are written for the owner to read; agents read them too.
 
-- A session that writes a doc follows these rules, and `doc-reviewer` judges a change to a rule doc by their IDs (`.claude/rules/common/workflow.md › Subagents`).
-- Each rule says who checks it. (script): `check:docs` or `check:doc-growth` checks it, and a test of that script names the rule's ID at the start of its title (`it('PLAIN-1: passes a sentence of the longest length, …')`). (llm): `doc-reviewer` judges it.
+- A session that writes a doc follows these rules. `doc-reviewer`, or `write-spec-reviewer` for a spec, judges the change by their IDs (`.claude/rules/common/workflow.md › Subagents`).
+- Each rule says who checks it. (script): `check:docs` or `check:doc-growth` checks it, and a test of that script names the rule's ID at the start of its title (`it('PLAIN-1: passes a sentence of the longest length, …')`). (llm): the reviewer judges it.
 - IDs take the form `AREA-n`, and a new ID is one more than the highest in its area (`.claude/rules/common/specs.md › Items and IDs`). A Bad or Good example under a rule has no ID of its own.
 
 ## Each kind of doc
