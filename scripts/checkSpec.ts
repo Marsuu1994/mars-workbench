@@ -4,15 +4,18 @@
  *   no title names an item that isn't there
  *   (`.claude/rules/common/specs.md › Items and IDs`);
  * - the legacy docs (design/specs/legacy.txt) only get fewer, and none grows,
- *   compared with main where this branch left it.
+ *   compared with main where this branch left it;
+ * - what the other docs still have to catch up on (design/specs/catch-up.txt)
+ *   only gets less (scripts/specCatchUp.ts).
  *
  * `npm run check:spec -- --list board` prints board.md's items, each with
  * where it stands and the tests holding it. In CI, every spec's list goes
  * into the job summary.
  */
 import {spawnSync} from 'node:child_process';
-import {appendFileSync, readFileSync, readdirSync} from 'node:fs';
+import {appendFileSync, existsSync, readFileSync, readdirSync} from 'node:fs';
 import {basename, join} from 'node:path';
+import {CATCH_UP_LIST_PATH, findCatchUpProblems} from './specCatchUp';
 import {
   LEGACY_LIST_PATH,
   findLegacyProblems,
@@ -42,6 +45,10 @@ const docs = readdirSync(SPECS_DIR, {recursive: true, encoding: 'utf8'})
   .filter(name => name.endsWith('.md') && basename(name) !== 'README.md')
   .map(name => ({name, markdown: readFileSync(join(SPECS_DIR, name), 'utf8')}));
 const legacy = parseLegacyList(readFileSync(LEGACY_LIST_PATH, 'utf8'));
+
+const catchUpList = existsSync(CATCH_UP_LIST_PATH)
+  ? parseLegacyList(readFileSync(CATCH_UP_LIST_PATH, 'utf8'))
+  : [];
 
 const specs = docs
   .filter(({name}) => !legacy.includes(name))
@@ -100,6 +107,14 @@ const markdownByName = new Map(
   }),
 );
 
+const baseCatchUpList = readAt(baseCommit, CATCH_UP_LIST_PATH);
+const baseMarkdownByPath = new Map(
+  specs.flatMap(({path}) => {
+    const markdown = readAt(baseCommit, path);
+    return markdown === null ? [] : [[path, markdown] as const];
+  }),
+);
+
 const problems = [
   ...findLegacyProblems({
     docs,
@@ -107,6 +122,14 @@ const problems = [
     base: {
       legacy: baseLegacyList === null ? null : parseLegacyList(baseLegacyList),
       markdownByName,
+    },
+  }),
+  ...findCatchUpProblems({
+    specs,
+    list: catchUpList,
+    base: {
+      list: baseCatchUpList === null ? null : parseLegacyList(baseCatchUpList),
+      markdownByPath: baseMarkdownByPath,
     },
   }),
   ...findSpecProblems(specs, testFiles),
@@ -128,4 +151,7 @@ for (const {path, markdown} of specs) {
 }
 console.warn(
   `${legacy.length} legacy docs left (${LEGACY_LIST_PATH}), none grown.`,
+);
+console.warn(
+  `${catchUpList.length} specs or items left to catch up (${CATCH_UP_LIST_PATH}).`,
 );

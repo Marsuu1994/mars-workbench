@@ -16,6 +16,7 @@
         "README.md",
         ".claude/README.md",
         "test/README.md",
+        "scripts/README.md",
         "design/README.md",
         "reviews/README.md",
         "experiments/README.md"
