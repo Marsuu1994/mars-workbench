@@ -31,8 +31,8 @@ Draw `design/mockup/mockup-<area>.html` as `.claude/rules/common/mockups.md` say
 - Options side by side, ranked by the Principles, with your recommendation.
 - Real data, not one tidy case. Show the combinations the owner will actually meet.
 - For an interaction, make After clickable, so the owner can try it.
-- A design with several parts: one module per tab, then one final tab that puts them together.
-- Its decisions, notes and spec outline, kept in step with the drawing every round: each round adds its choices and trade-offs to the top of the decisions tab.
+- A design with several parts: laid out as `.claude/rules/project/design.md › Mockups` says.
+- Its other three tabs (`.claude/rules/common/mockups.md › The four tabs`), kept in step with the drawing every round.
 
 Before pushing, check it renders: every screen, every theme, no console errors. After pushing, give the owner the mockup's link in your reply (`.claude/rules/common/mockups.md`).
 

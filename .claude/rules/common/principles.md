@@ -22,7 +22,7 @@ The principles fall into six groups, and the items in a group pull the same way.
 - **1.2 When what exists works, change it the least.** Prefer a small change to the current screen over a new layout, and the simplest behaviour over a clever one.
   - Bad: five new desktop layouts to fill the room a moved Done column left (#115 R11–14).
   - Good: the product's Todo and Done columns, each gaining only a tag — This week, Today (#115 R15, R25). A card pulled after the day is done simply reopens the ring grey (#115 R19).
-- **1.3 The fewest actions, the least friction.** Every extra step is a reason to stop using the app; ask first whether a step can go — this is the direction of Mars Workbench's Phase 2. A move becomes a tap on the card, and the board has no dragging at all.
+- **1.3 The fewest actions, the least friction.** Every extra step is a reason to stop using the app; ask first whether a step can go.
   - Bad: the old three columns, a card walking Backlog → Todo → Doing → Done (#109 R11).
   - Good: no Doing column (#109 R11). A card is completed by tapping it, not by dragging it into Done (#115 R7–8). A backlog card goes to the board with its `↑ Todo`, on both widths (#115 R14).
   - The one exception: an action the user can't take back gets one confirming state, in place — never an undo banner after it. Good: the tapped card's ✓ Complete instead of a 5-second Undo snackbar (#115 R7–8).

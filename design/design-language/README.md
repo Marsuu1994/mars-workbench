@@ -2,7 +2,7 @@
 
 Per-theme visual specs plus the shared skeleton they all hang on. Implemented in
 `src/app/globals.css` (daisyUI theme blocks + the `fx-*` layer). The rules for
-colour, themes, type and motion are in `.claude/rules/project/design.md`.
+colour, themes, type and motion are in `.claude/rules/common/design.md` and `.claude/rules/project/design.md`.
 
 ## Themes
 

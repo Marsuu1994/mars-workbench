@@ -7,7 +7,7 @@ Centralized design documentation for Mars Workbench. Code is organized layer-fir
 | Path | Purpose |
 | --- | --- |
 | `design/baseline.md` | The one app-wide design baseline: goal, implemented features, entities, full Prisma schema, architecture decisions. |
-| `design/design-language/` | Per-theme visual specs (`mars-dark` · `mars-light` · `p5-dark`, one md per theme) and the table of `fx-*` utilities. The rules for colour, type and motion are in `.claude/rules/project/design.md`, and the owner's Principles every design is judged by are in `.claude/rules/common/principles.md`. |
+| `design/design-language/` | Per-theme visual specs (`mars-dark` · `mars-light` · `p5-dark`, one md per theme) and the table of `fx-*` utilities. The rules for colour, type and motion are in `.claude/rules/common/design.md` and `.claude/rules/project/design.md`. The owner's Principles every design is judged by are in `.claude/rules/common/principles.md`. |
 | `design/session-log.md` | A local session's parking lot for notes and ideas, wrapped up into issues, a spike or the docs before the session's final PR. |
 | `design/reference.md` | Lean lookup tables for server actions, services, and DAL functions. |
 | `design/specs/` | One spec per page. How a spec is written: `.claude/rules/common/specs.md` and `.claude/rules/project/specs.md`. |

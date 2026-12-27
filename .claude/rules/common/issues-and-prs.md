@@ -53,6 +53,24 @@ Each issue carries one label:
   4. Run `npm run format`, then `npm run check` and `npm test`, and `npm run test:e2e` when a page changed.
 - **The PR description** lets the owner decide without opening the diff:
   - The description says what the PR is now, not what its first commit was. When a push changes what the PR does, the session updates the description.
-  - The description quotes every line the owner is asked to confirm, and every line a rule change rewrites, with its file and section. It quotes each line under `Now:` and `After:`.
+  - The description quotes every line the owner is asked to confirm, and every line whose meaning a rule change alters, with its file and section. It quotes each line under `Now:` and `After:`.
   - Everything the owner must decide sits under one `For Mars to confirm` heading (`.claude/rules/common/owner.md`). Each decision under it gives its options and the one the session recommends.
   - Once the owner answers, the session adds `Done in <commit>: <what changed>` under the decision. It never deletes the decision.
+
+## What the owner reads in a PR
+
+The owner reads closely only what changes the meaning. The session sorts each change in a PR into one of three kinds:
+
+- **Meaning**: new content is written, or content is deleted, or a rule, a behaviour or a fact now says something else.
+- **Wording**: the text says the same thing more clearly, such as an "it" replaced by the noun it stands for.
+- **Mechanical**: a move, a rename, a fixed pointer, formatting, a generated file, or a word-for-word copy.
+
+A change that adds, drops or alters a condition, an exception or who acts is Meaning, however few words it touches. So is a change the session isn't sure about.
+
+How the PR shows the three kinds:
+
+- **Commits**: each commit holds one kind and names it at the start of its title, such as `Wording: …`. The description links the Meaning commits, so the owner can open them alone.
+- **Description**: Meaning comes first, in full. Wording and Mechanical go in one closed `<details>` block, whose `<summary>` says in a sentence what they do and in how many files.
+  - Inside the block, each file or group of files gets one line that says what was done there, with no quotes.
+  - The `Doc growth:` and `Doc review:` lines go at the end of the block, or at the end of the description when it has no block.
+- **A PR of its own**: when most of a PR's diff is Mechanical, those changes go in a separate PR, which the owner approves without reading it line by line.

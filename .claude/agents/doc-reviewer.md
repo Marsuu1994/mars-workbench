@@ -15,17 +15,18 @@ Your shell runs only `git diff`, `git show`, `git log` and `npm run check:docs`,
 
 ## The rule docs
 
-- **Reviewed**: `AGENTS.md`, any README, every Markdown file under `.claude/`, and `design/design-language/`.
-- **Not reviewed here**: a page spec's items (`write-spec-reviewer`'s), a spike (the owner's), and `reviews/pr-*.md` (the owner's words, quoted).
+- **Reviewed**: `AGENTS.md`, any README, every Markdown file under `.claude/`, `design/design-language/`, and the docs directly in `design/`.
+- **Not reviewed here**: a page's spec (`write-spec-reviewer`'s, by the same doc style and the spec rules), a spike (the owner's), and `reviews/pr-*.md` (the owner's words, quoted).
 
 ## The brief
 
-The main session commits the change, then runs `npm run brief:doc-review`. For a later round, it adds `-- --since <the commit the last round reviewed>`. The command writes these items:
+The main session commits the change, then runs `npm run brief:doc-review`. For a later round, it adds `-- --since <the commit the last round reviewed>`. The command writes the brief to a file and prints its path. The brief holds these items:
 
 - **The round**: the first, or a later one with the commit the last round reviewed.
 - **The base** to diff against, and the commit under review.
 - **The rule docs the change touches**, by path. Each has its words at the base and now, and the lines the change rewrites, before and now.
-- **The output of `npm run check:docs` and `npm run check:doc-growth`**.
+- **The output of `npm run check:docs` and `npm run check:doc-growth`.**
+- **The look-alikes**: for each changed rule block, up to three blocks in other rule docs that read most like it. `npm run brief:doc-review` finds them by comparing words (`scripts/docDuplicates.mts`), and the reviewer judges whether one is a copy (`.claude/rules/common/doc-style.md › HOME-1`).
 
 The command leaves a blank, `<fill in: …>`, for each item only the main session knows:
 
@@ -49,7 +50,7 @@ For each doc in the brief, take the IDs in `.claude/rules/common/doc-style.md` i
 
 - **A (script) rule**: give the scripts' results from the brief, once for the whole change. `check:docs` checks the shape rules only on the blocks a change adds or edits, and pointers, headings and budgets on every doc.
 - **A (llm) rule**: hold the blocks the change adds or edits against the rule's words. Give PASS, FAIL or UNSURE, with the evidence: the line, and what in it meets or breaks the rule.
-- **HOME-1**: start from the look-alikes that `check:docs` lists for a changed block. Don't search every doc for copies.
+- **HOME-1**: start from the look-alikes the brief lists for a changed block. Don't search every doc for copies.
 - **EDIT-5**: take each doc's word counts from the brief.
 - **A rule the change gives nothing to judge**: leave it out of the report.
 - **A FAIL** quotes the line and says what would meet the rule.

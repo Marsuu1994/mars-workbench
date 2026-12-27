@@ -8,7 +8,7 @@ import {
 } from './docReview.mts';
 
 describe('isRuleDoc', () => {
-  it('reads AGENTS.md, any README, the .claude docs and the design language as rule docs', () => {
+  it('reads AGENTS.md, any README, the .claude docs, the design language and the docs directly in design/ as rule docs', () => {
     for (const path of [
       'AGENTS.md',
       'README.md',
@@ -16,6 +16,7 @@ describe('isRuleDoc', () => {
       '.claude/rules/common/doc-style.md',
       '.claude/skills/write-spec/SKILL.md',
       'design/design-language/themes.md',
+      'design/baseline.md',
     ]) {
       expect(isRuleDoc(path), path).toBe(true);
     }

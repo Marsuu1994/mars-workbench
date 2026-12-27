@@ -22,9 +22,10 @@ const TABLE: BudgetTable = {
 const SKILL = '.claude/skills/write-spec/SKILL.md';
 
 describe('countWords', () => {
-  it('counts words, leaves fenced code out, and counts a CJK character as half', () => {
+  it('counts words, leaves frontmatter and fenced code out, and counts a CJK character as half', () => {
     expect(countWords('One two three.\n\n```\nnot these words\n```\n')).toBe(3);
     expect(countWords('四个汉字 and two')).toBe(4);
+    expect(countWords('---\npaths:\n  - "a/**"\n---\n\nOne two.\n')).toBe(2);
   });
 });
 
@@ -83,12 +84,27 @@ describe('findBudgetProblems', () => {
 describe('findGrowthPastBase', () => {
   it("lists the docs past main's limits, whatever the branch's own table says", () => {
     expect(
-      findGrowthPastBase(TABLE, [
+      findGrowthPastBase(TABLE, {...TABLE, baseline: {'AGENTS.md': 3000}}, [
         {path: 'AGENTS.md', words: 2950},
         {path: SKILL, words: 700},
         {path: 'design/specs/home.md', words: 9000},
       ]),
     ).toEqual([{path: 'AGENTS.md', words: 2950, limit: 2900}]);
+  });
+
+  it("holds a doc main has no limit for to the branch's cap, not to its baseline there", () => {
+    const movedPath = '.claude/rules/common/moved.md';
+    const branchTable: BudgetTable = {
+      ...TABLE,
+      caps: [
+        ...TABLE.caps,
+        {kind: 'a rule file', paths: ['.claude/rules/*/*.md'], words: 1200},
+      ],
+      baseline: {...TABLE.baseline, [movedPath]: 2000},
+    };
+    expect(
+      findGrowthPastBase(TABLE, branchTable, [{path: movedPath, words: 1900}]),
+    ).toEqual([{path: movedPath, words: 1900, limit: 1200}]);
   });
 });
 

@@ -39,7 +39,6 @@ This project adds to `.claude/rules/common/tests.md › Which layer`:
 
 ## Unit and integration
 
-- **Both timezones**: every unit and integration project runs once in `UTC` (Vercel) and once in `America/Los_Angeles` (`next dev` on the owner's Mac). A date bug usually shows in one of them only.
 - **A real database, never a mocked DAL or Prisma**: integration tests assert the state a service leaves behind, so they survive refactors that change how it calls the DAL.
   - They run against `mars_test`, a database of its own beside the dev one. `test/integration/globalSetup.ts` creates and migrates it, and empties it before each run.
   - The setup finds a Postgres: `TEST_DATABASE_URL` in CI, else the local stack, else a cloud container's system Postgres, started on demand.
@@ -60,7 +59,7 @@ This project adds to `.claude/rules/common/tests.md › Which layer`:
 - **Server actions are the mock boundary**: `vi.mock('@/actions/<module>', () => ({…: vi.fn()}))`. The real module imports Prisma, which a browser can't load, so the mock takes a factory.
   - The server's answer is a revalidated page and then the action's result: `rerender` with the server's new props, then resolve the action's promise.
 - **React settles every pending transition together**: an optimistic change rolls back only once every write in flight has answered. A test that leaves a save unanswered answers it before it ends, or the next test's rollbacks wait on it.
-- **Read what the user sees**: computed styles (`getComputedStyle`), position on the page and focus. Read the DOM and retry with `expect.poll`. A locator built from an element (`page.elementLocator`) pins the element's text, which a move changes.
+- **Never pin an element's text**: a locator built from an element (`page.elementLocator`) pins the element's text, which a move changes.
 - **Widths**: the window is desktop-sized. A mobile test calls `page.viewport`, and the file resets it after each test. A page that fills its parent's height, as AppShell's `<main>` does, renders inside a full-height frame.
 
 ## Displayed objects
@@ -77,13 +76,12 @@ The demo videos (`.claude/rules/project/specs.md › This project's displayed ob
   - the run (`e2e/globalSetup.ts`): reads the stack's secret key once, for every worker;
   - the test (the fixtures): `user`, `storageState` and `seed`;
   - the test body: its own `seed.*` calls. A shape a spec repeats is a small function in that spec, called explicitly.
-- **One e2e spec per spec doc**: `board`, `plan`, `priorities`, `projects`, `dump`, `auth`, and `designConsole` beside the console's smoke tests. `design/specs/mcp.md` and `design/specs/shared.md` are tested in process instead, through `/api/mcp` and the services.
+- **The e2e specs**: `board`, `plan`, `priorities`, `projects`, `dump`, `auth`, and `designConsole` beside the console's smoke tests. `design/specs/mcp.md` and `design/specs/shared.md` are tested in process instead, through `/api/mcp` and the services.
   - A legacy doc's spec keeps one `test.describe` per flow, named after the doc's `##` heading, until the doc migrates.
 - **Both widths**: the `desktop` and `mobile` projects run every product spec. Where the two differ, the step is a helper in `e2e/actions/` that takes `isMobile`, so a test is written once.
   - A rule the spec gives for one width only is `test.skip` on the other, quoting the doc, never a skip to get green.
 - **The `design-console` project**: the console draws phone widths in its own frames, so the project is desktop only. It checks that every scenario and gallery tab renders and its play steps run, and walks `design/specs/design-console.md`'s journeys. J2, the one journey a phone needs, sets a phone's window itself.
-- **Any console error fails a test** (`e2e/fixtures.ts`).
-- **Locate by role and visible text**, the way a user finds a control. A page can hold a hidden copy of some text, such as its other layout or a streamed Suspense chunk, so match the visible one (`expectToSee`).
+- **Match the visible text** (`expectToSee`): a page can hold a hidden copy of some text, such as its other layout or a streamed Suspense chunk.
 - **Open the page with `openPage()`** before clicking or typing: it waits until React has hydrated the page.
 - **Specs import the factories, not the app's internals**: Playwright loads TypeScript as CommonJS, which is why the Prisma client is generated as CommonJS (`prisma/schema.prisma`). A spec writes data only through `seed`, and reads through the page.
 - **Let a server action land before leaving the page**: an optimistic update shows before its action saves it, and a reload or navigation right after one aborts the save. Start `waitForServerAction(page, path)` (`e2e/fixtures.ts`) before the click, and await it before you leave.

@@ -52,7 +52,6 @@
     "design/design-language/p5-dark.md": 2388,
     ".claude/rules/common/principles.md": 2135,
     ".claude/skills/design-handoff/SKILL.md": 1134,
-    ".claude/skills/implement-spec/SKILL.md": 950,
-    ".claude/agents/implement-spec-reviewer.md": 876
+    ".claude/skills/implement-spec/SKILL.md": 950
   }
 }

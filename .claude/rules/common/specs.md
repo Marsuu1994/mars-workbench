@@ -24,6 +24,8 @@ This file is the one home of the rules for writing a spec in any project. What o
 
 ## Spec v2
 
+**A spec holds only what shows and what a reader can do on its own page, section or shared part.** An action done on another page goes in that page's spec, even when its result shows here, and this spec points to it.
+
 Sections, in order:
 
 - **Context**: the page's structure, as a list with one sentence per area (`Header: …`, `Rail: …`, `Body - sections:` with a sub-list for its parts). Context gives each term the spec uses its meaning, and states no behaviour: behaviour lives in the items. What each part points to:
@@ -140,7 +142,7 @@ The owner checks those by eye on the preview. A section's spec still says where 
 - **Pixels, colours, positions**: the mockup before the design is built, the built UI after.
 - **How a motion looks**: its curve and how far things move are in `.claude/rules/project/design.md › Motion` and the code.
 - **What a displayed object shows**: its parts, words, colours and frames are for the owner's eye on the preview (`› Displayed objects`).
-- **Behaviour only the mockup's code has**: it isn't part of the design (`.claude/rules/common/mockups.md`). Ask the owner instead.
+- **Behaviour only the mockup's Context tab or code has**: it isn't part of the design (`.claude/rules/common/mockups.md`). Ask the owner instead.
 - **Anything a reader can't see on the page**: elements and their attributes, the names given to them, how a value is computed, thresholds and tuning values. These live in the code and the component's constants. A spec states the page's behaviour at the level a reader with no coding background can follow.
-- **Conventions every page follows**: the widths a page is built and tested at, the themes, the rules for motion: `.claude/rules/project/design.md`. A spec applies them without restating them.
+- **Conventions every page follows**: the widths a page is built and tested at, the themes, the rules for motion: `.claude/rules/common/design.md` and `.claude/rules/project/design.md`. A spec applies them without restating them.
 - **Decisions and their reasons**: the spike.

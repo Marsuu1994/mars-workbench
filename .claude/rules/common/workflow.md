@@ -14,7 +14,7 @@ When the owner hasn't asked for a spike, the session asks the owner whether to w
 
 ## Subagents
 
-Delegate to a subagent only work whose tool output would outgrow the brief and the report, or, for a reviewer, a read that isn't anchored on the session's own work.
+The session delegates to a subagent only work whose tool output would outgrow the brief and the report. The exception is a reviewer: it reads the change without being anchored on the session's own work.
 
 How an agent's file is written: `.claude/rules/common/doc-style.md › JOB-6`, `.claude/rules/common/doc-style.md › JOB-10` and `.claude/rules/common/doc-style.md › JOB-11`.
 
@@ -40,4 +40,4 @@ How an agent's file is written: `.claude/rules/common/doc-style.md › JOB-6`, `
 - **A change decided in words goes in one PR**, through the `spec-and-build` skill: spec items, code and tests together, checked by both spec reviewers. The skill covers:
   - a change the owner decides in words: what a built page does, a small behaviour that needs no design, or a part of a page taken away;
   - any other task that changes a spec's items with no decided mockup behind it, such as a rule change that rewrites or removes items and their tests.
-- **Build it exactly.** Implement the approved mockup exactly (layout, spacing, text, colours, figures, states). If something can't be built as-is, raise it and update the mockup first.
+- **Build it exactly.** Implement the approved mockup exactly (layout, spacing, text, colours, figures, states). If something can't be built as-is, the session first raises it with the owner and updates the mockup.

@@ -6,7 +6,8 @@
  * It reads the budget table from where the branch left `main`, not from the
  * branch, so a branch that raises its own table still needs the approval.
  * The approval is a line in the PR description, which the session writes
- * once the owner approves in words (GROWTH_APPROVAL_LINE).
+ * once the owner approves in words (GROWTH_APPROVAL_LINE). A doc that table
+ * has no limit for is held to its cap on the branch.
  *
  * The workflow passes the description in PR_BODY. Locally, with no
  * description to read, it lists the docs that will need the approval and
@@ -45,6 +46,7 @@ try {
 }
 
 const readTable = (source: string): BudgetTable => JSON.parse(source);
+const branchTable = readTable(readFileSync(TABLE_PATH, 'utf8'));
 let baseTable: BudgetTable;
 try {
   baseTable = readTable(git('show', `${base}:${TABLE_PATH}`));
@@ -53,7 +55,7 @@ try {
   console.warn(
     `check:doc-growth: ${base.slice(0, 7)} has no ${TABLE_PATH}; the budgets begin on this branch, so its own table counts.`,
   );
-  baseTable = readTable(readFileSync(TABLE_PATH, 'utf8'));
+  baseTable = branchTable;
 }
 
 const docs = git('ls-files')
@@ -61,7 +63,7 @@ const docs = git('ls-files')
   .filter(isCheckedDoc)
   .map(path => ({path, words: countWords(readFileSync(path, 'utf8'))}));
 
-const grown = findGrowthPastBase(baseTable, docs);
+const grown = findGrowthPastBase(baseTable, branchTable, docs);
 if (grown.length === 0) {
   console.warn(
     `check:doc-growth: no doc grows past main's budgets (${docs.length} docs read).`,
