@@ -48,7 +48,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
    - A project whose steps are all done shows "All steps done" until the user archives it.
 7. **Plan with Claude (MCP)** — Claude, connected to `/api/mcp` as a custom connector, reads and writes the week. See `design/specs/mcp.md`.
    - It reads the planning guide and the week: plans, habits, projects with their paths, and the matrix's one-offs.
-   - Once the user agrees, it creates or patches the plan, edits habits, and creates or patches projects, marking their steps done too.
+   - Once the user approves the list of changes, it creates or patches the plan, edits habits, and creates or patches projects, marking their steps done too.
    - It adds one-offs to the matrix, completes them or moves them between quadrants, never onto a week.
 
 ### Auth
