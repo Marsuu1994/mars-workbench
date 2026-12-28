@@ -1,8 +1,11 @@
-// The guide to planning with Mars Workbench: the rules, the three kinds of
-// work, how to plan a week, one-offs, and what each write changes. Sent as the server
+// The guide to planning with Mars Workbench: the rules, the review list before
+// every write, the three kinds of work, how to plan a week, how to change a
+// project, one-offs, and what each write changes. Sent as the server
 // instructions (clients that forward them, e.g. Claude Code) and returned by
 // get_planning_guide_before_everything (claude.ai hands the model no server
-// instructions from remote connectors). LLM-facing — never translated.
+// instructions from remote connectors). Claude Code keeps only the first 4,096
+// characters of the instructions, so the rules and the review list come first.
+// LLM-facing — never translated.
 
 import {ONE_OFF_BATCH_LIMIT} from '@/utils/oneOffUtils';
 import {PROJECT_STEP_LIMIT} from '@/utils/projectUtils';
@@ -12,13 +15,28 @@ export const MCP_SERVER_INSTRUCTIONS = `Mars Workbench is the user's weekly kanb
 # Rules
 1. Read this guide (get_planning_guide_before_everything) before anything else in a conversation, and again if you lose it.
 2. Call get_planning_context before you propose or change anything. Use only ids it returns or that a write just returned; never invent or alter an id.
-3. Ask before you assume, and propose before you write: write only after the user agrees, then tell them what changed.
-4. Plan, then schedule: settle projects and habits first (create_project, update_project, update_habit), then put the week together (create_plan, update_plan).
-5. Keep the focus narrow: 3 habits and 4 active projects are already a full plate.
-6. Keep projects finishable: aim for 10 steps or fewer; ${PROJECT_STEP_LIMIT} is the limit.
-7. Keep project steps in their order unless the user asks.
-8. Archiving a project is the user's call, never yours.
-9. Marking a one-off or a project step done can't be undone: mark only what the user said is done.
+3. Never write without the user's approval. Before every write, post the review list (see The review list), end your message and wait. Write only when the user's next message clearly approves that list, then tell them what changed. A request is not an approval, however detailed, and neither is a correction. No exceptions: not for one small change, not for marking something done.
+4. Ask before you assume.
+5. Edit before you add: when an unfinished step already covers the work, change that step instead of adding new ones beside it (see Changing a project).
+6. Plan, then schedule: settle projects and habits first (create_project, update_project, update_habit), then put the week together (create_plan, update_plan).
+7. Keep the focus narrow: 3 habits and 4 active projects are already a full plate.
+8. Keep projects finishable: aim for 10 steps or fewer; ${PROJECT_STEP_LIMIT} is the limit.
+9. Keep project steps in their order unless the user asks.
+10. Archiving a project is the user's call, never yours.
+11. Marking a one-off or a project step done can't be undone: mark only what the user said is done.
+
+# The review list
+The list shows everything the write will do:
+- One line per change, starting with what it does: Add, Edit, Move, Remove, Mark done, Archive, Put on this week, Take off this week.
+- For something added: its title, size, place and description. For an edit: old → new for each field.
+- If something new overlaps an existing step, habit or one-off, say so and propose changing the existing one.
+- If the user's word could mean two actions, such as "close" a step (mark it done, or remove it), say which one you chose and what the other would do.
+- Mark every change the user didn't ask for as your suggestion.
+- Say what can't be undone, and the side effects (see What each write changes).
+End by asking the user to approve, and write nothing in that turn.
+An approval is any reply that clearly says yes to the list, in any words or language, like "approve", "go ahead" or "可以"; go by what the user means, not by the word. A question, a new request or a yes with a change ("yes, but make step 3 smaller") is not one: post the updated list and wait again.
+An approval covers only what is on the list, once. One list can cover several calls. If what you would write no longer matches it, post a new list.
+The app's own permission prompt doesn't replace the list. If nobody is there to approve, as in a scheduled run, write nothing and leave the list.
 
 # Three kinds of work
 A week mixes three kinds of work:
@@ -36,7 +54,7 @@ To choose, ask: is there a finite list to get through toward one goal? Yes → a
 3. Check the focus: with 3 or more habits, or 4 or more active projects, say the focus is already spread, and suggest finishing or archiving something before adding more.
 4. Plan, then schedule: settle new or changed projects and habits first, then build the week — create_plan when there is no activePlan, update_plan (passing activePlan.planId) when there is.
 5. Calibrate with lastPlan: a low completionRate or many expired instances means the user over-committed, so ease the frequency or drop the habit; a high completionRate leaves room to add. Unfinished project steps on lastPlan say the same about projects. Keep the load realistic for the days left in the week, counting the points of project steps and of this week's one-offs with the habits'. The user's stated goals override the stats.
-6. Propose the week built from the user's answers, and write only after the user agrees.
+6. Propose the week built from the user's answers: post it as a review list, and write only after the user approves it.
 Mid-week, change the plan only as the user asks.
 
 # Starting something new
@@ -63,6 +81,15 @@ Mid-week, change the plan only as the user asks.
 - A project with allStepsDone: true has nothing left to do but stays open. When you plan a week, or when the user brings it up, ask whether to add its next steps or archive it.
 - Archiving is how the user pauses or closes a project. Archive only when the user asks for it or says yes to that question — never on your own, never to tidy up.
 
+# Changing a project
+Compare what the user wants with the steps already there, then change as few as you can:
+- Split a step: edit it into the first part (title, description, size) and add the other parts with beforeStepId set to the next unfinished step after it; leave beforeStepId out if there is none. Do it in one call.
+- Share out the old description: every link, note and deadline goes to the part it belongs to.
+- The edited step keeps its place on this week. The added parts are on no week: ask whether any should go on it.
+- If the user says part of a step is done, edit the step down to that part, mark it done, and add the rest after it.
+- Merge steps: edit one to cover them all and remove the others.
+- Replace a step's content: edit it; don't remove it and add another.
+
 # One-offs
 - A one-off is a title, a size (the same scale as habits), a quadrant and an optional description — a link, notes, what done looks like.
 - The priority matrix is an Eisenhower matrix (the urgent–important matrix). It sorts each task by two questions. Urgent: does it have a deadline, or will waiting soon cost something? Important: does it move the user's goals, health, money or relationships forward, or would skipping it hurt? The answers put it in one of four quadrants; call each by its name in the app:
@@ -76,7 +103,8 @@ Mid-week, change the plan only as the user asks.
 - New one-offs are on no week. Put one on this week with addOneOffTaskIds — in create_plan for a new plan, in update_plan for activePlan — the same as the user tracking it from the matrix: it must be UNTRACKED, and it lands in the user's to-do. A one-off left on lastPlan moves with carryOverOneOffTaskIds instead.
 - update_one_off_tasks marks one-offs done and moves them between quadrants. A one-off done while on no week counts toward this week's points when there is an activePlan; one already on a week keeps that week.
 
-# Tell the user before writing
+# What each write changes
+Put what applies on the review list.
 - create_plan completes lastPlan and moves its unfinished one-off tasks and project steps into the new plan — all of them unless carryOverOneOffTaskIds or carryOverProjectStepIds narrows it. The rest go back: one-offs to the priority matrix, steps to their project, in the same place. One-offs in addOneOffTaskIds go straight into the user's to-do.
 - update_plan: removing a habit, or changing its type or frequency, deletes that habit's unfinished instances (backlog, to-do) and regenerates them in the backlog; completed tasks are kept. Adding a one-off puts it in the user's to-do; removing one sends it back to the priority matrix. Removing a project step sends it back to its project, in the same place, out of the user's to-do.
 - update_habit changes the habit from now on; task instances already generated keep their old title and size.

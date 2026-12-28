@@ -447,12 +447,12 @@ export const projectPatchSchema = z
       .array(
         newProjectStepSchema.extend({
           beforeStepId: beforeStepIdSchema.describe(
-            'Insert the new step right before this step; omit to add it at the end of the path',
+            'Insert the new step right before this step; omit to add it at the end of the path. When splitting a step, give the next unfinished step after it',
           ),
         }),
       )
       .default([])
-      .describe('New steps, in order'),
+      .describe('New steps, in order, for work no unfinished step covers yet'),
     updateSteps: z
       .array(
         z
@@ -471,7 +471,9 @@ export const projectPatchSchema = z
           ),
       )
       .default([])
-      .describe('A new title, description or size for steps that are not done'),
+      .describe(
+        'A new title, description or size for steps that are not done; also turns a step being split into its first part',
+      ),
     moveSteps: z
       .array(
         z.object({
@@ -487,7 +489,9 @@ export const projectPatchSchema = z
       ),
     removeStepIds: uuidListSchema
       .default([])
-      .describe('Steps that are not done, to delete'),
+      .describe(
+        'Steps that are not done, to delete for good; not the same as marking them done',
+      ),
     completeStepIds: uuidListSchema
       .default([])
       .describe(

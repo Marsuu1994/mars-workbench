@@ -1,6 +1,6 @@
 # MCP Flows
 
-Flows for planning with Claude over the remote MCP server (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user agrees. Connecting Claude and the token checks: `design/specs/auth.md`. Where a flow here leans on a page's flow, it names the doc.
+Flows for planning with Claude over the remote MCP server (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user approves the list of changes. Connecting Claude and the token checks: `design/specs/auth.md`. Where a flow here leans on a page's flow, it names the doc.
 
 ---
 
@@ -13,7 +13,7 @@ The user asks Claude, connected to `/api/mcp`, to start or change a project, or 
 ### Steps
 
 1. Claude reads the guide and calls `get_planning_context`, which returns every project with its whole path (each step's state and, once done, its day), the archived projects, and the steps on this and last week's plans with their status.
-2. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — what it checks before proposing, and that nothing is written before the user agrees.
+2. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — what it checks before proposing, and that nothing is written before the user approves the list of changes.
 3. Claude writes the project with `create_project` (a new project with its whole path, every step upcoming) or `update_project` (a patch: title, goal, archive / unarchive, add / edit / move / remove steps; new and moved steps go right before a given step, or at the end).
 4. Then `update_plan` (active plan) or `create_plan` (new week) puts the agreed steps on the week via `addProjectStepIds`.
 
@@ -36,7 +36,7 @@ The user asks Claude, connected to the `/api/mcp` server, about their one-offs: 
 ### Steps
 
 1. Claude reads the guide and calls `get_planning_context`, whose `oneOffTasks` lists every unfinished one-off in matrix order with its quadrant, its state (`UNTRACKED` on no week, `THIS_WEEK`, `LAST_WEEK`) and the day it was created (see "Plan with Claude (MCP) Flow").
-2. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — what it checks before proposing, and that nothing is written before the user agrees.
+2. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — what it checks before proposing, and that nothing is written before the user approves the list of changes.
 3. `create_one_off_tasks`: 1–20 tasks, each a title, size, quadrant and optional description. Each is created exactly as the Add Priority Task Flow (`design/specs/priorities.md`) creates one (`AD_HOC`, `BACKLOG`, `planId = null`), in one INSERT, listed on the matrix in the order given.
 4. `update_one_off_tasks`, one transaction:
    - `completeTaskIds` completes tasks exactly as the Complete One-off Flow (`design/specs/priorities.md`) does. A task on no week joins this week's ACTIVE plan when there is one (and stays on no week when there isn't). A task still on last week's plan keeps it, so its points count for last week.
@@ -62,7 +62,7 @@ The user asks Claude, connected to the `/api/mcp` server, to plan or adjust thei
 
 1. Claude reads the guide with `get_planning_guide_before_everything` (the server instructions, returned as a tool result because claude.ai doesn't pass them to the model).
 2. Claude calls `get_planning_context`: sync first (`ensureSynced`), then today and the week; either this week's ACTIVE plan as `activePlan` (template lines with progress so far, its one-offs and project steps with their status) or, once a week has ended and before the next plan exists, the ended PENDING_UPDATE plan as `lastPlan` (per-template stats, its one-offs and project steps — done, and unfinished ones that carry over) — so last week can be recapped only when the new week is planned; the reusable templates; the projects with their whole paths (each step's state: `UPCOMING` / `THIS_WEEK` / `LAST_WEEK` / `DONE`); the archived projects; and the matrix's unfinished one-offs (each with its quadrant and state: `UNTRACKED` / `THIS_WEEK` / `LAST_WEEK`).
-3. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — the recap, what it checks before proposing, and that nothing is written before the user agrees.
+3. Claude follows the planning guide (`src/mcp/prompts/serverInstructions.ts`) — the recap, what it checks before proposing, and that nothing is written before the user approves the list of changes.
 4. Projects and habits are settled first: `create_project` / `update_project` (see "Draft Projects with Claude (MCP) Flow") and `update_habit` (a template's title, description, size).
    <!-- doc-style: allow block-length — a legacy doc can't gain list items -->
 5. No active plan → `create_plan`: existing templates by id plus brand-new ones, mode, description, `addOneOffTaskIds` (untracked one-offs) and `addProjectStepIds` (upcoming steps). `carryOverOneOffTaskIds` and `carryOverProjectStepIds` pick what the last plan left unfinished; each omitted = all of its one-offs / steps. Runs the shared creation guard, then one transaction. It creates the new templates, then runs the Create Plan Flow's step 6 (`design/specs/plan.md`): generates BACKLOG instances, carries or returns one-offs and steps, completes the pending plan. Last, it tracks the added one-offs as the Track This Week Flow does.
