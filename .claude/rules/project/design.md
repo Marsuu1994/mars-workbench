@@ -110,6 +110,17 @@ This section says how the 设计 tab is laid out (`.claude/rules/common/mockups.
 - **A design with several parts** has a second row of tabs. Each part has a tab, such as Entry or Layout, and the last tab, Final, puts them together.
 - Once there is a Final, the 设计 tab opens on it, so the first screen shows the whole design.
 
+### The 大纲 tab
+
+In this project, the 大纲 groups its items by what happens to them. This shape replaces "then each area's items, one line each" in `.claude/rules/common/mockups.md › The four tabs`. The rest of that section still holds.
+
+- **新加的**: the items the design adds, numbered 新 1, 新 2 and on.
+- **改原来的**: the spec items the design changes, numbered 改 1, 改 2 and on, each with its spec ID.
+  - 原来 quotes the item from the spec word for word, and marks the parts that change.
+  - 改成, below it, says what the item becomes. An item with a sub-list shows the sub-ID of each bullet (`.claude/rules/common/specs.md › Items and IDs › Sub-IDs`).
+- **不用改**: a short list of the built items that already cover the new behaviour.
+- When a skill or a rule counts the outline's lines, each numbered item is one line.
+
 ## Fewer actions
 
 The board follows `.claude/rules/common/principles.md › 1. Minimal`, 1.3, by having no dragging (`design/specs/board.md › CARD-12`).
