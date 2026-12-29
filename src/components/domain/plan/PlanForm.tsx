@@ -345,15 +345,24 @@ export const PlanForm = ({
     await submitPlan();
   }
 
-  async function submitPlan() {
-    const templatesPayload = Array.from(selectedTemplates.entries()).map(
-      ([templateId, cfg]) => ({
+  /** The habits whose selection, type or frequency isn't the plan's any more. */
+  function getChangedTemplates() {
+    const {added, modified} = computeDiff();
+    return [
+      ...added.map(({templateId, type, frequency}) => ({
         templateId,
-        type: cfg.type,
-        frequency: cfg.frequency,
-      }),
-    );
+        type,
+        frequency,
+      })),
+      ...modified.map(({templateId, toType, toFrequency}) => ({
+        templateId,
+        type: toType,
+        frequency: toFrequency,
+      })),
+    ];
+  }
 
+  async function submitPlan() {
     let result;
     switch (mode) {
       case 'create':
@@ -362,21 +371,30 @@ export const PlanForm = ({
             periodType: PeriodType.WEEKLY,
             description: description.trim() || undefined,
             mode: planMode,
-            templates: templatesPayload,
+            templates: Array.from(selectedTemplates.entries()).map(
+              ([templateId, {type, frequency}]) => ({
+                templateId,
+                type,
+                frequency,
+              }),
+            ),
             adhocTaskIds: Array.from(selectedAdhocIds),
             projectStepIds: Array.from(selectedStepIds),
           }),
         );
         break;
       case 'edit':
-        // Only what the user let go: whatever else is on the week by now
-        // (tracked, scheduled or added by Claude meanwhile) stays
+        // Only what the user changed: whatever else is on the week by now
+        // (tracked, scheduled, or added or changed by Claude meanwhile) stays
         result = await awaitPlanWrite(
           updatePlanAction(planId!, {
             // Sent even when empty: clearing the description saves
             description: description.trim(),
             mode: planMode,
-            templates: templatesPayload,
+            changedTemplates: getChangedTemplates(),
+            removeTemplateIds: initialPlanTemplates
+              .map(({templateId}) => templateId)
+              .filter(templateId => !selectedTemplates.has(templateId)),
             removeAdhocTaskIds: initialAdhocTaskIds.filter(
               taskId => !selectedAdhocIds.has(taskId),
             ),

@@ -288,7 +288,7 @@ describe('updatePlan (plan form)', () => {
         lastWeek.planId,
         updatePlanSchema.parse({
           description: 'Too late',
-          templates: [{...run, frequency: 3}],
+          changedTemplates: [{...run, frequency: 3}],
         }),
       );
     expect(await save()).toEqual({error: 'planNotActive'});
@@ -308,35 +308,59 @@ describe('updatePlan (plan form)', () => {
     ).toEqual({description: null});
   });
 
-  // Known bug (#156): the form saves its full template
-  // list, so a habit Claude changes while the form is open is reverted. Flip
-  // to `it` when it's fixed.
-  it.fails(
-    'keeps a habit change Claude made while the form was open',
-    async () => {
-      const {plan} = await createWeek(userId, {
-        newTemplates: [newHabit('Review', TaskType.WEEKLY, 1)],
-      });
-      const formTemplates = await readFormTemplates();
-      const [{templateId}] = formTemplates;
-      await patchActivePlan(
-        userId,
-        planPatchSchema.parse({
-          planId: plan.planId,
-          updateTemplates: [{templateId, frequency: 3}],
-        }),
-      );
+  it('keeps the habits Claude added or changed while the form was open', async () => {
+    const {plan} = await createWeek(userId, {
+      newTemplates: [
+        newHabit('Review', TaskType.WEEKLY, 1),
+        newHabit('Run', TaskType.WEEKLY, 1),
+        newHabit('Read', TaskType.WEEKLY, 1),
+      ],
+    });
+    const {activePlan: loadedPlan} = await getPlanningContext(userId);
+    const templateIdByTitle = new Map(
+      loadedPlan!.templates.map(({title, templateId}) => [title, templateId]),
+    );
+    await patchActivePlan(
+      userId,
+      planPatchSchema.parse({
+        planId: plan.planId,
+        updateTemplates: [
+          {templateId: templateIdByTitle.get('Review'), frequency: 3},
+        ],
+        newTemplates: [newHabit('Journal', TaskType.DAILY)],
+      }),
+    );
 
-      await updatePlan(
-        userId,
-        plan.planId,
-        updatePlanSchema.parse({templates: formTemplates}),
-      );
+    // The user changed Run and removed Read, and left Review as it loaded
+    await updatePlan(
+      userId,
+      plan.planId,
+      updatePlanSchema.parse({
+        changedTemplates: [
+          {
+            templateId: templateIdByTitle.get('Run'),
+            type: TaskType.WEEKLY,
+            frequency: 2,
+          },
+        ],
+        removeTemplateIds: [templateIdByTitle.get('Read')],
+      }),
+    );
 
-      const [review] = await readFormTemplates();
-      expect(review.frequency).toBe(3);
-    },
-  );
+    const {activePlan: savedPlan} = await getPlanningContext(userId);
+    expect(
+      Object.fromEntries(
+        savedPlan!.templates.map(({title, type, frequency}) => [
+          title,
+          {type, frequency},
+        ]),
+      ),
+    ).toEqual({
+      Review: {type: TaskType.WEEKLY, frequency: 3},
+      Run: {type: TaskType.WEEKLY, frequency: 2},
+      Journal: {type: TaskType.DAILY, frequency: 1},
+    });
+  });
 });
 
 describe('task templates (plan form)', () => {

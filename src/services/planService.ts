@@ -49,7 +49,7 @@ import {
   isWeekend,
 } from '@/utils/dateUtils';
 import {sizeToPoints} from '@/utils/sizeUtils';
-import {diffPlanTemplates} from '@/utils/planUtils';
+import {applyTemplateChanges, diffPlanTemplates} from '@/utils/planUtils';
 import {ensureSynced} from './syncService';
 import type {PlanItem, PlanWithTemplates} from '@/lib/db/plans';
 import type {TaskItem} from '@/lib/db/tasks';
@@ -661,9 +661,10 @@ export async function updatePlanInTx(
 
 /**
  * The plan form's update, of this week's ACTIVE plan only. The form sends only
- * the one-offs and steps the user let go, so the plan's selection is read
- * here, at save time: whatever else is on the week by now stays — including
- * what the matrix, the Projects page or Claude put on it while the form was
+ * what the user changed: the habits selected, edited or removed, the one-offs
+ * and steps let go. So the plan's selection is read here, at save time:
+ * whatever else is on the week by now stays as it is — including what the
+ * matrix, the Projects page or Claude put on it or changed while the form was
  * open.
  */
 export async function updatePlan(
@@ -674,7 +675,8 @@ export async function updatePlan(
   const {
     description,
     mode,
-    templates,
+    changedTemplates = [],
+    removeTemplateIds = [],
     removeAdhocTaskIds = [],
     removeProjectStepIds = [],
   } = input;
@@ -688,6 +690,13 @@ export async function updatePlan(
       : null;
   if (!ownedPlan) return {error: 'planNotActive'};
 
+  const templates =
+    changedTemplates.length > 0 || removeTemplateIds.length > 0
+      ? applyTemplateChanges(ownedPlan.planTemplates, {
+          changedTemplates,
+          removeTemplateIds,
+        })
+      : undefined;
   const [adhocTaskIds, projectStepIds] = await Promise.all([
     removeAdhocTaskIds.length > 0
       ? getNonDoneAdhocTasks(userId).then(adhocTasks =>

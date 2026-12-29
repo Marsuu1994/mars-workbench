@@ -1,4 +1,5 @@
 import type {
+  PlanTemplateChanges,
   PlanTemplateDiff,
   PlanTemplateInput,
   PlanTemplatePatch,
@@ -48,6 +49,29 @@ export function diffPlanTemplates(
       );
     }),
   };
+}
+
+/**
+ * Apply the plan form's changes to a plan's current template links: the next
+ * full list (the shape the plan update takes). Pure. Unlike a patch, a change
+ * never conflicts with what happened since the form loaded: a habit the user
+ * changed takes the form's values, whether or not it is still on the plan, and
+ * one they removed may be gone already.
+ */
+export function applyTemplateChanges(
+  currentTemplates: readonly PlanTemplateInput[],
+  {changedTemplates, removeTemplateIds}: PlanTemplateChanges,
+): PlanTemplateInput[] {
+  const replacedTemplateIds = new Set([
+    ...changedTemplates.map(template => template.templateId),
+    ...removeTemplateIds,
+  ]);
+  return [
+    ...currentTemplates.filter(
+      template => !replacedTemplateIds.has(template.templateId),
+    ),
+    ...changedTemplates,
+  ];
 }
 
 /** Ids that occur more than once, each listed once. */

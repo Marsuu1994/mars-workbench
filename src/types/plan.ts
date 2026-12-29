@@ -62,6 +62,13 @@ export type PlanTemplatePatch = {
   removeTemplateIds: string[];
 };
 
+/** What the plan form changes in a plan's template links (see applyTemplateChanges). */
+export type PlanTemplateChanges = {
+  /** Selected in the form, or given another type or frequency: the new values */
+  changedTemplates: PlanTemplateInput[];
+  removeTemplateIds: string[];
+};
+
 /** Template ids a patch cannot apply, by reason (see applyTemplatePatch). */
 export type PlanTemplatePatchConflicts = {
   /** added, but already linked */

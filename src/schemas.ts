@@ -70,10 +70,13 @@ export type CreatePlanInput = z.infer<typeof createPlanSchema>;
 export const updatePlanSchema = z.object({
   description: z.string().optional(),
   mode: z.nativeEnum(PlanMode).optional(),
-  templates: z.array(planTemplateInputSchema).optional(),
-  // What the user let go: these one-offs return to the matrix, these steps to
-  // their projects. Everything else on the plan stays — including what was put
-  // on the week after the form loaded.
+  // Only what the user changed. Everything else on the plan stays as it is by
+  // the save, including what changed on the week after the form loaded.
+  // The habits selected, or given another type or frequency
+  changedTemplates: z.array(planTemplateInputSchema).optional(),
+  // What was let go: these habits leave the plan, these one-offs return to the
+  // matrix, these steps to their projects
+  removeTemplateIds: z.array(z.string().uuid()).optional(),
   removeAdhocTaskIds: z.array(z.string().uuid()).optional(),
   removeProjectStepIds: z.array(z.string().uuid()).optional(),
 });

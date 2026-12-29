@@ -20,7 +20,7 @@ The rules for adding one are in `.claude/rules/project/layers.md › Actions and
 | `fetchNewPlanFormAction` | Load `/kanban/plans/new`: templates and the pending plan to carry over | `planService.fetchNewPlanForm` |
 | `fetchEditPlanFormAction` | Load `/kanban/plans/[id]` (null: not this week's active plan — the page redirects to the board) | `planService.fetchEditPlanForm` |
 | `createPlanAction` | Create a weekly plan from the plan form, then redirect to the board (returns only errors) | `planService.createPlan` |
-| `updatePlanAction` | Update an existing plan from the plan form (templates, mode, the one-offs and steps let go), then redirect to the board | `planService.updatePlan` |
+| `updatePlanAction` | Update an existing plan from the plan form (the templates changed or removed, mode, the one-offs and steps let go), then redirect to the board | `planService.updatePlan` |
 | `countIncompleteByTemplateAction` | Per-template removable-task counts for the review modal | `planService.countIncompleteInstancesByTemplateId` |
 | **`src/actions/templateActions.ts`** | | |
 | `createTaskTemplateAction` | Create a task template | `planService.createTemplate` |
@@ -83,7 +83,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `createPlan` | Create a plan from the plan form (templates, mode, ad-hoc and project-step links) |
 | `fetchNewPlanForm` | The new-plan form's inputs, synced first: templates, and the pending plan with its one-offs and unfinished steps to carry over |
 | `fetchEditPlanForm` | The edit-plan form's inputs: the plan with its templates, its one-offs and this week's unfinished steps (null: not this week's active plan) |
-| `updatePlan` | The plan form's update of this week's active plan only: templates, mode and description, plus the one-offs and steps let go — the rest of the plan's links are read at save time, so what joined the week meanwhile stays |
+| `updatePlan` | The plan form's update of this week's active plan only: the templates changed or removed, mode and description, plus the one-offs and steps let go — the rest of the plan's links are read at save time, so what joined the week or changed on it meanwhile stays |
 | `getPlanCreationContext` | Guard reads for every creation path: `ensureSynced` → active plan, pending plan, today, period key |
 | `getCarryOverAdhocTaskIds` | The pending plan's non-done ad-hoc tasks (default carry-over when no explicit selection) |
 | `getCarryOverProjectStepIds` | The pending plan's unfinished project steps (carry-over candidates) |

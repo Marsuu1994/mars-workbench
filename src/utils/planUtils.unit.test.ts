@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {TaskType} from './enums';
 import {
+  applyTemplateChanges,
   applyTemplatePatch,
   diffPlanTemplates,
   findRepeatedIds,
@@ -46,6 +47,26 @@ describe('findRepeatedIds', () => {
   it('lists each repeated id once', () => {
     expect(findRepeatedIds(['a', 'b', 'a', 'c', 'a', 'b'])).toEqual(['a', 'b']);
     expect(findRepeatedIds(['a', 'b'])).toEqual([]);
+  });
+});
+
+describe('applyTemplateChanges', () => {
+  it('replaces the changed, drops the removed and keeps the rest', () => {
+    expect(
+      applyTemplateChanges([run, review, read], {
+        changedTemplates: [{...run, frequency: 2}],
+        removeTemplateIds: ['read'],
+      }),
+    ).toEqual([review, {...run, frequency: 2}]);
+  });
+
+  it('takes a changed habit back, and a removal of one already gone', () => {
+    expect(
+      applyTemplateChanges([run], {
+        changedTemplates: [review],
+        removeTemplateIds: ['read'],
+      }),
+    ).toEqual([run, review]);
   });
 });
 
