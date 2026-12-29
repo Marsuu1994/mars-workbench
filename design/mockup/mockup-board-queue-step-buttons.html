@@ -169,6 +169,11 @@
   .doc th, .doc td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--i10); font-size: 13px; }
   .doc .opts td:nth-child(-n+3), .doc .opts th { white-space: nowrap; } .doc .opts td:nth-child(n+4) { min-width: 170px; }
   .new { color: var(--p); font-weight: 600; }
+  .chg { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--i10); border-radius: var(--rc); }
+  .chg h3 { font-size: 14.5px; line-height: 1.5; } .chg h3 i { font: 700 11.5px/1 'Geist Mono', 'PingFang SC', monospace; background: var(--p); color: var(--pc); border-radius: 5px; padding: 3px 6px; margin-right: 8px; }
+  .chg small { display: block; font-size: 12px; font-weight: 600; } .chg small + * { margin-top: 2px; }
+  .old, .next { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--i10); } .old, .old p, .old li { color: var(--i72); font-size: 13px; } .next { border-left-color: var(--p); } .next small { color: var(--p); }
+  .chg mark { color: inherit; border-radius: 3px; padding: 1px 2px; } .old mark { background: color-mix(in oklab, var(--bc) 16%, transparent); } .next mark { background: color-mix(in oklab, var(--p) 22%, transparent); }
   @media (max-width: 600px) { .tabs button { padding: 0 12px; } }
   @media (prefers-reduced-motion: reduce) { .send:active span { transform: none; } }
 </style>
@@ -196,6 +201,8 @@
 </main>
 
 <main id="t-decide" class="doc" hidden>
+  <h2>Round 2 · 大纲分组</h2>
+  <p>大纲分成「新加的」和「改原来的」，改的每一条都附上原文。对照原文时多找出两条要跟着改的：MV-6 和 J13。画面没有动，四个方案还没有定。</p>
   <h2>Round 1 · 四种组合，等你选</h2>
   <p>两个变量：行高变不变，按钮有没有框。排在前面的更贴近 Principles。四个方案都让标题少 32px，长标题会早一点截断。</p>
   <div class="tw"><table class="opts">
@@ -256,34 +263,61 @@
 
 <main id="t-outline" class="doc" hidden>
   <h2>Spec 大纲 · Board</h2>
-  <p>尺寸按方案 A 写。你选了别的，只改第 2、3 条。</p>
-  <h2>Context</h2>
-  <p>用户有时想一次安排一个 project 的好几步，或者先做后面的一步。以前 board 只让下一步离开 backlog。</p>
-  <h2>Backlog</h2>
-  <ol>
-    <li><span class="new">改 BL-12</span>：project queue 的每一行显示 step number、标题和右端的 ↑ 按钮，两端都一直显示。行的其他部分按了没有反应。</li>
-    <li>行高：鼠标 35px，手指 44px。看的是输入方式，不是屏幕宽度，所以 iPad 上的桌面布局也是 44px。</li>
-    <li>点按区：宽 44px，高和行一样，相邻两行不重叠。里面的框是 24px（鼠标）或 28px（手指），右边缘和卡片的 ↑ Todo 对齐。</li>
-    <li><span class="new">改 R6、CARD-12</span>：queue 里任何一步都能直接送进 Todo，不用等前面的步骤。</li>
-    <li><span class="new">改 BL-13</span>：按下 ↑，只有这一步离开 backlog。它的行消失，下面的行补上，卡片仍显示原来的下一步，<b>+N more</b> 减一。面板或 sheet、queue 都保持打开。</li>
-    <li>送走 queue 里最后一行，queue 就收起，卡片变成没有 <b>+N more</b> 的普通卡。</li>
-    <li>送走一步后的 350ms 内，这个 queue 不理会新的按压，所以连按两下不会把补上来的那一步也送走（和 TAP-3 一样的时长）。</li>
-    <li>行的消失没有动画，和现在按 ↑ Todo 一样。</li>
-  </ol>
-  <h2>键盘和读屏</h2>
-  <ol start="9">
-    <li>按钮的名字是 <b>Send Lecture 6 — Neurons to Todo</b> 这样，带上这一步的标题。</li>
-    <li>送走一步后，焦点到下一行的 ↑；没有下一行就到上一行的；queue 空了就到卡片的 ↑ Todo。</li>
-  </ol>
-  <h2>Actions</h2>
-  <ol start="11">
-    <li><span class="new">改 A9</span>：Pull to Todo 多一个入口，就是 queue 行的 ↑。保存、计数、今天的 ring 都和 ↑ Todo 一样（MV-6）。</li>
-    <li>Server 拒绝时，这一步回到 queue 里原来的位置（MV-4）。</li>
-  </ol>
-  <h2>Journeys</h2>
-  <ol start="13">
-    <li><span class="new">改 J12</span>（桌面和手机）：打开 queue，先送走后面的一步，卡片还显示原来的下一步；Todo 里能看到送走的那一步，刷新后还在。</li>
-  </ol>
+  <p>新加 6 条，改原来的 8 条。每条都有编号，想改哪条直接说编号。尺寸按方案 A 写，换方案只动新 1 和新 2。Board 的 Context 不用改。</p>
+  <h2>新加的</h2>
+  <section class="chg"><h3><i>新 1</i>行高</h3><p>鼠标 35px，手指 44px。看的是输入方式，不是屏幕宽度，所以 iPad 上的桌面布局也是 44px。</p></section>
+  <section class="chg"><h3><i>新 2</i>点按区</h3><p>宽 44px，高和行一样，相邻两行不重叠。里面的框是 24px（鼠标）或 28px（手指），右边缘和卡片的 ↑ Todo 对齐。</p></section>
+  <section class="chg"><h3><i>新 3</i>防连按</h3><p>从 queue 送走一步后的 350ms 内，这个 queue 的 ↑ 不理会按压，所以连按两下不会把补上来的那一步也送走。时长和 TAP-3 一样。</p></section>
+  <section class="chg"><h3><i>新 4</i>没有动画</h3><p>送走的行直接消失，和现在按 ↑ Todo 一样。</p></section>
+  <section class="chg"><h3><i>新 5</i>读屏的名字</h3><p>每个 ↑ 的名字带上这一步的标题，例如 <b>Send Lecture 6 — Neurons to Todo</b>。</p></section>
+  <section class="chg"><h3><i>新 6</i>键盘焦点</h3><p>从 queue 送走一步后，焦点到下一行的 ↑；没有下一行就到上一行的；queue 空了就到卡片的 ↑ Todo。</p></section>
+  <h2>改原来的</h2>
+  <p>「原来」照抄 <code>design/specs/board.md</code>，标色的是这次会动到的地方。</p>
+    <section class="chg">
+      <h3><i>改 1</i>BL-12 · queue 的一行显示什么</h3>
+      <div class="old"><small>原来</small><p>A project's <b>+N more</b> has a chevron, and opens the project's queue (A8): in place of the sheets, a row for each step behind the next one, in step order, <mark>each showing its step number and title</mark>. Pressing it again closes the queue. A habit's <b>+N more</b> is text only and opens nothing. Closing the backlog (A3) closes every open queue, so the backlog always opens with its queues closed.</p></div>
+      <div class="next"><small>改成</small><p>每一行显示 step number、标题，<mark>右端再加一个 ↑ 按钮，两端都一直显示</mark>。行的其他部分按了没有反应。其余不变：chevron 开合 queue，habit 的 <b>+N more</b> 只是文字，关掉 backlog 会关掉所有 queue。</p></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 2</i>R6 · 哪些 task 能离开 backlog</h3>
+      <div class="old"><small>原来</small><p>On the board, <mark>only a group's next task can be pulled out of the backlog: the steps in a project's queue have no ↑ Todo</mark>. Only the board holds this limit: the server doesn't check a task's place in its group when it moves it (R1), so a write path outside the board, such as a future Claude tool over MCP, wouldn't be held to it.</p></div>
+      <div class="next"><small>改成</small><p><mark>project 的任何一步都能直接送进 Todo，不用等前面的步骤；habit 仍然只能送下一个</mark>。habit 的这个限制只在 board 上，server 照旧不检查顺序。</p></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 3</i>BL-13 · 送走之后 backlog 怎么变</h3>
+      <div class="old"><small>原来</small><p><mark>When a group's next task leaves the backlog</mark>, the backlog changes as soon as its ↑ Todo is tapped, before the server answers (MV-6):</p><ul><li>the group's card shows the task after it, <b>+N more</b> goes down by one, and the sheets under it go down by one once fewer than three are behind</li><li>a project's open queue stays open, its first row now on the card, and is gone once no step is left behind the next one</li><li>when the group's last task leaves, its card is gone, and its section too once no group is left in it</li></ul></div>
+      <div class="next"><small>改成</small><p>原来的三条不变，<mark>加一条「从 queue 里送走一步」</mark>：</p><ul><li>只有这一步离开 backlog，它的行消失，下面的行补上</li><li>卡片仍显示原来的下一步，<b>+N more</b> 减一</li><li>面板或 sheet、queue 都保持打开；送走的是最后一行时，queue 收起，卡片变成普通卡</li></ul></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 4</i>A9 · Pull to Todo 的入口</h3>
+      <div class="old"><small>原来</small><p><b>Where &amp; how</b>：<mark>tap ↑ Todo on a backlog card, on either width</mark><br><b>Result</b>：the card moves (A move), and the panel or the sheet stays open for the next one</p></div>
+      <div class="next"><small>改成</small><p><b>Where &amp; how</b>：按 backlog 卡片上的 ↑ Todo，<mark>或按 queue 里一行的 ↑</mark>，两端都一样。<br><b>Result</b>：不变。</p></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 5</i>CARD-12 · 卡片只靠按钮移动</h3>
+      <div class="old"><small>原来</small><p>No card on the board can be dragged, on either width. A card moves only by its action (CARD-9): <mark>↑ Todo takes a backlog card into Todo</mark>, and ✓ Complete finishes a Todo card. So a backlog task reaches Done through Todo.</p></div>
+      <div class="next"><small>改成</small><p>不能拖，这点不变。↑ Todo 把 backlog 卡片送进 Todo，<mark>queue 里一行的 ↑ 把那一步送进 Todo</mark>，✓ Complete 完成 Todo 卡片。</p></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 6</i>MV-6 · 什么时候移动</h3>
+      <div class="old"><small>原来</small><p>The card moves before the server answers: <mark>as soon as its ↑ Todo is tapped</mark>, or, when it is completed with ✓ Complete, as soon as it has landed in today's ring (FX-2). It goes to its place in Todo (sorted as in COL-2), or, when it is finished, to the top of Done on desktop and off the board on mobile. At the same moment:</p></div>
+      <div class="next"><small>改成</small><p>一按 ↑ Todo <mark>或 queue 行的 ↑</mark> 就移动，不等 server。去 Todo 的哪个位置、计数和今天的 ring 怎么变，都不变。</p></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 7</i>J12 · A week's work - desktop（只列要改的步骤）</h3>
+      <div class="old"><small>原来</small><ul><li><b>J12 A week's work - desktop</b>, with a habit's two tasks and <mark>a project's two steps</mark> in the backlog, and nothing done today:</li><li>open the backlog (A2): the panel shows two groups, the habit under Habits and the project under Projects, with no hint under its header (BL-20). <mark>Each card shows its group's next task with <b>+1 more</b>, on a pile of one sheet</mark>. <mark>The count reads 4</mark>, as on the strip.</li><li>tap ↑ Todo on the project's card (A9): its next step is in Todo, and the panel stays open; Todo's count goes up by one and the backlog's goes down by one. The project's card now shows its second step as a plain card, <mark>with no <b>+N more</b> and no queue (BL-13)</mark>. Today's ring <mark>reads <b>0 of 1 done</b></mark> at once (MV-6).</li><li>tap ↑ Todo on the habit's card (A9): the habit's next task is in Todo, the panel stays open, the habit's card shows its second task as a plain card, and today's ring <mark>reads <b>0 of 2 done</b></mark></li><li>complete it (A12): it plays its juice and flies into today's ring; then it's on top of Done and glows once, its dot fills and a screen reader reads the habit's dots as one more done. Todo's count goes down and Done's goes up, and today's ring <mark>reads <b>1 of 2 done</b></mark>, its habit arc filled.</li><li>reload: <mark>the step is still in Todo</mark> and the habit task in Done, and today's ring <mark>reads <b>1 of 2 done</b></mark>; the strip shows 2, and opened, the backlog holds both groups as plain cards</li></ul></div>
+      <div class="next"><small>改成</small><ul><li>数据改成 project 有<mark>三步</mark>，backlog 一共 5 个</li><li>打开 backlog：project 卡显示 <b>+2 more</b>，计数是 5</li><li><mark>新的一步：打开 queue，先送走最后一步</mark>。它进了 Todo，卡片仍显示第一步，queue 剩第二步，ring 是 <b>0 of 1 done</b></li><li>再按 project 卡的 ↑ Todo：第一步进 Todo，排在刚才那一步前面，卡片变成第二步的普通卡，ring 是 <b>0 of 2 done</b></li><li>按 habit 卡的 ↑ Todo 之后，ring 是 <b>0 of 3 done</b></li><li>完成 habit 之后和刷新之后，ring 是 <b>1 of 3 done</b>；刷新后两步都还在 Todo</li></ul></div>
+    </section>
+    <section class="chg">
+      <h3><i>改 8</i>J13 · A week's work - mobile（只列要改的步骤）</h3>
+      <div class="old"><small>原来</small><ul><li>complete the habit task (A12): it flies into today's ring and leaves Todo; the board has no Done, and today's ring <mark>reads <b>1 of 2 done</b></mark></li></ul></div>
+      <div class="next"><small>改成</small><p>ring 改成 <mark><b>1 of 3 done</b></mark>，跟着 J12 的新数据。</p></div>
+    </section>
+  <h2>不用改，但管得到新按钮</h2>
+  <ul>
+    <li>MV-4：server 拒绝时，这一步回到 queue 里原来的位置。</li>
+    <li>COL-2：Todo 里同一个 project 的步骤按 step 顺序排，先送哪一步都一样。</li>
+  </ul>
 </main>
 
 <nav class="tabs" role="tablist">
@@ -331,9 +365,9 @@ function mountGroup(host, option, device, onChange = () => {}) {
   const reset = () => { steps = [...STEPS]; isOpen = true; sentAt = -Infinity; draw(); };
   const send = step => {
     // A second press right after a send would land on the row that moved up
-    if (performance.now() - sentAt < DEBOUNCE_MS) return;
-    sentAt = performance.now();
     const at = steps.indexOf(step);
+    if (at > 0 && performance.now() - sentAt < DEBOUNCE_MS) return;
+    if (at > 0) sentAt = performance.now();
     steps = steps.filter(s => s !== step);
     draw();
     onChange(step, steps);
