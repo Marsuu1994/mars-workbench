@@ -98,4 +98,4 @@ User opens **Plan** from the sidebar or the mobile dock while this week has an a
   - Modified templates (type or frequency changed): delete the template's unfinished instances and regenerate them as `BACKLOG` from the new config.
   - Regenerated instances follow the new mode; template changes set `lastSyncDate = today`.
 - A mode change alone regenerates nothing: it applies from the next daily sync.
-- The save carries only what the user changed: templates selected, edited or deselected, one-offs and steps deselected. Whatever else joined or changed on the week while the form was open (from another page, or by Claude) stays. A template changed on both sides takes the form's type and frequency.
+- Of the week's work, the save carries only the user's changes: templates selected, edited or deselected, one-offs and steps deselected. The rest stays, whatever joined or changed while the form was open, from another page or by Claude. A template changed on both sides takes the form's values.
