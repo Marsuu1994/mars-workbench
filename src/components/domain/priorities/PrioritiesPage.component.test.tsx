@@ -22,8 +22,8 @@ vi.mock('@/actions/matrixActions', () => ({
 }));
 vi.mock('@/actions/taskActions', () => ({createAdhocTaskAction: vi.fn()}));
 vi.mock('@/actions/templateActions', () => ({
-  createTemplateAction: vi.fn(),
-  updateTemplateAction: vi.fn(),
+  createTaskTemplateAction: vi.fn(),
+  updateTaskTemplateAction: vi.fn(),
 }));
 
 /** More cards than a quadrant can show, so its last one sits at its bottom. */
