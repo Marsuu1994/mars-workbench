@@ -136,7 +136,7 @@
   .send { flex: 0 0 var(--hit); display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; color: var(--i60); }
   .send span { display: grid; place-items: center; width: var(--box); height: var(--box); border-radius: var(--rf); }
   .framed .send span { border: 1px solid var(--i10); }
-  .send svg { width: 12px; height: 12px; } .bare .send svg { width: 14px; height: 14px; }
+  .send svg { width: 12px; height: 12px; }
   .send:focus-visible { outline: 0; } .send:focus-visible span { outline: 2px solid var(--focus); outline-offset: 1px; }
   @media (hover: hover) { .pull:hover, .send:hover { color: var(--p); } .pull:hover, .framed .send:hover span { border-color: var(--p); } }
   .send:active span { transform: scale(.92); border-color: var(--p); color: var(--p); }
@@ -174,6 +174,7 @@
   .chg h3 { font-size: 14.5px; line-height: 1.5; } .chg h3 i { font: 700 11.5px/1 'Geist Mono', 'PingFang SC', monospace; background: var(--p); color: var(--pc); border-radius: 5px; padding: 3px 6px; margin-right: 8px; }
   .chg small { display: block; font-size: 12px; font-weight: 600; } .chg small + * { margin-top: 2px; }
   .old, .next { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--i10); } .old, .old p, .old li { color: var(--i72); font-size: 13px; } .next { border-left-color: var(--p); } .next small { color: var(--p); }
+  .ids { list-style: none; padding-left: 0 !important; } .ids b.num { font-size: 12px; color: var(--p); margin-right: 4px; }
   .chg mark { color: inherit; border-radius: 3px; padding: 1px 2px; } .old mark { background: color-mix(in oklab, var(--bc) 16%, transparent); } .next mark { background: color-mix(in oklab, var(--p) 22%, transparent); }
   @media (max-width: 600px) { .tabs button { padding: 0 12px; } }
   @media (prefers-reduced-motion: reduce) { .send:active span { transform: none; } }
@@ -183,7 +184,7 @@
 
 <main id="t-design">
   <h1>Queue 里每一步都能单独送进 Todo</h1>
-  <p class="lead">每行右端加一个 <b>↑</b>，按哪一行就只送哪一步。四种组合都是真实尺寸，也都能按：在手机上直接用拇指试。</p>
+  <p class="lead">每行右端加一个 <b>↑</b>，按哪一行就只送哪一步。下面是真实尺寸，都能按：在手机上直接用拇指试。</p>
   <div class="controls">
     <button class="ctl" id="hit" aria-pressed="false">显示点按区</button>
     <button class="ctl" id="reset">全部重置</button>
@@ -193,7 +194,7 @@
   <div class="grid phone" id="g-phone"></div>
   <h2>桌面</h2>
   <div class="grid desk" id="g-desk"></div>
-  <h2>放回 board 里看（方案 A）</h2>
+  <h2>放回 board 里看</h2>
   <p class="lead">先按 Lecture 6 再按 Lecture 5 试试：Todo 里仍按 step 顺序排，每张卡在 path 上圈出自己那一段。</p>
   <div class="scenes">
     <div class="scroll"><p class="cap">桌面：Backlog 面板打开</p><div id="s-desk"></div></div>
@@ -202,18 +203,26 @@
 </main>
 
 <main id="t-decide" class="doc" hidden>
+  <h2>Round 3 · 选 B</h2>
+  <ul>
+    <li><b>选了 B</b>：行高 40（桌面）/ 48（手机），框 28 / 32。你要的是行宽松一点，更好按。</li>
+    <li><b>没选</b>：A（35 / 44，小框 24 / 28）、C（35 / 44，只有箭头）、D（40 / 48，只有箭头）。画面只留 B，另外三个的理由在 Round 1。</li>
+    <li><b>大纲更正</b>：上一轮写「Context 不用改」是错的。Board 的 spec 还没有 Context，这次要一起补上。</li>
+    <li><b>Sub-ID</b>：BL-13、MV-6、J12、J13 的 bullet 这次都编上 sub-ID。</li>
+    <li><b>还没定</b>：大纲的内容。</li>
+  </ul>
   <h2>Round 2 · 大纲分组</h2>
-  <p>大纲分成「新加的」和「改原来的」，改的每一条都附上原文。对照原文时多找出两条要跟着改的：MV-6 和 J13。画面没有动，四个方案还没有定。</p>
-  <h2>Round 1 · 四种组合，等你选</h2>
+  <p>大纲分成「新加的」和「改原来的」，改的每一条都附上原文。对照原文时多找出两条要跟着改的：MV-6 和 J13。</p>
+  <h2>Round 1 · 四种组合</h2>
   <p>两个变量：行高变不变，按钮有没有框。排在前面的更贴近 Principles。四个方案都让标题少 32px，长标题会早一点截断。</p>
   <div class="tw"><table class="opts">
     <tr><th></th><th>行高<br>桌面 / 手机</th><th>按钮</th><th>得到什么</th><th>代价</th></tr>
-    <tr><td><b>A</b><br><span class="new">推荐</span></td><td>35 / 44</td><td>小框 24 / 28</td><td>手机点按区 44×44。队列几乎不变长。和 ↑ Todo 是同一种按钮，右边缘也对齐。</td><td>桌面点按区高 35，适合鼠标，低于手指要的 44。</td></tr>
-    <tr><td><b>B</b></td><td>40 / 48</td><td>中框 28 / 32</td><td>点按区最大，最不容易按偏。</td><td>队列更长，框也更抢眼，后面的步骤显得更重（Principles 2.2）。</td></tr>
+    <tr><td><b>A</b><br><span class="new">当时推荐</span></td><td>35 / 44</td><td>小框 24 / 28</td><td>手机点按区 44×44。队列几乎不变长。和 ↑ Todo 是同一种按钮，右边缘也对齐。</td><td>桌面点按区高 35，适合鼠标，低于手指要的 44。</td></tr>
+    <tr><td><b>B</b><br><span class="new">已选</span></td><td>40 / 48</td><td>中框 28 / 32</td><td>点按区最高，最不容易按偏。</td><td>队列更长，框也更抢眼，后面的步骤显得更重（Principles 2.2）。</td></tr>
     <tr><td><b>C</b></td><td>35 / 44</td><td>只有箭头</td><td>最安静，点按区和 A 一样大。</td><td>箭头贴着标题，像一个状态标记，不像按钮（Principles 6.1、6.2）。</td></tr>
     <tr><td><b>D</b></td><td>40 / 48</td><td>只有箭头</td><td>按得准，看着也轻。</td><td>付了变长的代价，仍然不像按钮。</td></tr>
   </table></div>
-  <h2>为什么推荐 A</h2>
+  <h2>当时为什么推荐 A</h2>
   <ul>
     <li><b>手机的行本来就有 42.5px</b>，补 1.5px 就到 44，所以「保持高度」和「够大」在手机上不冲突。</li>
     <li><b>行和行紧挨着</b>，隐形的点按区只能往左右扩。上下一扩就压到邻居，所以想更准只能加行高，也就是 B。</li>
@@ -227,7 +236,7 @@
   </ul>
   <h2>没有画的</h2>
   <ul>
-    <li><b>整行都能按</b>：横向最好按，但上下和 A 一样高，滑动列表时又容易误送，而且撤不回来。</li>
+    <li><b>整行都能按</b>：横向最好按，但上下不比按钮高，滑动列表时又容易误送，而且撤不回来。</li>
     <li><b>桌面 hover 才出现按钮</b>：不容易发现，触屏上也没有 hover。</li>
   </ul>
 </main>
@@ -242,12 +251,12 @@
   <h2>按钮要多大</h2>
   <div class="tw"><table>
     <tr><th>来源</th><th>数字</th><th>对这里意味着什么</th></tr>
-    <tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG · Accessibility</a></td><td>iOS 默认 44×44pt，最小 28×28pt；macOS 默认 28×28pt，最小 20×20pt。有框的元素四周约留 12pt，没框的约留 24pt。</td><td>手机取 44。有框的按钮需要的空隙比裸箭头少一半。</td></tr>
-    <tr><td><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG 2.2 · 2.5.8 (AA)</a></td><td>24×24 CSS px</td><td>四个方案都过。</td></tr>
-    <tr><td><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html">WCAG 2.2 · 2.5.5 (AAA)</a></td><td>44×44 CSS px</td><td>四个方案在手机上都过，桌面都不过。</td></tr>
+    <tr><td><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple HIG · Accessibility</a></td><td>iOS 默认 44×44pt，最小 28×28pt；macOS 默认 28×28pt，最小 20×20pt。有框的元素四周约留 12pt，没框的约留 24pt。</td><td>手机至少取 44。有框的按钮需要的空隙比裸箭头少一半。</td></tr>
+    <tr><td><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG 2.2 · 2.5.8 (AA)</a></td><td>24×24 CSS px</td><td>过。</td></tr>
+    <tr><td><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html">WCAG 2.2 · 2.5.5 (AAA)</a></td><td>44×44 CSS px</td><td>手机过（44×48）；桌面高 40，不过。</td></tr>
     <tr><td><a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2 · target 的定义</a></td><td>两个目标重叠的部分不算进尺寸</td><td>点按区最高只能等于行高。</td></tr>
-    <tr><td><a href="https://support.google.com/accessibility/android/answer/7101858?hl=en">Android 无障碍指南</a></td><td>48×48dp</td><td>只有 B、D 达到。</td></tr>
-    <tr><td><a href="https://www.telerik.com/docs/default-source/blogs-docs/parhi-mobilehci06-pdf">Parhi 等，2006，单手拇指实验</a></td><td>单次点按至少 9.2mm</td><td>四个方案都达不到：44px 在 iPhone 上约 7.3mm，48px 约 8mm（按 460ppi 估算）。加高只能减少按偏，消不掉。</td></tr>
+    <tr><td><a href="https://support.google.com/accessibility/android/answer/7101858?hl=en">Android 无障碍指南</a></td><td>48×48dp</td><td>手机的高度达到，宽度差 4。</td></tr>
+    <tr><td><a href="https://www.telerik.com/docs/default-source/blogs-docs/parhi-mobilehci06-pdf">Parhi 等，2006，单手拇指实验</a></td><td>单次点按至少 9.2mm</td><td>达不到：48px 在 iPhone 上约 8mm（按 460ppi 估算）。加高只能减少按偏，消不掉。</td></tr>
   </table></div>
   <h2>别人怎么做</h2>
   <ul>
@@ -264,14 +273,24 @@
 
 <main id="t-outline" class="doc" hidden>
   <h2>Spec 大纲 · Board</h2>
-  <p>新加 6 条，改原来的 8 条。每条都有编号，想改哪条直接说编号。尺寸按方案 A 写，换方案只动新 1 和新 2。Board 的 Context 不用改。</p>
+  <p>新加 6 条，改原来的 8 条，再补上 Board 缺的 Context。每条都有编号，想改哪条直接说编号。</p>
+  <p><b>Sub-ID</b>：改到的条目里，有 sub list 的是 BL-13、MV-6、J12、J13。这次给它们的每个 bullet 都编上 sub-ID，测试的标题也跟着写上。没改到的条目不动。</p>
   <h2>新加的</h2>
-  <section class="chg"><h3><i>新 1</i>行高</h3><p>鼠标 35px，手指 44px。看的是输入方式，不是屏幕宽度，所以 iPad 上的桌面布局也是 44px。</p></section>
-  <section class="chg"><h3><i>新 2</i>点按区</h3><p>宽 44px，高和行一样，相邻两行不重叠。里面的框是 24px（鼠标）或 28px（手指），右边缘和卡片的 ↑ Todo 对齐。</p></section>
+  <section class="chg"><h3><i>新 1</i>行高</h3><p>鼠标 40px，手指 48px。看的是输入方式，不是屏幕宽度，所以 iPad 上的桌面布局也是 48px。</p></section>
+  <section class="chg"><h3><i>新 2</i>点按区</h3><p>宽 44px，高和行一样，相邻两行不重叠。里面的框是 28px（鼠标）或 32px（手指），右边缘和卡片的 ↑ Todo 对齐。</p></section>
   <section class="chg"><h3><i>新 3</i>防连按</h3><p>从 queue 送走一步后的 350ms 内，这个 queue 的 ↑ 不理会按压，所以连按两下不会把补上来的那一步也送走。时长和 TAP-3 一样。</p></section>
   <section class="chg"><h3><i>新 4</i>没有动画</h3><p>送走的行直接消失，和现在按 ↑ Todo 一样。</p></section>
   <section class="chg"><h3><i>新 5</i>读屏的名字</h3><p>每个 ↑ 的名字带上这一步的标题，例如 <b>Send Lecture 6 — Neurons to Todo</b>。</p></section>
   <section class="chg"><h3><i>新 6</i>键盘焦点</h3><p>从 queue 送走一步后，焦点到下一行的 ↑；没有下一行就到上一行的；queue 空了就到卡片的 ↑ Todo。</p></section>
+  <h2>补上的 Context</h2>
+  <p>Board 的 spec 还没有 Context。规则要求：改到它的任何一条，就要在同一次把 Context 补上。它只说页面由什么组成，不写行为：</p>
+  <ul>
+    <li><b>Day rings</b>：顶部一排环，周一到周日每天一个；今天和过去的每一天各有一张 list，列出那天做完的 task。</li>
+    <li><b>Columns</b>：Todo 和 Done 两列，手机上只有 Todo。</li>
+    <li><b>Task cards</b>：Todo、Done 和 backlog 共用的一种卡片。</li>
+    <li><b>Backlog</b>：这周还没进 Todo 的 habit task 和 project step，桌面在右侧面板，手机在底部 sheet。
+      <ul><li><b>Group</b>：一个 habit 或一个 project 在 backlog 里的全部 task，显示成一张卡，卡上是它的 next task。</li><li><b>Queue</b>：project 卡下面展开的列表，是 next task 后面的步骤。</li></ul></li>
+  </ul>
   <h2>改原来的</h2>
   <p>「原来」照抄 <code>design/specs/board.md</code>，标色的是这次会动到的地方。</p>
     <section class="chg">
@@ -287,7 +306,7 @@
     <section class="chg">
       <h3><i>改 3</i>BL-13 · 送走之后 backlog 怎么变</h3>
       <div class="old"><small>原来</small><p><mark>When a group's next task leaves the backlog</mark>, the backlog changes as soon as its ↑ Todo is tapped, before the server answers (MV-6):</p><ul><li>the group's card shows the task after it, <b>+N more</b> goes down by one, and the sheets under it go down by one once fewer than three are behind</li><li>a project's open queue stays open, its first row now on the card, and is gone once no step is left behind the next one</li><li>when the group's last task leaves, its card is gone, and its section too once no group is left in it</li></ul></div>
-      <div class="next"><small>改成</small><p>原来的三条不变，<mark>加一条「从 queue 里送走一步」</mark>：</p><ul><li>只有这一步离开 backlog，它的行消失，下面的行补上</li><li>卡片仍显示原来的下一步，<b>+N more</b> 减一</li><li>面板或 sheet、queue 都保持打开；送走的是最后一行时，queue 收起，卡片变成普通卡</li></ul></div>
+      <div class="next"><small>改成</small><p><mark>任何一个 task 离开 backlog</mark>，backlog 都立刻变，不等 server（MV-6）：</p><ul class="ids"><li><b class="num">BL-13-1</b> （原来第一条，不变）</li><li><b class="num">BL-13-2</b> （原来第二条，不变）</li><li><b class="num">BL-13-3</b> （原来第三条，不变）</li><li><b class="num">BL-13-4</b> <mark>从 queue 送走一步</mark>：只有这一步离开，它的行消失，下面的行补上</li><li><b class="num">BL-13-5</b> <mark>卡片仍显示原来的下一步</mark>，<b>+N more</b> 减一</li><li><b class="num">BL-13-6</b> <mark>面板或 sheet、queue 都保持打开</mark>；送走的是最后一行时，queue 收起，卡片变成普通卡</li></ul></div>
     </section>
     <section class="chg">
       <h3><i>改 4</i>A9 · Pull to Todo 的入口</h3>
@@ -301,24 +320,26 @@
     </section>
     <section class="chg">
       <h3><i>改 6</i>MV-6 · 什么时候移动</h3>
-      <div class="old"><small>原来</small><p>The card moves before the server answers: <mark>as soon as its ↑ Todo is tapped</mark>, or, when it is completed with ✓ Complete, as soon as it has landed in today's ring (FX-2). It goes to its place in Todo (sorted as in COL-2), or, when it is finished, to the top of Done on desktop and off the board on mobile. At the same moment:</p></div>
-      <div class="next"><small>改成</small><p>一按 ↑ Todo <mark>或 queue 行的 ↑</mark> 就移动，不等 server。去 Todo 的哪个位置、计数和今天的 ring 怎么变，都不变。</p></div>
+      <div class="old"><small>原来</small><p>The card moves before the server answers: <mark>as soon as its ↑ Todo is tapped</mark>, or, when it is completed with ✓ Complete, as soon as it has landed in today's ring (FX-2). It goes to its place in Todo (sorted as in COL-2), or, when it is finished, to the top of Done on desktop and off the board on mobile. At the same moment:</p><ul><li>the counts follow it: the column it leaves and the one it lands in change their header counts (COL-6), and a card leaving the backlog takes the backlog's count down by one (BL-8)</li><li>the card's progress, when it is finished: its dot or segment fills on every card that shows it (CARD-7), and a screen reader reads a habit card's dots as one more done</li><li>today's ring counts it (RING-2): a card pulled into Todo adds one to today's planned count, and a card finished from Todo adds one to today's done count</li></ul></div>
+      <div class="next"><small>改成</small><p>一按 ↑ Todo <mark>或 queue 行的 ↑</mark> 就移动，不等 server。去 Todo 的哪个位置不变。</p><ul class="ids"><li><b class="num">MV-6-1</b> 计数（不变）</li><li><b class="num">MV-6-2</b> 卡片的进度（不变）</li><li><b class="num">MV-6-3</b> 今天的 ring（不变）</li></ul></div>
     </section>
     <section class="chg">
       <h3><i>改 7</i>J12 · A week's work - desktop（只列要改的步骤）</h3>
-      <div class="old"><small>原来</small><ul><li><b>J12 A week's work - desktop</b>, with a habit's two tasks and <mark>a project's two steps</mark> in the backlog, and nothing done today:</li><li>open the backlog (A2): the panel shows two groups, the habit under Habits and the project under Projects, with no hint under its header (BL-20). <mark>Each card shows its group's next task with <b>+1 more</b>, on a pile of one sheet</mark>. <mark>The count reads 4</mark>, as on the strip.</li><li>tap ↑ Todo on the project's card (A9): its next step is in Todo, and the panel stays open; Todo's count goes up by one and the backlog's goes down by one. The project's card now shows its second step as a plain card, <mark>with no <b>+N more</b> and no queue (BL-13)</mark>. Today's ring <mark>reads <b>0 of 1 done</b></mark> at once (MV-6).</li><li>tap ↑ Todo on the habit's card (A9): the habit's next task is in Todo, the panel stays open, the habit's card shows its second task as a plain card, and today's ring <mark>reads <b>0 of 2 done</b></mark></li><li>complete it (A12): it plays its juice and flies into today's ring; then it's on top of Done and glows once, its dot fills and a screen reader reads the habit's dots as one more done. Todo's count goes down and Done's goes up, and today's ring <mark>reads <b>1 of 2 done</b></mark>, its habit arc filled.</li><li>reload: <mark>the step is still in Todo</mark> and the habit task in Done, and today's ring <mark>reads <b>1 of 2 done</b></mark>; the strip shows 2, and opened, the backlog holds both groups as plain cards</li></ul></div>
-      <div class="next"><small>改成</small><ul><li>数据改成 project 有<mark>三步</mark>，backlog 一共 5 个</li><li>打开 backlog：project 卡显示 <b>+2 more</b>，计数是 5</li><li><mark>新的一步：打开 queue，先送走最后一步</mark>。它进了 Todo，卡片仍显示第一步，queue 剩第二步，ring 是 <b>0 of 1 done</b></li><li>再按 project 卡的 ↑ Todo：第一步进 Todo，排在刚才那一步前面，卡片变成第二步的普通卡，ring 是 <b>0 of 2 done</b></li><li>按 habit 卡的 ↑ Todo 之后，ring 是 <b>0 of 3 done</b></li><li>完成 habit 之后和刷新之后，ring 是 <b>1 of 3 done</b>；刷新后两步都还在 Todo</li></ul></div>
+      <div class="old"><small>原来</small><ul><li><b>J12 A week's work - desktop</b>, with a habit's two tasks and <mark>a project's two steps</mark> in the backlog, and nothing done today:</li><li>open the backlog (A2): the panel shows two groups, the habit under Habits and the project under Projects, with no hint under its header (BL-20). <mark>Each card shows its group's next task with <b>+1 more</b>, on a pile of one sheet</mark>. <mark>The count reads 4</mark>, as on the strip.</li><li>open the project's queue (A8): <mark>the step behind its next one shows</mark> in place of its pile</li><li>tap ↑ Todo on the project's card (A9): its next step is in Todo, and the panel stays open; Todo's count goes up by one and the backlog's goes down by one. The project's card now shows its second step as a plain card, <mark>with no <b>+N more</b> and no queue (BL-13)</mark>. Today's ring <mark>reads <b>0 of 1 done</b></mark> at once (MV-6).</li><li>tap ↑ Todo on the habit's card (A9): the habit's next task is in Todo, the panel stays open, the habit's card shows its second task as a plain card, and today's ring <mark>reads <b>0 of 2 done</b></mark></li><li>complete it (A12): it plays its juice and flies into today's ring; then it's on top of Done and glows once, its dot fills and a screen reader reads the habit's dots as one more done. Todo's count goes down and Done's goes up, and today's ring <mark>reads <b>1 of 2 done</b></mark>, its habit arc filled.</li><li>reload: <mark>the step is still in Todo</mark> and the habit task in Done, and today's ring <mark>reads <b>1 of 2 done</b></mark>; the strip shows 2, and opened, the backlog holds both groups as plain cards</li></ul></div>
+      <div class="next"><small>改成</small><p>数据改成 project 有<mark>三步</mark>，backlog 一共 5 个。步骤编成 J12-1 到 J12-11，没列出来的文字不变：</p><ul class="ids"><li><b class="num">J12-2</b> 打开 backlog：project 卡显示 <b>+2 more</b>，计数是 5</li><li><b class="num">J12-3</b> 打开 queue：后面的两步都显示出来</li><li><b class="num">J12-4</b> <mark>新的一步：在 queue 里送走最后一步</mark>。它进了 Todo，卡片仍显示第一步，queue 剩第二步，ring 是 <b>0 of 1 done</b></li><li><b class="num">J12-5</b> 按 project 卡的 ↑ Todo：第一步进 Todo，排在刚才那一步前面，卡片变成第二步的普通卡，ring 是 <b>0 of 2 done</b></li><li><b class="num">J12-6</b> 按 habit 卡的 ↑ Todo：ring 是 <b>0 of 3 done</b></li><li><b class="num">J12-9</b> 完成 habit：ring 是 <b>1 of 3 done</b></li><li><b class="num">J12-11</b> 刷新：两步都还在 Todo，ring 是 <b>1 of 3 done</b></li></ul></div>
     </section>
     <section class="chg">
       <h3><i>改 8</i>J13 · A week's work - mobile（只列要改的步骤）</h3>
       <div class="old"><small>原来</small><ul><li>complete the habit task (A12): it flies into today's ring and leaves Todo; the board has no Done, and today's ring <mark>reads <b>1 of 2 done</b></mark></li></ul></div>
-      <div class="next"><small>改成</small><p>ring 改成 <mark><b>1 of 3 done</b></mark>，跟着 J12 的新数据。</p></div>
+      <div class="next"><small>改成</small><p>步骤编成 J13-1 到 J13-5，只有这一步的文字要变：</p><ul class="ids"><li><b class="num">J13-3</b> 完成 habit：ring 是 <mark><b>1 of 3 done</b></mark>，跟着 J12 的新数据</li></ul></div>
     </section>
   <h2>不用改，但管得到新按钮</h2>
   <ul>
     <li>MV-4：server 拒绝时，这一步回到 queue 里原来的位置。</li>
     <li>COL-2：Todo 里同一个 project 的步骤按 step 顺序排，先送哪一步都一样。</li>
   </ul>
+  <h2>跟着要改的规则文档</h2>
+  <p><code>.claude/rules/project/specs.md</code> 有一句说 R6 限制「只能拉每组的下一个 task」，要改成只限制 habit。</p>
 </main>
 
 <nav class="tabs" role="tablist">
@@ -348,10 +369,7 @@ const TOTAL = 9, DONE = 3, DEBOUNCE_MS = 350;
 
 const OPTIONS = [
   {id: '现在', cls: 'now', name: '只读', why: '只有卡片上的 ↑ Todo 能按。', size: {phone: [42.5], desk: [35]}},
-  {id: 'A', cls: 'framed', rec: true, name: '高度不变 · 带框', why: {phone: '行高只补 1.5px，框是 ↑ Todo 的缩小版。', desk: '行高一点没变，框是 ↑ Todo 的缩小版。'}, size: {phone: [44, 28], desk: [35, 24]}},
-  {id: 'B', cls: 'framed', name: '加高 · 带框', why: '最好按，队列也最长、最抢眼。', size: {phone: [48, 32], desk: [40, 28]}},
-  {id: 'C', cls: 'bare', name: '高度不变 · 只有箭头', why: '最安静，但像状态标记，不像按钮。', size: {phone: [44, 28], desk: [35, 24]}},
-  {id: 'D', cls: 'bare', name: '加高 · 只有箭头', why: '好按，但付了长度的代价还是不像按钮。', size: {phone: [48, 32], desk: [40, 28]}},
+  {id: 'B', cls: 'framed', rec: true, name: '加高 · 带框', why: '每一行都能单独送进 Todo。', size: {phone: [48, 32], desk: [40, 28]}},
 ];
 
 const pathOf = n => `<span class="path" role="img" aria-label="${DONE} of ${TOTAL} steps done">${Array.from({length: TOTAL}, (_, i) => `<s class="${i < DONE ? 'f' : ''}${i + 1 === n ? ' c' : ''}"></s>`).join('')}</span>`;
@@ -398,7 +416,7 @@ for (const device of ['phone', 'desk']) {
     const [row, box] = option.size[device];
     const el = document.createElement('section');
     el.className = `opt${option.rec ? ' rec' : ''}`;
-    el.innerHTML = `<h3><i>${option.id}</i>${option.name}${option.rec ? '<small>推荐</small>' : ''}</h3>
+    el.innerHTML = `<h3><i>${option.id}</i>${option.name}${option.rec ? '<small>已选</small>' : ''}</h3>
       <p class="why">${typeof option.why === 'string' ? option.why : option.why[device]}</p><div class="stage"></div>
       <p class="facts">行高 ${row}px${box ? ` · 点按区 44×${row}` : ''} · 4 行共 ${row * 4}px</p>`;
     grid.append(el);
