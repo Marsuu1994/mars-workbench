@@ -14,7 +14,8 @@
 (async () => {
   if (location.hostname !== 'raw.githack.com') return;
   const [owner, repo, ...rest] = location.pathname.slice(1).split('/');
-  const fileStart = rest.indexOf('design');
+  // The last one: a branch can be named design/… too
+  const fileStart = rest.lastIndexOf('design');
   if (fileStart < 1) return;
   const ref = rest.slice(0, fileStart).join('/');
   const path = rest.slice(fileStart).join('/');
