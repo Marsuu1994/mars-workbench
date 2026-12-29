@@ -22,7 +22,7 @@ What only Mars Workbench's specs follow. How a spec is written in any project is
 - **Both sides of a limit**: when the UI stops the user from changing data in some way, the server refuses it too. That refusal is an item of its own in Rules (`design/specs/board.md › R4` on the board, `design/specs/board.md › R1` on the server).
   - A data rule lives where every write path passes (`.claude/rules/project/layers.md › Data rules`), so the limit holds on the server too.
   - Only the owner makes an exception, never the agent. Its item says the server doesn't hold the limit, and which writes stay free of it.
-  - The exception so far is `design/specs/board.md › R6`: only the board limits pulling to a group's next task.
+  - The exception so far is `design/specs/board.md › R6`: only the board limits pulling a habit's tasks to its next one.
 - **Ask the owner first** before a spec or a build changes data, or a rule the server holds.
 
 ## Content files
@@ -42,7 +42,7 @@ The demo videos on the Demos page are the only displayed objects. The board's mo
 
 ## Catching up
 
-`design/specs/catch-up.txt` lists what the spec v2 docs still lack: `board:ST-2` is an item whose bullets have no sub-ID, and `board:Context` a doc with no Context section. How such a list works: `.claude/rules/common/adding-a-rule.md › What a new rule does to old work`.
+`design/specs/catch-up.txt` lists what the spec v2 docs still lack: `board:ST-2` is an item whose bullets have no sub-ID, and `design-console:Context` a doc with no Context section. How such a list works: `.claude/rules/common/adding-a-rule.md › What a new rule does to old work`.
 
 What `npm run check:spec` holds, comparing with main where the branch left it:
 

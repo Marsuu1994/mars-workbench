@@ -29,7 +29,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 2. **Workspace sidebar** — Kanban workspace nav (Board/Plan). Board disabled with tooltip when no active plan; Plan shows "New" nudge badge. Edit Plan button removed from board header (Plan entry in sidebar).
 3. **Backlog** — Holds template-generated task instances (`status = BACKLOG`) before the user pulls them onto the board with ↑ Todo (`BACKLOG → TODO`). See **Backlog** in `design/specs/board.md` and the Board scenarios at `/design/scenarios/board`.
    - Desktop shows a collapsible right-edge panel; mobile, a bottom sheet opened from a peeking "Backlog" pill.
-   - One habit's tasks, or one project's steps, wait as one group: a card showing the next task, on a thin pile of the rest. A project's pile opens into its queue. So a heavy week reads as a few cards.
+   - One habit's tasks, or one project's steps, wait as one group: a card showing the next task, on a thin pile of the rest. A project's pile opens into its queue, where each step has its own ↑. So a heavy week reads as a few cards.
    - The card is the board's own card for the group's next task, so it reads the same before and after the pull, and `↑ Todo` pulls it on both widths.
    - The day rings count board tasks only, never the backlog.
 4. **Priorities page (Eisenhower matrix)** — Full-page 2×2 priority matrix at `/kanban/priorities` (sidebar item + mobile dock tab) for organizing one-off `AD_HOC` tasks by urgency and importance. See the **Priorities** flows in `design/specs/priorities.md` and the Priorities scenarios at `/design/scenarios/priorities`.

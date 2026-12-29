@@ -14,7 +14,7 @@ export interface CloseDayOptions {
  * props.
  */
 export interface BoardPageContextValue {
-  /** ↑ Todo on a backlog card: BACKLOG → TODO (A9) */
+  /** ↑ Todo on a backlog card, or ↑ on a queue's row: BACKLOG → TODO (A9) */
   pullToTodo: (taskId: string) => void;
   /** The selected Todo card's task (TAP-1), or null */
   selectedTaskId: string | null;

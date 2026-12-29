@@ -45,6 +45,8 @@
       "openLabel": "Open backlog",
       "closeLabel": "Close backlog",
       "pullToTodoLabel": "Todo",
+      "sendStepLabel": "Send {title} to Todo",
+      "sendStepTooltip": "Send to Todo",
       "countLabel": "{count, plural, one {# staged task} other {# staged tasks}}",
       "habitsSection": "Habits",
       "projectsSection": "Projects",

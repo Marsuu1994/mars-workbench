@@ -1,8 +1,18 @@
 # Board (/kanban)
 
+Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
+
+## Context
+
 The board is where the user works through the week. Each time a habit runs this week, the plan has one task for it (a *habit task*). Habit tasks and this week's project steps wait in the backlog until the user pulls them into Todo; one-offs go straight into Todo. As the user finishes tasks, they move them to Done.
 
-Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
+- **Day rings**: a row of rings across the top, one for each day of the plan's week.
+  - **A day's list**: the tasks finished on one day. Today and each day before it have one.
+- **Columns**: Todo and Done; a phone has Todo only.
+- **Task cards**: the one card that Todo, Done and the backlog share.
+- **Backlog**: this week's habit tasks and project steps that aren't in Todo yet, in a panel on desktop and a sheet on mobile.
+  - **Group**: one habit's tasks, or one project's steps, that wait in the backlog. One card shows the group's *next task*, the first of them in order.
+  - **Queue**: the list under a project's card, holding the steps behind its next one.
 
 ## States
 
@@ -92,7 +102,7 @@ This section is the board's one card, in Todo, in Done and in the backlog. How t
 
   No card shows the task's size or its points.
 - **CARD-2** A card in Done is dimmed, its title is struck through and its description is hidden. It can't be moved (R4).
-- **CARD-12** No card on the board can be dragged, on either width. A card moves only by its action (CARD-9): ↑ Todo takes a backlog card into Todo, and ✓ Complete finishes a Todo card. So a backlog task reaches Done through Todo.
+- **CARD-12** No card on the board can be dragged, on either width. A card moves only by its action (CARD-9): ↑ Todo takes a backlog card into Todo, and ✓ Complete finishes a Todo card. The ↑ on a row of a project's queue takes that row's step into Todo. So a backlog task reaches Done through Todo.
 - **CARD-10** **Habit cards.** The kind line says it's a habit and shows nothing about how often it runs.
   - progress: the week's dots alone, with no count of how many are done beside them. A screen reader reads the dots as how many are done out of the total.
   - dots: one for each time the habit runs this week. A daily habit gets N for each day it runs (weekdays in `NORMAL` mode, every day in `EXTREME` mode); a weekly habit gets N. A dot is filled when its task is done and empty when it isn't, and the card's own task has a ring around its dot, in Todo, Done and the backlog alike.
@@ -127,11 +137,33 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 - **BL-9** The backlog's tasks wait in groups: one habit's tasks in the backlog are one group, and one project's steps in the backlog are another. On both widths each group is one card, showing the group's next task: a habit's lowest copy, or a project's lowest step. A group with only one task is a plain card; when more tasks wait behind its next one, its card sits on a pile of them (BL-11). The groups sit in two sections, Habits and then Projects, and a section with no group in it isn't shown.
 - **BL-16** Within each section, the groups are sorted by when their habit or project itself was created (a habit's own creation, not when it joined this week's plan), the oldest first; the tasks themselves play no part. Groups whose habits or projects were created at the same moment go by the habit's or the project's id.
 - **BL-11** A group with tasks behind its next one shows **+N more** on its card, N being how many are behind, and under the card one thin sheet for each of them, at most three. The sheets have no text and can't be tapped. A group's last task shows neither.
-- **BL-12** A project's **+N more** has a chevron, and opens the project's queue (A8): in place of the sheets, a row for each step behind the next one, in step order, each showing its step number and title. Pressing it again closes the queue. A habit's **+N more** is text only and opens nothing. Closing the backlog (A3) closes every open queue, so the backlog always opens with its queues closed.
-- **BL-13** When a group's next task leaves the backlog, the backlog changes as soon as its ↑ Todo is tapped, before the server answers (MV-6):
-  - the group's card shows the task after it, **+N more** goes down by one, and the sheets under it go down by one once fewer than three are behind
-  - a project's open queue stays open, its first row now on the card, and is gone once no step is left behind the next one
-  - when the group's last task leaves, its card is gone, and its section too once no group is left in it
+- **BL-12** A project's **+N more** has a chevron, and opens the project's queue in place of the sheets (A8):
+  - **BL-12-1** the queue has a row for each step behind the next one, in step order
+  - **BL-12-2** each row shows its step number, its title and, at its right end, an ↑ button. The ↑ always shows, on both widths.
+  - **BL-12-3** a press on the rest of a row does nothing
+  - **BL-12-4** pressing **+N more** again closes the queue
+  - **BL-12-5** closing the backlog (A3) closes every open queue, so the backlog always opens with its queues closed
+  - **BL-12-6** a habit's **+N more** is text only and opens nothing
+- **BL-21** How tall a queue's rows are goes by what the user points with, not by the screen's width:
+  - **BL-21-1** a mouse: 40 px
+  - **BL-21-2** a finger: 48 px, also on a tablet that shows the desktop layout
+- **BL-22** A press on a row's ↑ counts anywhere in the last 44 px of the row, over the row's whole height, so two rows' areas meet and never overlap. The box drawn around the ↑ is smaller than that, and its right edge lines up with the card's ↑ Todo:
+  - **BL-22-1** with a mouse: a 28 px square
+  - **BL-22-2** with a finger: a 32 px square
+- **BL-25** A screen reader hears each row's ↑ named after its step: **Send**, the step's title, **to Todo**.
+- **BL-13** When a task leaves the backlog, the backlog changes as soon as its ↑ Todo, or its row's ↑, is tapped, before the server answers (MV-6):
+  - **BL-13-1** when a group's next task leaves, the group's card shows the task after it, and **+N more** goes down by one. The sheets under it go down by one too, once fewer than three are behind.
+  - **BL-13-2** a project's open queue then stays open, its first row now on the card, and is gone once no step is left behind the next one
+  - **BL-13-3** when the group's last task leaves, its card is gone, and its section too once no group is left in it
+  - **BL-13-4** when a step leaves from a project's queue, only that step leaves: its row is gone, and the rows below move up
+  - **BL-13-5** the project's card then still shows the same next step, and **+N more** goes down by one
+  - **BL-13-6** the queue and the panel or the sheet then stay open. When the step was the queue's only row, the queue is gone and the project's card is a plain card.
+- **BL-24** A step sent from the queue leaves with no motion: its row is gone and the rows below are in their new places at once.
+- **BL-23** For 350 ms after a step is sent from a project's queue, that queue's ↑ buttons ignore presses. So a quick double press sends one step, and not the one that moves up into its place. The time is the same as ✓ Complete's (TAP-3).
+- **BL-26** After a step is sent from the queue, focus moves to:
+  - **BL-26-1** the ↑ of the row that was below it
+  - **BL-26-2** the ↑ of the row above it, when it was the last row
+  - **BL-26-3** the card's ↑ Todo, when it was the only row
 
 ## Motion
 
@@ -155,7 +187,7 @@ How each motion looks (what moves, how far, for how long) is its `fx-*` utility'
 | A1 | Start a plan | the empty board's button | — | the plan page opens |
 | A2 | Open the backlog | the strip (desktop) or the pill (mobile) | — | the panel or the sheet opens, and focus moves into it (BL-5) |
 | A3 | Close the backlog | the close button of the panel or the sheet | — | it closes, and focus goes back to the strip or the pill (BL-5) |
-| A9 | Pull to Todo | tap ↑ Todo on a backlog card, on either width | `updateTaskStatusAction` → `TODO` | the card moves (A move), and the panel or the sheet stays open for the next one |
+| A9 | Pull to Todo | tap ↑ Todo on a backlog card, or the ↑ on a row of a project's queue, on either width | `updateTaskStatusAction` → `TODO` | the card moves (A move), and the panel or the sheet stays open for the next one |
 | A10 | Select a card | press a Todo card anywhere, on either width | — | the card is selected and shows its ✓ Complete (TAP-1), and an open day's list closes (DAY-4) |
 | A11 | Cancel the selection | press the selected card again, press outside the Todo cards, press Esc, open a day's list or open the backlog | — | the card goes back to normal, with nothing finished (TAP-2) |
 | A12 | Complete | press ✓ Complete on the selected card, on either width | `updateTaskStatusAction` → `DONE` | the card plays its juice and is tossed into today's ring (FX-1, FX-2), then moves (A move) |
@@ -167,10 +199,10 @@ How each motion looks (what moves, how far, for how long) is its `fx-*` utility'
 
 What happens when a card moves (A9 and A12):
 
-- **MV-6** The card moves before the server answers: as soon as its ↑ Todo is tapped, or, when it is completed with ✓ Complete, as soon as it has landed in today's ring (FX-2). It goes to its place in Todo (sorted as in COL-2), or, when it is finished, to the top of Done on desktop and off the board on mobile. At the same moment:
-  - the counts follow it: the column it leaves and the one it lands in change their header counts (COL-6), and a card leaving the backlog takes the backlog's count down by one (BL-8)
-  - the card's progress, when it is finished: its dot or segment fills on every card that shows it (CARD-7), and a screen reader reads a habit card's dots as one more done
-  - today's ring counts it (RING-2): a card pulled into Todo adds one to today's planned count, and a card finished from Todo adds one to today's done count
+- **MV-6** The card moves before the server answers. A backlog task goes to its place in Todo (COL-2) as soon as its ↑ Todo, or its row's ↑, is tapped. A completed card goes to the top of Done, or off the board on mobile, as soon as it has landed in today's ring (FX-2). At the same moment:
+  - **MV-6-1** the counts follow it: the column it leaves and the one it lands in change their header counts (COL-6). A card leaving the backlog takes the backlog's count down by one (BL-8).
+  - **MV-6-2** the card's progress, when it is finished: its dot or segment fills on every card that shows it (CARD-7). A screen reader reads a habit card's dots as one more done.
+  - **MV-6-3** today's ring counts it (RING-2): a card pulled into Todo adds one to today's planned count, and a card finished from Todo adds one to today's done count
 - **MV-2** The server saves the new status. Moving a card to Done records when it was finished; moving it to Todo clears that.
 - **MV-7** When the server answers, the page reloads its data. The rings have counted the move already (MV-6), so the reload leaves them as they are. A one-off moved to Done also leaves the priority matrix.
 - **MV-8** If the server refuses a move, today's ring takes back what MV-6 added for it, and a ring the move had closed opens again, with no second celebration. A card completed with ✓ Complete comes back into Todo as in MV-4.
@@ -182,7 +214,7 @@ What happens when a card moves (A9 and A12):
 - **R2** The server only moves a task that's on the plan. A one-off still on the priority matrix gets onto the board by being tracked for this week, never by a move.
 - **R3** The server only moves the user's own tasks.
 - **R4** On the board, a card in Done can't be moved: it has no action and can't be selected (TAP-1).
-- **R6** On the board, only a group's next task can be pulled out of the backlog: the steps in a project's queue have no ↑ Todo. Only the board holds this limit: the server doesn't check a task's place in its group when it moves it (R1), so a write path outside the board, such as a future Claude tool over MCP, wouldn't be held to it.
+- **R6** On the board, a habit's tasks leave the backlog in order: only its next task has an ↑ Todo. A project's steps leave in any order, from its card or its queue. The server doesn't hold the habit's limit (R1), so a write path outside the board, such as a future Claude tool over MCP, isn't held to it.
 - **R7** On the board, a day's list is read only: nothing in it can be moved back to Todo or the backlog. The server refuses that move too (R1).
 
 When the server refuses a move, the card goes back as in MV-4.
@@ -195,23 +227,24 @@ When the server refuses a move, the card goes back as in MV-4.
 - **J2 Returning user**:
   - the empty board (ST-2): it shows last week's recap
   - start this week's plan (A1): the plan page opens
-- **J12 A week's work - desktop**, with a habit's two tasks and a project's two steps in the backlog, and nothing done today:
-  - the board (ST-4): Todo and Done are empty, and today's ring is an empty track that reads **0 of 0 done**
-  - open the backlog (A2): the panel shows two groups, the habit under Habits and the project under Projects, with no hint under its header (BL-20). Each card shows its group's next task with **+1 more**, on a pile of one sheet. The count reads 4, as on the strip.
-  - open the project's queue (A8): the step behind its next one shows in place of its pile
-  - tap ↑ Todo on the project's card (A9): its next step is in Todo, and the panel stays open; Todo's count goes up by one and the backlog's goes down by one. The project's card now shows its second step as a plain card, with no **+N more** and no queue (BL-13). Today's ring reads **0 of 1 done** at once (MV-6).
-  - tap ↑ Todo on the habit's card (A9): the habit's next task is in Todo, the panel stays open, the habit's card shows its second task as a plain card, and today's ring reads **0 of 2 done**
-  - close the backlog (A3): the strip shows 2
-  - select the habit task (A10): it shows its ✓ Complete
-  - complete it (A12): it plays its juice and flies into today's ring; then it's on top of Done and glows once, its dot fills and a screen reader reads the habit's dots as one more done. Todo's count goes down and Done's goes up, and today's ring reads **1 of 2 done**, its habit arc filled.
-  - open today's list (A13): it lists the habit task (DAY-3)
-  - reload: the step is still in Todo and the habit task in Done, and today's ring reads **1 of 2 done**; the strip shows 2, and opened, the backlog holds both groups as plain cards
+- **J12 A week's work - desktop**, with a habit's two tasks and a project's three steps in the backlog, and nothing done today:
+  - **J12-1** the board (ST-4): Todo and Done are empty, and today's ring is an empty track that reads **0 of 0 done**
+  - **J12-2** open the backlog (A2): the panel shows the habit under Habits and the project under Projects, with no hint under its header (BL-20). Each card shows its group's next task, the habit's with **+1 more** on one sheet, the project's with **+2 more** on two. The count reads 5, as on the strip.
+  - **J12-3** open the project's queue (A8): the two steps behind its next one show in place of its pile
+  - **J12-4** tap ↑ on the queue's last row (A9): the third step is in Todo, whose count goes up by one, and the backlog's count goes down by one. The project's card still shows its first step, with **+1 more**, over the second step's row (BL-13). Today's ring reads **0 of 1 done** at once (MV-6).
+  - **J12-5** tap ↑ Todo on the project's card (A9): its first step is in Todo, above the third (COL-2), and the panel stays open. The project's card now shows its second step as a plain card, with no **+N more** and no queue (BL-13), and today's ring reads **0 of 2 done**.
+  - **J12-6** tap ↑ Todo on the habit's card (A9): the habit's next task is in Todo, and the panel stays open. The habit's card shows its second task as a plain card, and today's ring reads **0 of 3 done**.
+  - **J12-7** close the backlog (A3): the strip shows 2
+  - **J12-8** select the habit task (A10): it shows its ✓ Complete
+  - **J12-9** complete it (A12): it plays its juice and flies into today's ring, then it's on top of Done and glows once. Its dot fills, and a screen reader reads the habit's dots as one more done. Todo's count goes down and Done's goes up, and today's ring reads **1 of 3 done**, its habit arc filled.
+  - **J12-10** open today's list (A13): it lists the habit task (DAY-3)
+  - **J12-11** reload: the first and third steps are still in Todo and the habit task in Done, and today's ring reads **1 of 3 done**. The strip shows 2, and opened, the backlog holds both groups as plain cards.
 - **J13 A week's work - mobile**: J12 on a phone, with the same data and the same steps, except:
-  - open the backlog (A2): the pill opens the sheet
-  - close the backlog (A3): the pill shows 2, and the board behind the sheet can be reached again
-  - complete the habit task (A12): it flies into today's ring and leaves Todo; the board has no Done, and today's ring reads **1 of 2 done**
-  - open today's list (A13): the list opens in a sheet
-  - reload: the habit task is in today's list, not on the board
+  - **J13-1** open the backlog (A2): the pill opens the sheet
+  - **J13-2** close the backlog (A3): the pill shows 2, and the board behind the sheet can be reached again
+  - **J13-3** complete the habit task (A12): it flies into today's ring and leaves Todo; the board has no Done, and today's ring reads **1 of 3 done**
+  - **J13-4** open today's list (A13): the list opens in a sheet
+  - **J13-5** reload: the habit task is in today's list, not on the board
 - **J15 Wrap up the day - desktop**, with a habit task and a project step in Todo, the backlog holding more, and nothing done today:
   - the board (ST-4): Todo shows the two cards, Done is empty, and today's ring reads **0 of 2 done**
   - select the habit task (A10), then the step (A10): the selection moves to the step, and the habit task is back to normal

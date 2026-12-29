@@ -1,7 +1,6 @@
 # What the spec v2 docs still have to catch up on, one per line: a doc with no Context
-# section (board:Context), or an item whose bullets have no sub-ID (board:ST-2).
+# section (design-console:Context), or an item whose bullets have no sub-ID (board:ST-2).
 # npm run check:spec keeps the list honest (.claude/rules/project/specs.md › Catching up).
-board:Context
 board:ST-2
 board:ST-4
 board:RING-1
@@ -14,12 +13,8 @@ board:COL-2
 board:CARD-9
 board:CARD-10
 board:CARD-11
-board:BL-13
-board:MV-6
 board:J1
 board:J2
-board:J12
-board:J13
 board:J15
 board:J17
 board:J18

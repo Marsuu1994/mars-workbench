@@ -175,7 +175,7 @@ export const DomainTab = () => {
   const renderBacklogGroups = () => (
     <Section
       title="BacklogGroup"
-      description="The backlog's groups as the mobile sheet shows them: one card per habit and per project, its next task on top — the kind (a step's project), +N more, the title, the description, the dots or the path with the next one ringed, and ↑ Todo — the board's shared card face. A pile of up to three sheets stands for what waits behind; a project's +N more opens its queue."
+      description="The backlog's groups as the mobile sheet shows them: one card per habit and per project, its next task on top — the kind (a step's project), +N more, the title, the description, the dots or the path with the next one ringed, and ↑ Todo — the board's shared card face. A pile of up to three sheets stands for what waits behind; a project's +N more opens its queue, where each row's ↑ sends its step to Todo."
     >
       <BoardPageContext value={inertBoardPageContext()}>
         <div className="max-w-sm">
