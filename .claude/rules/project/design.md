@@ -104,7 +104,7 @@ The change is checked on the `/design` gallery's Tokens & FX tab and the scenari
 
 ## Mockups
 
-This section says how the 设计 tab is laid out (`.claude/rules/common/mockups.md › The four tabs`):
+This section says how two of a mockup's tabs are laid out (`.claude/rules/common/mockups.md › The four tabs`). The 设计 tab comes first:
 
 - **A design with one part** is one page.
 - **A design with several parts** has a second row of tabs. Each part has a tab, such as Entry or Layout, and the last tab, Final, puts them together.
