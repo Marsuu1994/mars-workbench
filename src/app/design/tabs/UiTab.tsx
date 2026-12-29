@@ -555,9 +555,11 @@ export const UiTab = () => {
   const renderPopover = () => (
     <Section
       title="Popover"
-      description="Anchored panel below a position:relative parent with an arrow notch; the click-away layer stays page-level (see the matrix)."
+      description="Anchored panel below a position:relative parent with an arrow notch, or above it when the window has no room below, as here when the page opens; the click-away layer stays page-level (see the matrix)."
     >
-      <div className="pb-28">
+      {/* Room on both sides: the panel opens above when the specimen starts
+          below the fold. */}
+      <div className="py-28">
         {/* contain:layout makes this box the containing block for the
             panel's fixed positioning, so the demo scrolls with the page
             exactly like a scenario frame. */}

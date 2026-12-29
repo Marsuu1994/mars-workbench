@@ -66,18 +66,30 @@ const openPopover = async (taskId: string) => {
   return card.getBoundingClientRect();
 };
 
-/** The popover's first and last lines. */
+/** The popover's first and last lines; its padding is what parts them from
+    its edges. */
 const popoverTitle = page.getByText('Move to', {exact: true});
 const doneRow = page.getByRole('button', {name: 'Done', exact: true});
 
+/** How far the popover's nearest line may be from its card. */
+const BESIDE_PX = 24;
+
 describe('Move-to popover', () => {
   it.each(QUADRANT_ORDER)(
-    "is fully on screen for %s's last card",
+    "is fully on screen, beside its card, for %s's last card",
     async quadrant => {
       await renderFullMatrix();
-      await openPopover(cardId(quadrant, CARDS_PER_QUADRANT - 1));
+      const card = await openPopover(cardId(quadrant, CARDS_PER_QUADRANT - 1));
       await expect.element(popoverTitle).toBeInViewport({ratio: 1});
       await expect.element(doneRow).toBeInViewport({ratio: 1});
+
+      const gapBelow =
+        popoverTitle.element().getBoundingClientRect().top - card.bottom;
+      const gapAbove =
+        card.top - doneRow.element().getBoundingClientRect().bottom;
+      const gap = Math.max(gapBelow, gapAbove);
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(BESIDE_PX);
     },
   );
 
