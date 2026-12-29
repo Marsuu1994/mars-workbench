@@ -19,8 +19,8 @@ vi.mock('@/actions/planActions', () => ({
   countIncompleteByTemplateAction: vi.fn(),
 }));
 vi.mock('@/actions/templateActions', () => ({
-  createTemplateAction: vi.fn(),
-  updateTemplateAction: vi.fn(),
+  createTaskTemplateAction: vi.fn(),
+  updateTaskTemplateAction: vi.fn(),
 }));
 vi.mock('@/actions/taskActions', () => ({createAdhocTaskAction: vi.fn()}));
 
