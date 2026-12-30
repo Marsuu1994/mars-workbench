@@ -1723,6 +1723,7 @@ describe('Tap twice to complete', () => {
     await waitPastArmGuard();
     await userEvent.keyboard('{Enter}');
 
+    expect(document.activeElement).not.toBe(getTodoCard(second));
     await expect
       .poll(() => readColumnTitles('TODO'), MOTION_TIMEOUT)
       .not.toContain(first);
