@@ -48,6 +48,7 @@
   "baseline": {
     "AGENTS.md": 736,
     "README.md": 1217,
+    ".claude/rules/common/issues-and-prs.md": 1367,
     ".claude/rules/common/specs.md": 2670,
     ".claude/rules/project/tests.md": 1490,
     "design/design-language/p5-dark.md": 2388,

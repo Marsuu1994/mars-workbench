@@ -15,7 +15,7 @@ When the decided mockup leaves out a case the items need — a state it doesn't 
 
 ## 2. Write
 
-1. **Start from the decided mockup's spec outline** (`.claude/rules/common/mockups.md`). Each line becomes a new item, a change to an existing one, or a question for the owner. If the drawing shows something the outline leaves out, ask the owner about it.
+1. **Start from the decided mockup's spec outline** (`.claude/rules/common/mockups.md`). Each numbered item adds, changes or removes a spec item, or becomes a question for the owner. If the drawing shows something the outline leaves out, ask the owner about it.
 2. **Find the built items the design makes wrong or narrower**, the way `spec-and-build › 2. Sort the change` finds its touched items. Change each one, as `.claude/rules/common/specs.md › Items and IDs` says when the spec is merged first.
 3. **Write the items** by `.claude/rules/common/specs.md`: the markers and IDs by `.claude/rules/common/specs.md › Items and IDs`, the items themselves by `.claude/rules/common/specs.md › Writing items from a design` and `.claude/rules/common/specs.md › Content`.
 4. **Run `npm run check:spec`**, and fix the spec until it passes.

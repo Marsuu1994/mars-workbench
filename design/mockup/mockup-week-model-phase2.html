@@ -728,7 +728,7 @@
   .toolbar { display: flex; gap: 8px; align-items: center; }
 </style>
 <script data-mockup-latest>
-/* Mockup freshness (design/README.md › Mockups) — copy as is into every mockup.
+/* Mockup freshness (.claude/rules/common/mockups.md) — copy as is into every mockup.
    A branch link on raw.githack can serve a copy minutes old (GitHub raw caches
    it behind githack; a phone restores the old tab). Opened there, this asks
    GitHub for the newest commit touching this file on the branch and moves to
@@ -737,7 +737,8 @@
 (async () => {
   if (location.hostname !== 'raw.githack.com') return;
   const [owner, repo, ...rest] = location.pathname.slice(1).split('/');
-  const fileStart = rest.indexOf('design');
+  // The last one: a branch can be named design/… too
+  const fileStart = rest.lastIndexOf('design');
   if (fileStart < 1) return;
   const ref = rest.slice(0, fileStart).join('/');
   const path = rest.slice(fileStart).join('/');
