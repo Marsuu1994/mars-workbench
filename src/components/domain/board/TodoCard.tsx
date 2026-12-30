@@ -33,7 +33,7 @@ export const TodoCard = ({card}: TodoCardProps) => {
     // A held key repeats: only the press itself counts, or holding the key
     // would select the card and then, past the guard, complete it
     if (event.repeat) return;
-    if (isSelected) completeCard(task.id);
+    if (isSelected) completeCard(task.id, {movesFocus: true});
     else pressTodoCard(task.id);
   };
 

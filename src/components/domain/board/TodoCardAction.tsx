@@ -33,7 +33,7 @@ export const TodoCardAction = ({
   const handleClick = (event: MouseEvent) => {
     if (!isSelected) return;
     event.stopPropagation();
-    completeCard(taskId);
+    completeCard(taskId, {movesFocus: false});
   };
 
   return (

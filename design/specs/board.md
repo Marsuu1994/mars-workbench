@@ -121,6 +121,7 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 - **TAP-3** Only ✓ Complete finishes a card by pressing (A12). For 350 ms after it appears it ignores presses, so a quick double press on the round mark selects the card without finishing it.
 - **TAP-4** Keyboard and screen-reader users: each Todo card can be reached with Tab. Enter or Space on a card that isn't selected selects it; either key on the selected card completes it, as ✓ Complete does, after the same 350 ms (TAP-3); Esc cancels the selection (TAP-2). A screen reader hears whether the card is selected, and ✓ Complete is named after the task it finishes.
 - **TAP-5** A Todo card reached with Tab shows the focus ring. A card pressed with a mouse or a finger doesn't, whether the press selects it or cancels its selection.
+- **TAP-6** After a card is completed with a key (TAP-4), focus moves to the card that was below it, once the completed card has landed in today's ring.
 
 ## Backlog
 
