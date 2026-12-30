@@ -30,6 +30,7 @@ Opening `/kanban` runs the sync first (`design/specs/shared.md`). The page then 
   - for each day of the plan's week before today (in `KANBAN_TZ`), how many of that day's daily habit tasks expired without being done: the past days' rings count them (RING-2)
 
   It sends no counts: the page counts each day's ring from the tasks it holds (RING-2).
+- **ST-5 A new day** — When the user comes back, from another tab or app, to a board left open since an earlier day (in `KANBAN_TZ`), the page reloads its data by itself. It then shows what opening `/kanban` on the new day would.
 
 ## Day rings
 

@@ -32,6 +32,9 @@ import {
 
 vi.mock('@/actions/taskActions', () => ({updateTaskStatusAction: vi.fn()}));
 
+const {refresh} = vi.hoisted(() => ({refresh: vi.fn()}));
+vi.mock('next/navigation', () => ({useRouter: () => ({refresh})}));
+
 // ─── The weeks ─────────────────────────────────────────────────────────────
 
 /**
@@ -785,6 +788,33 @@ afterEach(async () => {
   await setReducedMotion(false);
   await setTouchPointer(false);
   await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+});
+
+describe('States', () => {
+  it('board:ST-5 coming back to the board reloads its data once the day has changed, and not before', async () => {
+    refresh.mockReset();
+    onTestFinished(() => void vi.useRealTimers());
+    vi.useFakeTimers({toFake: ['Date'], now: NOW});
+    const {rerender} = await renderBoard();
+    const comeBack = () =>
+      document.dispatchEvent(new Event('visibilitychange'));
+
+    comeBack();
+    expect(refresh).not.toHaveBeenCalled();
+
+    vi.setSystemTime(shiftToday(2));
+    comeBack();
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    // The new day's data is in: coming back again reloads nothing
+    await rerender(
+      <BoardFrame
+        board={{...MID_WEEK_BOARD, tasks: [...MID_WEEK_BOARD.tasks]}}
+      />,
+    );
+    comeBack();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Day rings', () => {
