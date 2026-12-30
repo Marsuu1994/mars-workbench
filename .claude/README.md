@@ -4,7 +4,7 @@ A map of this folder for people. Claude Code doesn't load it: a session reads th
 
 ## Shared or this project's own
 
-- **Shared**: everything here except `rules/project/` and `harness-version`. These files are the same, word for word, in every project, and their original is in `mars-harness`. They change there first. The README of `mars-harness` says how.
+- **Shared**: everything here except `rules/project/` and `harness-version`. These files are the same, word for word, in every project, and their original is in `mars-harness`. They change there first, unless Mars, the owner, asks to try a change in one project. The README of `mars-harness` says how.
 - **This project's own**: `rules/project/` holds what is true of this project alone. The project writes it and keeps it.
 
 ## What each folder holds
@@ -20,7 +20,7 @@ A map of this folder for people. Claude Code doesn't load it: a session reads th
 ├── context/          # what a skill and the agent that reviews its work both read
 ├── hooks/            # scripts Claude Code runs before a tool call: reminders and limits
 ├── settings.json     # says which hook runs when
-└── harness-version   # the mars-harness commit the shared files match
+└── harness-version   # the mars-harness commit the project last copied
 ```
 
 ## The shared rules

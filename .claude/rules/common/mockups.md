@@ -17,13 +17,23 @@ Every mockup has the same four tabs, floating at the bottom of the screen. Each 
   - It records what the dropped options were, so they aren't lost when the drawing keeps only the chosen one. The review log in `reviews/` still records each round, as `.claude/rules/common/reviews.md` says.
 - **Context**: what helps the owner understand the design: its background, and the research, each point with its source.
 - **大纲**: the spec outline, in Chinese with English terms for product and technical words, like the spikes.
-  - It lists the spec's Context, then each area's items, one line each.
+  - It lists the spec's Context, then the items in the groups of `› The 大纲's groups`.
   - It lists every behaviour the design adds, such as an order or an edge case. For a motion, it says what starts it, how long it lasts, and how many show at once.
-  - The owner reviews it together with the drawing. Once the design is decided, `spec-and-build` or `write-spec` turns each line into an item (`.claude/rules/common/workflow.md › UI Workflow`).
+  - The owner reviews it together with the drawing. Once the design is decided, `spec-and-build` or `write-spec` makes each numbered item's change in the spec: a spec item added, changed or removed (`.claude/rules/common/workflow.md › UI Workflow`).
 
 **Only the drawing and the 大纲 are the design.** The drawing says how it looks, and the 大纲 says what it does. A behaviour that only the Context tab or the mockup's code has isn't part of the design.
 
 No tab repeats what another tab says. An idea for later goes to an issue, not into the mockup (`.claude/rules/common/issues-and-prs.md › Issues`).
+
+## The 大纲's groups
+
+- **新加的**: the items the design adds, numbered 新 1, 新 2 and on.
+- **改原来的**: the spec items the design changes or removes, numbered 改 1, 改 2 and on, each with its spec ID.
+  - 原来 quotes the item from the spec word for word, and marks the parts that change.
+  - 改成, below 原来, says what the item becomes, or that it is removed. An item with a sub-list shows the sub-ID of each bullet (`.claude/rules/common/specs.md › Items and IDs › Sub-IDs`).
+- **不用改**: a short list of the built items that already cover the new behaviour.
+
+When a rule or a skill counts the outline's lines, each numbered item is one line.
 
 ## The rules for every mockup
 
@@ -32,7 +42,7 @@ No tab repeats what another tab says. An idea for later goes to an issue, not in
   - The Mockup links check (`npm run check:mockup-links`) fails while a mockup the PR changes isn't linked, and prints the line to paste.
   - A cloud session gives that link in its reply after each push that changes the mockup, so the owner can open the newest round with a tap. The owner reads the reply in the Claude app on a phone.
   - The session doesn't send the mockup's file into the conversation.
-- Put the freshness script in its `<head>`: the `<script data-mockup-latest>` block of any current mockup, copied as is. With no mockup in the folder, take it from the last one in the history: `git log --diff-filter=D --name-only -- design/mockup` finds it, and `git show <that commit>^:<the file>` prints it. The Mockup links check fails a changed mockup without the script.
+- Put the freshness script in its `<head>`: the `<script data-mockup-latest>` block of `scripts/mockup-latest.html`, copied as is. The Mockup links check fails a changed mockup whose script is missing or differs from that file.
 - A branch link on raw.githack can serve a copy minutes old. The freshness script moves the page to the newest commit's link, which never goes stale, so the description's branch link always opens the latest round.
 - When the owner has to choose, draw every option side by side, each at desktop and phone width where the design needs both. Rank them by `.claude/rules/common/principles.md`, and say which you recommend.
 - Back a choice with research: how others solve it.
