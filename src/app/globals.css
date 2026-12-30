@@ -1001,7 +1001,8 @@ body {
   }
   /* ── Outline button ──
    The small framed button inside a card or a row: a hairline frame and quiet
-   text, both primary on hover and while pressed. The button adds its size.  */
+   text, both primary on hover and while pressed, and faded while disabled.
+   The button adds its size.                                                 */
   .fx-outline-button {
     display: inline-flex;
     flex-shrink: 0;
@@ -1017,14 +1018,18 @@ body {
       border-color 0.15s cubic-bezier(0.2, 0, 0, 1);
   }
   @media (hover: hover) {
-    .fx-outline-button:hover {
+    .fx-outline-button:enabled:hover {
       border-color: var(--color-primary);
       color: var(--color-primary);
     }
   }
-  .fx-outline-button:active {
+  .fx-outline-button:enabled:active {
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+  .fx-outline-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
   }
   /* Shrinks a little while held; --fx-press-scale sets how far */
   .fx-press {
