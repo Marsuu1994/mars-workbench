@@ -9,6 +9,7 @@ import {countBacklogTasks, toBacklogSections} from '@/utils/backlogGroupUtils';
 import {DayState, toDayRings} from '@/utils/dayRingUtils';
 import {updateTaskStatusAction} from '@/actions/taskActions';
 import {useOptimisticTasks} from '@/hooks/useOptimisticTasks';
+import {useRefreshOnReturn} from '@/hooks/useRefreshOnReturn';
 import {useBreakpoint} from '@/components/application/BreakpointProvider';
 import {BoardHeader} from '@/components/domain/shared/BoardHeader';
 import {TASK_KIND_STYLE} from '@/components/domain/shared/taskKindStyle';
@@ -74,6 +75,7 @@ export const BoardPage = ({
   const tTodo = useTranslations('Board.Todo');
   const {isMobile} = useBreakpoint();
   const {localTasks, runOptimisticTaskUpdate} = useOptimisticTasks(tasks);
+  useRefreshOnReturn();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [isTossing, setIsTossing] = useState(false);
   const [openDayDate, setOpenDayDate] = useState<string | null>(null);

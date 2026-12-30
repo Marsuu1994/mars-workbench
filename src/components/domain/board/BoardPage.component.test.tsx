@@ -32,6 +32,9 @@ import {
 
 vi.mock('@/actions/taskActions', () => ({updateTaskStatusAction: vi.fn()}));
 
+const {refresh} = vi.hoisted(() => ({refresh: vi.fn()}));
+vi.mock('next/navigation', () => ({useRouter: () => ({refresh})}));
+
 // ─── The weeks ─────────────────────────────────────────────────────────────
 
 /**
@@ -785,6 +788,88 @@ afterEach(async () => {
   await setReducedMotion(false);
   await setTouchPointer(false);
   await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+});
+
+describe('States', () => {
+  it('board:ST-5 board:ST-5-1 coming back to the board after more than 60 seconds away reloads its data once, and a shorter time away does not', async () => {
+    refresh.mockReset();
+    let isHidden = false;
+    const visibility = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockImplementation(() => (isHidden ? 'hidden' : 'visible'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+      visibility.mockRestore();
+    });
+    vi.useFakeTimers({toFake: ['Date'], now: NOW});
+    await renderBoard();
+
+    const waitAway = (seconds: number) =>
+      vi.setSystemTime(Date.now() + seconds * 1000);
+    const setHidden = (hidden: boolean) => {
+      isHidden = hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const lockPhone = (seconds: number) => {
+      setHidden(true);
+      waitAway(seconds);
+      setHidden(false);
+    };
+    const switchWindow = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      waitAway(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
+    // The window loses its focus and the page is hidden too
+    const switchTab = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      lockPhone(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
+
+    lockPhone(60);
+    switchWindow(60);
+    switchTab(60);
+    expect(refresh).not.toHaveBeenCalled();
+
+    lockPhone(61);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    switchWindow(61);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    switchTab(61);
+    expect(refresh).toHaveBeenCalledTimes(3);
+  });
+
+  it('board:ST-5-2 coming back offline reloads nothing until the next return online, and a short time away offline is not kept', async () => {
+    refresh.mockReset();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    onTestFinished(() => {
+      vi.useRealTimers();
+      online.mockRestore();
+    });
+    vi.useFakeTimers({toFake: ['Date'], now: NOW});
+    await renderBoard();
+    const waitSeconds = (seconds: number) =>
+      vi.setSystemTime(Date.now() + seconds * 1000);
+    const beAway = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      waitSeconds(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
+
+    beAway(5);
+    waitSeconds(120);
+    online.mockReturnValue(true);
+    beAway(5);
+    expect(refresh).not.toHaveBeenCalled();
+
+    online.mockReturnValue(false);
+    beAway(61);
+    expect(refresh).not.toHaveBeenCalled();
+    online.mockReturnValue(true);
+    beAway(5);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('Day rings', () => {
