@@ -1,6 +1,6 @@
 # Scripts
 
-The repository's checks and the local stack's commands. Most are npm scripts in `package.json`. `mars-harness` holds the shared ones (`compare.sh` there lists them), so they change there first (`AGENTS.md › Shared harness`).
+The repository's checks and the local stack's commands. Most are npm scripts in `package.json`. `mars-harness` holds the shared ones (`compare.sh` there lists them), so they change there first, unless the owner asks to try a change in one project (`AGENTS.md › Shared harness`).
 
 ## Before a push
 
