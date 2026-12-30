@@ -126,6 +126,8 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 - **TAP-5** A Todo card reached with Tab shows the focus ring. A card pressed with a mouse or a finger doesn't, whether the press selects it or cancels its selection.
 - **TAP-6** After a card is completed with a key (TAP-4), focus moves to the card that was below it, once the completed card has landed in today's ring.
 
+Left open on purpose (owner, 2026-12-30): a phone's screen reader can select a Todo card but not complete it (TAP-4). Only rare use reaches it.
+
 ## Backlog
 
 - **BL-1** The backlog holds the tasks waiting to be pulled onto the board: this week's habit tasks that aren't on it yet, and the project steps scheduled for this week. It never holds one-offs: tracking a one-off for this week puts it straight into Todo.
@@ -207,7 +209,7 @@ What happens when a card moves (A9 and A12):
   - **MV-6-1** the counts follow it: the column it leaves and the one it lands in change their header counts (COL-6). A card leaving the backlog takes the backlog's count down by one (BL-8).
   - **MV-6-2** the card's progress, when it is finished: its dot or segment fills on every card that shows it (CARD-7). A screen reader reads a habit card's dots as one more done.
   - **MV-6-3** today's ring counts it (RING-2): a card pulled into Todo adds one to today's planned count, and a card finished from Todo adds one to today's done count
-- **MV-2** The server saves the new status. Moving a card to Done records when it was finished; moving it to Todo clears that.
+- **MV-2** The server saves the new status. Moving a card to Done records when it was finished; moving it to Todo clears that. Left open on purpose (owner, 2026-12-30): a completion is saved once its card has landed (FX-2), so a phone that drops the page before that loses it.
 - **MV-7** When the server answers, the page reloads its data. The rings have counted the move already (MV-6), so the reload leaves them as they are. A one-off moved to Done also leaves the priority matrix.
 - **MV-8** If the server refuses a move, today's ring takes back what MV-6 added for it, and a ring the move had closed opens again, with no second celebration. A card completed with ✓ Complete comes back into Todo as in MV-4.
 - **MV-4** If the server refuses a move, only that card goes back to where it was. While other cards are still saving, it goes back once they have saved.
