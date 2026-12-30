@@ -8,11 +8,10 @@ export const OUTLINE_BUTTON =
 
 /** A step row's small text action (+ This week, ×). */
 export const ROW_ACTION_BUTTON =
-  'fx-num inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-field border border-base-content/10 px-2 text-[10.5px] font-semibold text-base-content/60 transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-base-content/10 disabled:hover:text-base-content/60';
+  'fx-outline-button h-6 gap-1 px-2 fx-num text-[10.5px] font-semibold';
 
 /** A step row's ✎. */
-export const ROW_ICON_BUTTON =
-  'grid h-6 w-[26px] shrink-0 cursor-pointer place-items-center rounded-field border border-base-content/10 text-base-content/45 transition-colors hover:border-primary hover:text-primary';
+export const ROW_ICON_BUTTON = 'fx-outline-button h-6 w-[26px]';
 
 /** The detail's one drop zone: the open steps. */
 export const STEP_LIST_DROPPABLE_ID = 'project-steps';
