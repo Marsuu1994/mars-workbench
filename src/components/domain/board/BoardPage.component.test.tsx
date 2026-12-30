@@ -1712,6 +1712,28 @@ describe('Tap twice to complete', () => {
     expect(document.activeElement).toBe(card);
     await expect.poll(() => showsFocusRing(card)).toBe(true);
   });
+
+  it('board:TAP-6 board:TAP-6-1 board:TAP-6-2 after a card is completed with a key, focus moves to the card below it, or to the one above after the last', async () => {
+    keepSaving();
+    await renderBoard();
+    const [first, second, ...rest] = readColumnTitles('TODO');
+    const last = rest.pop()!;
+    const completeByKeyboard = async (title: string) => {
+      getTodoCard(title).focus();
+      await userEvent.keyboard('{Enter}');
+      await waitPastArmGuard();
+      await userEvent.keyboard('{Enter}');
+      await expect
+        .poll(() => readColumnTitles('TODO'), MOTION_TIMEOUT)
+        .not.toContain(title);
+    };
+
+    await completeByKeyboard(first);
+    expect(document.activeElement).toBe(getTodoCard(second));
+
+    await completeByKeyboard(last);
+    expect(document.activeElement).toBe(getTodoCard(rest.at(-1) ?? second));
+  });
 });
 
 describe('Backlog', () => {
