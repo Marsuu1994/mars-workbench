@@ -10,9 +10,9 @@ interface MoveToPopoverProps {
 }
 
 /**
- * Desktop Move-to popover, anchored below a matrix card's send button. The
- * row rules (tracked → Done only, no plan → column rows disabled) live in
- * MoveToRows, shared with the mobile sheet.
+ * Desktop Move-to popover, anchored to a matrix card: below it, or above when
+ * the window has no room below. The row rules (tracked → Done only, no plan →
+ * column rows disabled) live in MoveToRows, shared with the mobile sheet.
  */
 export const MoveToPopover = ({task}: MoveToPopoverProps) => (
   <Popover className="min-w-[180px]">
