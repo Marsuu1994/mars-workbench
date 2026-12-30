@@ -308,9 +308,9 @@ describe('updatePlan (plan form)', () => {
     ).toEqual({description: null});
   });
 
-  // Known bug (#156): the form saves its full template
-  // list, so a habit Claude changes while the form is open is reverted. Flip
-  // to `it` when it's fixed.
+  // Left on purpose, as rare (design/specs/plan.md › Update Plan Flow › Rules):
+  // the form saves its full template list, so a habit Claude changes while the
+  // form is open is reverted.
   it.fails(
     'keeps a habit change Claude made while the form was open',
     async () => {
