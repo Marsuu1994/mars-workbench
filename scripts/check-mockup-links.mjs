@@ -7,8 +7,9 @@
  * linked from its description, rendered through raw.githack on the PR's
  * branch, so the owner opens it from the PR without a checkout. A missing
  * link fails the check and prints the line to paste. Each must also carry the
- * freshness script (`<script data-mockup-latest>`), which moves that branch
- * link to the newest commit's, so a cached copy never shows an old round.
+ * freshness script, word for word as scripts/mockup-latest.html holds it. The
+ * script moves that branch link to the newest commit's, so a cached copy never
+ * shows an old round.
  * The workflow checks out the PR's head, so the files are read from disk.
  *
  * Locally: GITHUB_REPOSITORY=owner/repo PR_NUMBER=100 node scripts/check-mockup-links.mjs
@@ -18,7 +19,10 @@ import {fetchAll, fetchJson, findPullNumber, repository} from './githubApi.mjs';
 
 const MOCKUP_FILE = /^design\/mockup\/[^/]+\.html$/;
 const RENDERER = 'https://raw.githack.com';
-const FRESHNESS_SCRIPT = '<script data-mockup-latest>';
+const ORIGINAL = 'scripts/mockup-latest.html';
+const [FRESHNESS_SCRIPT] = readFileSync(ORIGINAL, 'utf8').match(
+  /<script data-mockup-latest>[\s\S]*?<\/script>/,
+);
 
 const pullNumber = await findPullNumber();
 if (!pullNumber) {
@@ -41,7 +45,7 @@ const stale = mockups.filter(
 
 for (const path of stale) {
   console.log(
-    `::error file=${path}::No freshness script. Copy the ${FRESHNESS_SCRIPT} block of any current mockup into its <head> (\`.claude/rules/common/mockups.md\`).`,
+    `::error file=${path}::The freshness script is missing, or differs from the original. Copy the script block of ${ORIGINAL} into its <head> (\`.claude/rules/common/mockups.md\`).`,
   );
 }
 
@@ -58,7 +62,7 @@ if (unlinked.length > 0) {
 }
 if (stale.length > 0) {
   console.error(
-    `PR #${pullNumber}: ${stale.length} of ${mockups.length} mockups lack the freshness script (\`.claude/rules/common/mockups.md\`).`,
+    `PR #${pullNumber}: ${stale.length} of ${mockups.length} mockups lack the current freshness script (\`.claude/rules/common/mockups.md\`).`,
   );
   process.exit(1);
 }

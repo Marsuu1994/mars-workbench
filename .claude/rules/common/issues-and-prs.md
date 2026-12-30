@@ -46,6 +46,9 @@ Each issue carries one label:
   - When a rule blocks the task or would make the work wrong, the session doesn't change the rule. It does the work without that rule this once, says so in the PR description, and notes the problem. A rule about the owner's permission, such as for a merge, always holds.
   - When a broken check blocks the PR, the session asks the owner whether to fix the check now.
   - A harness change the owner asks for between updates is the smallest one that works, and the PR description says what it is and why.
+  - When the owner has decided on a change that isn't urgent, the session notes it too. The change waits for the next update, or goes in with an urgent change the owner asks for before then.
+  - When the owner isn't sure of a shared change yet and asks to try it in one project, the session makes it in that project alone. A rule goes in `.claude/rules/project/` and names the shared rule it replaces there. Any other change edits the project's copy of the shared file.
+  - For a change on trial, the session comments on the `Harness notes` issue of `mars-harness` with where the change is. The next update shares, changes or drops it.
 - **Before every push**:
   1. The issues: the PR names its issue (`› Issues`). When the change alters an issue's plan, the session says so on that issue.
   2. `README.md › Current State`: update it as the comment under its heading says.
