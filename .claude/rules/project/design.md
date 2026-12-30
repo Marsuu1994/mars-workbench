@@ -57,7 +57,7 @@ The server renders `<html data-theme>` from the cookie, and the settings sheet a
 - All utilities derive colours from daisyUI tokens via `color-mix()`.
 - **A keyframe never mixes a colour itself** (`npm run check:themes`). Tailwind's fallback for `color-mix()` over a variable can't sit in a keyframe, and the build ships the keyframe empty. So the utility mixes the colour in a variable, and the keyframe reads it.
 - The utilities live in `@layer components`, so any Tailwind utility can override their properties.
-- **Small buttons share one look**: a small button inside a card or a row takes `fx-outline-button`, so its frame, its colour, its hover and its press match the others.
+- **Small framed buttons share one look**: a small framed button inside a card or a row takes `fx-outline-button`, so its frame, colour, hover and press match the others.
 - A new or changed utility updates its row in `design/design-language/README.md › FX utility layer`.
 
 ## Type
