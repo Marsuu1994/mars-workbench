@@ -32,7 +32,7 @@ Opening `/kanban` runs the sync first (`design/specs/shared.md`). The page then 
   It sends no counts: the page counts each day's ring from the tasks it holds (RING-2).
 - **ST-5 Coming back** — The user leaves the page for more than 60 seconds, with another tab, app or window in front or the phone locked, then comes back.
   - **ST-5-1** The page reloads its data by itself, and shows the screen that data calls for (ST-1, ST-2 or ST-4). A shorter time away reloads nothing.
-  - **ST-5-2** With no network, the page stays as it was, and reloads the next time the user comes back with one.
+  - **ST-5-2** While the device is offline, the page stays as it was. It reloads the next time the user comes back online.
 
 ## Day rings
 
@@ -123,10 +123,10 @@ A Todo card is finished in two presses, on both widths: one to select it, and a 
 - **TAP-2** A selected card goes back to normal, with nothing finished, when the user presses it again anywhere but its ✓ Complete, presses anywhere outside the Todo cards, presses Esc, opens a day's list or opens the backlog (A11). Scrolling doesn't cancel it, and nothing cancels it on a timer.
 - **TAP-3** Only ✓ Complete finishes a card by pressing (A12). For 350 ms after it appears it ignores presses, so a quick double press on the round mark selects the card without finishing it.
 - **TAP-4** Keyboard and screen-reader users: each Todo card can be reached with Tab. Enter or Space on a card that isn't selected selects it; either key on the selected card completes it, as ✓ Complete does, after the same 350 ms (TAP-3); Esc cancels the selection (TAP-2). A screen reader hears whether the card is selected, and ✓ Complete is named after the task it finishes.
+
+  Left open on purpose (owner, 2026-12-30): a phone's screen reader can select a card but not complete it. Only rare use reaches it.
 - **TAP-5** A Todo card reached with Tab shows the focus ring. A card pressed with a mouse or a finger doesn't, whether the press selects it or cancels its selection.
 - **TAP-6** After a card is completed with a key (TAP-4), focus moves to the card that was below it, once the completed card has landed in today's ring.
-
-Left open on purpose (owner, 2026-12-30): a phone's screen reader can select a Todo card but not complete it (TAP-4). Only rare use reaches it.
 
 ## Backlog
 
@@ -209,7 +209,7 @@ What happens when a card moves (A9 and A12):
   - **MV-6-1** the counts follow it: the column it leaves and the one it lands in change their header counts (COL-6). A card leaving the backlog takes the backlog's count down by one (BL-8).
   - **MV-6-2** the card's progress, when it is finished: its dot or segment fills on every card that shows it (CARD-7). A screen reader reads a habit card's dots as one more done.
   - **MV-6-3** today's ring counts it (RING-2): a card pulled into Todo adds one to today's planned count, and a card finished from Todo adds one to today's done count
-- **MV-2** The server saves the new status. Moving a card to Done records when it was finished; moving it to Todo clears that. Left open on purpose (owner, 2026-12-30): a completion is saved once its card has landed (FX-2), so a phone that drops the page before that loses it.
+- **MV-2** The server saves the new status. Moving a card to Done records when it was finished; moving it to Todo clears that. Left open on purpose (owner, 2026-12-30): a completion is saved once its card has landed (FX-2), so it is lost if the page is dropped before that.
 - **MV-7** When the server answers, the page reloads its data. The rings have counted the move already (MV-6), so the reload leaves them as they are. A one-off moved to Done also leaves the priority matrix.
 - **MV-8** If the server refuses a move, today's ring takes back what MV-6 added for it, and a ring the move had closed opens again, with no second celebration. A card completed with ✓ Complete comes back into Todo as in MV-4.
 - **MV-4** If the server refuses a move, only that card goes back to where it was. While other cards are still saving, it goes back once they have saved.

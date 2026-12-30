@@ -18,14 +18,13 @@ export function useRefreshOnReturn() {
       leftAtRef.current ??= Date.now();
     };
     const comeBack = () => {
-      // A refresh that fails navigates, which would swap the page for the
-      // browser's offline error. The time away is kept for the next return.
-      if (!navigator.onLine) return;
       const leftAt = leftAtRef.current;
+      const isDataOld = leftAt !== null && Date.now() - leftAt > AWAY_LIMIT_MS;
+      // A refresh that fails navigates, which would swap the page for the
+      // browser's offline error: the time away is kept for the next return
+      if (isDataOld && !navigator.onLine) return;
       leftAtRef.current = null;
-      if (leftAt !== null && Date.now() - leftAt > AWAY_LIMIT_MS) {
-        router.refresh();
-      }
+      if (isDataOld) router.refresh();
     };
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') leave();

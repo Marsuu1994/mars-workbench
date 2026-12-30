@@ -840,7 +840,7 @@ describe('States', () => {
     expect(refresh).toHaveBeenCalledTimes(3);
   });
 
-  it('board:ST-5-2 coming back with no network reloads nothing until the next return with one', async () => {
+  it('board:ST-5-2 coming back offline reloads nothing until the next return online, and a short time away offline is not kept', async () => {
     refresh.mockReset();
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     onTestFinished(() => {
@@ -849,15 +849,25 @@ describe('States', () => {
     });
     vi.useFakeTimers({toFake: ['Date'], now: NOW});
     await renderBoard();
+    const waitSeconds = (seconds: number) =>
+      vi.setSystemTime(Date.now() + seconds * 1000);
+    const beAway = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      waitSeconds(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
 
-    window.dispatchEvent(new Event('blur'));
-    vi.setSystemTime(Date.now() + 61_000);
-    window.dispatchEvent(new Event('focus'));
+    beAway(5);
+    waitSeconds(120);
+    online.mockReturnValue(true);
+    beAway(5);
     expect(refresh).not.toHaveBeenCalled();
 
+    online.mockReturnValue(false);
+    beAway(61);
+    expect(refresh).not.toHaveBeenCalled();
     online.mockReturnValue(true);
-    window.dispatchEvent(new Event('blur'));
-    window.dispatchEvent(new Event('focus'));
+    beAway(5);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
