@@ -60,16 +60,11 @@ export const BacklogQueue = ({
       aria-label={t('sendStepLabel', {title: task.title})}
       title={t('sendStepTooltip')}
       className={cn(
-        // The box: 28px, framed like the card's ↑ Todo
-        'relative ml-3 inline-flex size-7 flex-shrink-0 cursor-pointer items-center justify-center',
-        'rounded-field border border-base-content/10 text-base-content/60',
+        // The box: 28px with a mouse, 32px with a finger
+        'fx-outline-button relative ml-3 size-7 pointer-coarse:ml-2 pointer-coarse:size-8',
         // The tap area: the row's whole height and its last 44px, counted from
         // inside the box's 1px border
-        "before:absolute before:-inset-y-[7px] before:-right-[5px] before:-left-[13px] before:content-['']",
-        // Hovered or pressed
-        'hover:border-primary hover:text-primary active:border-primary active:text-primary',
-        // For a finger: a 32px box, and the same tap area in its taller row
-        'pointer-coarse:ml-2 pointer-coarse:size-8',
+        'before:absolute before:-inset-y-[7px] before:-right-[5px] before:-left-[13px]',
         'pointer-coarse:before:-inset-y-[9px] pointer-coarse:before:-left-[9px]',
       )}
     >
@@ -87,7 +82,7 @@ export const BacklogQueue = ({
         'text-base-content/72',
         ROW_TEXT_STYLE[variant],
         // The hairline above it, which the first row doesn't have
-        "before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-base-content/6 before:content-['']",
+        'before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-base-content/6',
         'first:before:hidden',
       )}
     >

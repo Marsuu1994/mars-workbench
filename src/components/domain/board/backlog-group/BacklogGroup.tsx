@@ -44,7 +44,7 @@ export const BacklogGroup = ({group, variant}: BacklogGroupProps) => {
       ref={pullButtonRef}
       type="button"
       onClick={() => pullToTodo(next.task.id)}
-      className="inline-flex h-8 flex-shrink-0 cursor-pointer items-center gap-1 rounded-field border border-base-content/10 px-3 fx-num text-[11.5px] font-semibold text-base-content/60 hover:border-primary hover:text-primary"
+      className="fx-outline-button h-8 gap-1 px-3 fx-num text-[11.5px] font-semibold"
     >
       <ArrowUpIcon className="size-2.5 stroke-2" />
       {t('pullToTodoLabel')}

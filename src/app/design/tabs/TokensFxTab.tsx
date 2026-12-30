@@ -73,6 +73,14 @@ export const TokensFxTab = () => {
               </span>
             </div>
           </Variant>
+          <Variant label="Outline button (fx-outline-button)">
+            <button
+              type="button"
+              className="fx-outline-button h-8 px-3 fx-num text-[11.5px] font-semibold"
+            >
+              Todo
+            </button>
+          </Variant>
           <Variant label="Glow actions (fx-glow)">
             <div className="flex gap-3">
               <button type="button" className="btn btn-primary fx-glow btn-sm">

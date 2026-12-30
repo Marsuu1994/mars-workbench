@@ -999,6 +999,33 @@ body {
   .fx-arm .fx-arm-word {
     animation: fx-arm-in 0.15s cubic-bezier(0.2, 0, 0, 1);
   }
+  /* ── Outline button ──
+   The small framed button inside a card or a row: a hairline frame and quiet
+   text, both primary on hover and while pressed. The button adds its size.  */
+  .fx-outline-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid
+      color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    border-radius: var(--radius-field);
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    cursor: pointer;
+    transition:
+      color 0.15s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) {
+    .fx-outline-button:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+  }
+  .fx-outline-button:active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
   /* Shrinks a little while held; --fx-press-scale sets how far */
   .fx-press {
     transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
