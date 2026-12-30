@@ -22,7 +22,7 @@ These run in workflows of their own, when a pull request opens, gets a push or h
 
 - `check:doc-review` (`checkDocReview.mts`): a PR that changes a rule doc says `doc-reviewer` passed it (`.claude/agents/doc-reviewer.md › The rule docs`).
 - `check:doc-growth` (`checkDocGrowth.mts`): a doc past main's budget in `docBudgets.json` has the owner's approval line.
-- `check:mockup-links` (`check-mockup-links.mjs`): every mockup a PR changes is linked from its description.
+- `check:mockup-links` (`check-mockup-links.mjs`): every mockup a PR changes is linked from its description, and its freshness script is the one in `mockup-latest.html` (`.claude/rules/common/mockups.md`).
 
 `check:review-log` (`check-review-log.mjs`) runs on every push and on each review the owner submits (`.claude/rules/common/reviews.md`).
 
