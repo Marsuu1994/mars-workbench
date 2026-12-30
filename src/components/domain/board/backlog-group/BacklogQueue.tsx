@@ -3,6 +3,7 @@ import {useTranslations} from 'next-intl';
 import {ArrowUpIcon} from '@heroicons/react/24/outline';
 import type {BoardCard} from '@/utils/boardCardUtils';
 import {TASK_KIND_STYLE} from '@/components/domain/shared/taskKindStyle';
+import {cn} from '@/components/ui/cn';
 import {QUEUE_SEND_DEBOUNCE_MS} from '../backlogConstants';
 import {useBoardPageContext} from '../BoardPageContext';
 import {readPressClock} from '../motion/completionMotion';
@@ -52,15 +53,25 @@ export const BacklogQueue = ({
     pullToTodo(taskId);
   };
 
-  // The ::before widens the tap target to the row's whole height and its last
-  // 44px, less the button's own 1px border
   const renderSendButton = ({task}: BoardCard, index: number) => (
     <button
       type="button"
       onClick={() => sendStep(task.id, index)}
       aria-label={t('sendStepLabel', {title: task.title})}
       title={t('sendStepTooltip')}
-      className="relative ml-3 inline-flex size-7 flex-shrink-0 cursor-pointer items-center justify-center rounded-field border border-base-content/10 text-base-content/60 before:absolute before:-inset-y-[7px] before:-right-[5px] before:-left-[13px] before:content-[''] hover:border-primary hover:text-primary active:border-primary active:text-primary pointer-coarse:ml-2 pointer-coarse:size-8 pointer-coarse:before:-inset-y-[9px] pointer-coarse:before:-left-[9px]"
+      className={cn(
+        // The box: 28px, framed like the card's ↑ Todo
+        'relative ml-3 inline-flex size-7 flex-shrink-0 cursor-pointer items-center justify-center',
+        'rounded-field border border-base-content/10 text-base-content/60',
+        // The tap area: the row's whole height and its last 44px, counted from
+        // inside the box's 1px border
+        "before:absolute before:-inset-y-[7px] before:-right-[5px] before:-left-[13px] before:content-['']",
+        // Hovered or pressed
+        'hover:border-primary hover:text-primary active:border-primary active:text-primary',
+        // For a finger: a 32px box, and the same tap area in its taller row
+        'pointer-coarse:ml-2 pointer-coarse:size-8',
+        'pointer-coarse:before:-inset-y-[9px] pointer-coarse:before:-left-[9px]',
+      )}
     >
       <ArrowUpIcon className="size-3 stroke-2" />
     </button>
@@ -69,7 +80,16 @@ export const BacklogQueue = ({
   const renderRow = (card: BoardCard, index: number) => (
     <li
       key={card.task.id}
-      className={`relative flex h-10 items-center pr-1 pl-3 text-base-content/72 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-base-content/6 before:content-[''] first:before:hidden pointer-coarse:h-12 ${ROW_TEXT_STYLE[variant]}`}
+      className={cn(
+        // The row: 40px with a mouse, 48px with a finger
+        'relative flex h-10 items-center pr-1 pl-3 pointer-coarse:h-12',
+        // Its text
+        'text-base-content/72',
+        ROW_TEXT_STYLE[variant],
+        // The hairline above it, which the first row doesn't have
+        "before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-base-content/6 before:content-['']",
+        'first:before:hidden',
+      )}
     >
       <span
         className={`mr-2.5 min-w-3.5 fx-num text-[10.5px] font-semibold ${TASK_KIND_STYLE[card.kind].text}`}
