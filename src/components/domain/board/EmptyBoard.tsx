@@ -6,6 +6,7 @@ import {ClockIcon, PlusIcon, Squares2X2Icon} from '@heroicons/react/24/outline';
 import type {BoardRecap} from '@/types/board';
 import {EmptyState} from '@/components/ui/EmptyState';
 import {StatBlock} from '@/components/ui/StatBlock';
+import {useRefreshOnReturn} from '@/hooks/useRefreshOnReturn';
 import {CREATE_PLAN_HREF} from './emptyBoardConstants';
 
 interface EmptyBoardProps {
@@ -15,6 +16,8 @@ interface EmptyBoardProps {
 
 export const EmptyBoard = ({recap}: EmptyBoardProps) => {
   const t = useTranslations('Board.Empty');
+  // A plan made with Claude in another window shows up on return
+  useRefreshOnReturn();
 
   const renderCta = (label: string) => (
     <Link href={CREATE_PLAN_HREF} className="btn btn-primary fx-glow mt-2">

@@ -791,7 +791,7 @@ afterEach(async () => {
 });
 
 describe('States', () => {
-  it('board:ST-5 coming back to the board after more than 60 seconds away reloads its data once, and a shorter time away does not', async () => {
+  it('board:ST-5 board:ST-5-1 coming back to the board after more than 60 seconds away reloads its data once, and a shorter time away does not', async () => {
     refresh.mockReset();
     let isHidden = false;
     const visibility = vi
@@ -838,6 +838,27 @@ describe('States', () => {
     expect(refresh).toHaveBeenCalledTimes(2);
     switchTab(61);
     expect(refresh).toHaveBeenCalledTimes(3);
+  });
+
+  it('board:ST-5-2 coming back with no network reloads nothing until the next return with one', async () => {
+    refresh.mockReset();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    onTestFinished(() => {
+      vi.useRealTimers();
+      online.mockRestore();
+    });
+    vi.useFakeTimers({toFake: ['Date'], now: NOW});
+    await renderBoard();
+
+    window.dispatchEvent(new Event('blur'));
+    vi.setSystemTime(Date.now() + 61_000);
+    window.dispatchEvent(new Event('focus'));
+    expect(refresh).not.toHaveBeenCalled();
+
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
 

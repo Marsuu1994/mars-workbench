@@ -2,9 +2,7 @@
 
 import {useEffect, useRef} from 'react';
 import {useRouter} from 'next/navigation';
-
-/** How long the user has to be away for the page's data to count as old. */
-const AWAY_LIMIT_MS = 60_000;
+import {AWAY_LIMIT_MS} from './constants';
 
 /**
  * Reloads the page's data when the user comes back to the page after more than
@@ -20,6 +18,9 @@ export function useRefreshOnReturn() {
       leftAtRef.current ??= Date.now();
     };
     const comeBack = () => {
+      // A refresh that fails navigates, which would swap the page for the
+      // browser's offline error. The time away is kept for the next return.
+      if (!navigator.onLine) return;
       const leftAt = leftAtRef.current;
       leftAtRef.current = null;
       if (leftAt !== null && Date.now() - leftAt > AWAY_LIMIT_MS) {
