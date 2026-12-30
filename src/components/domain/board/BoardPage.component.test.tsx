@@ -796,15 +796,19 @@ describe('States', () => {
     onTestFinished(() => void vi.useRealTimers());
     vi.useFakeTimers({toFake: ['Date'], now: NOW});
     const {rerender} = await renderBoard();
-    const comeBack = () =>
+    const reopenTab = () =>
       document.dispatchEvent(new Event('visibilitychange'));
+    const focusWindow = () => window.dispatchEvent(new Event('focus'));
 
-    comeBack();
+    reopenTab();
+    focusWindow();
     expect(refresh).not.toHaveBeenCalled();
 
     vi.setSystemTime(shiftToday(2));
-    comeBack();
+    reopenTab();
     expect(refresh).toHaveBeenCalledTimes(1);
+    focusWindow();
+    expect(refresh).toHaveBeenCalledTimes(2);
 
     // The new day's data is in: coming back again reloads nothing
     await rerender(
@@ -812,8 +816,9 @@ describe('States', () => {
         board={{...MID_WEEK_BOARD, tasks: [...MID_WEEK_BOARD.tasks]}}
       />,
     );
-    comeBack();
-    expect(refresh).toHaveBeenCalledTimes(1);
+    reopenTab();
+    focusWindow();
+    expect(refresh).toHaveBeenCalledTimes(2);
   });
 });
 

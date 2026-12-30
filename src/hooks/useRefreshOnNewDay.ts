@@ -18,14 +18,18 @@ export function useRefreshOnNewDay(data: unknown) {
   }, [data]);
 
   useEffect(() => {
-    const handleVisibilityChange = () => {
+    const refreshIfNewDay = () => {
       if (document.visibilityState !== 'visible') return;
       if (formatKanbanISODate(new Date()) !== dataDayRef.current) {
         router.refresh();
       }
     };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('visibilitychange', refreshIfNewDay);
+    // A window that was only behind another one never turned hidden
+    window.addEventListener('focus', refreshIfNewDay);
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfNewDay);
+      window.removeEventListener('focus', refreshIfNewDay);
+    };
   }, [router]);
 }
