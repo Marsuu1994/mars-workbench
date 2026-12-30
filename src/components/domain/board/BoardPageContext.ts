@@ -6,6 +6,12 @@ export interface CloseDayOptions {
   restoreFocus: boolean;
 }
 
+/** How a card was completed: with a key, focus then moves on to the card
+    below it (TAP-6) */
+export interface CompleteCardOptions {
+  movesFocus: boolean;
+}
+
 /**
  * What the board's components read and do without threading it through
  * props: the page's selection, the open day's list and the moments the
@@ -21,7 +27,7 @@ export interface BoardPageContextValue {
   /** A press on a Todo card: selects it, or cancels its selection (A10, A11) */
   pressTodoCard: (taskId: string) => void;
   /** ✓ Complete: the juice, the toss, then TODO → DONE (A12) */
-  completeCard: (taskId: string) => void;
+  completeCard: (taskId: string, options: CompleteCardOptions) => void;
   /** The day whose list is open, as "YYYY-MM-DD", or null */
   openDayDate: string | null;
   /** A press on a day's cell: opens its list, or closes it (A13, A14) */

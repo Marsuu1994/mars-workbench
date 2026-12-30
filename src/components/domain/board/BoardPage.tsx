@@ -36,6 +36,7 @@ import {
   BoardPageContext,
   type BoardPageContextValue,
   type CloseDayOptions,
+  type CompleteCardOptions,
 } from './BoardPageContext';
 
 /** A selected Todo card, and when it was selected (TAP-3's guard) */
@@ -206,7 +207,10 @@ export const BoardPage = ({
     );
   }
 
-  async function completeCard(taskId: string) {
+  async function completeCard(
+    taskId: string,
+    {movesFocus}: CompleteCardOptions,
+  ) {
     if (isTossing || selection?.taskId !== taskId) return;
     if (readPressClock() - selection.selectedAt < ARM_DEBOUNCE_MS) return;
     const page = pageRef.current;
@@ -227,6 +231,10 @@ export const BoardPage = ({
         juice,
         kindColor: TASK_KIND_STYLE[kind].color,
       });
+      if (movesFocus) {
+        const nextCard = card.nextElementSibling;
+        if (nextCard instanceof HTMLElement) nextCard.focus();
+      }
       slideFromRef.current = new Map(
         [...page.querySelectorAll<HTMLElement>(TODO_CARD_SELECTOR)].map(
           element => [
@@ -254,7 +262,7 @@ export const BoardPage = ({
     pullToTodo,
     selectedTaskId: selection?.taskId ?? null,
     pressTodoCard,
-    completeCard: taskId => void completeCard(taskId),
+    completeCard: (taskId, options) => void completeCard(taskId, options),
     openDayDate,
     toggleDay,
     closeDay,
