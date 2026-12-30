@@ -791,34 +791,53 @@ afterEach(async () => {
 });
 
 describe('States', () => {
-  it('board:ST-5 coming back to the board reloads its data once the day has changed, and not before', async () => {
+  it('board:ST-5 coming back to the board after more than 60 seconds away reloads its data once, and a shorter time away does not', async () => {
     refresh.mockReset();
-    onTestFinished(() => void vi.useRealTimers());
+    let isHidden = false;
+    const visibility = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockImplementation(() => (isHidden ? 'hidden' : 'visible'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+      visibility.mockRestore();
+    });
     vi.useFakeTimers({toFake: ['Date'], now: NOW});
-    const {rerender} = await renderBoard();
-    const reopenTab = () =>
-      document.dispatchEvent(new Event('visibilitychange'));
-    const focusWindow = () => window.dispatchEvent(new Event('focus'));
+    await renderBoard();
 
-    reopenTab();
-    focusWindow();
+    const waitAway = (seconds: number) =>
+      vi.setSystemTime(Date.now() + seconds * 1000);
+    const setHidden = (hidden: boolean) => {
+      isHidden = hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const lockPhone = (seconds: number) => {
+      setHidden(true);
+      waitAway(seconds);
+      setHidden(false);
+    };
+    const switchWindow = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      waitAway(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
+    // The window loses its focus and the page is hidden too
+    const switchTab = (seconds: number) => {
+      window.dispatchEvent(new Event('blur'));
+      lockPhone(seconds);
+      window.dispatchEvent(new Event('focus'));
+    };
+
+    lockPhone(60);
+    switchWindow(60);
+    switchTab(60);
     expect(refresh).not.toHaveBeenCalled();
 
-    vi.setSystemTime(shiftToday(2));
-    reopenTab();
+    lockPhone(61);
     expect(refresh).toHaveBeenCalledTimes(1);
-    focusWindow();
+    switchWindow(61);
     expect(refresh).toHaveBeenCalledTimes(2);
-
-    // The new day's data is in: coming back again reloads nothing
-    await rerender(
-      <BoardFrame
-        board={{...MID_WEEK_BOARD, tasks: [...MID_WEEK_BOARD.tasks]}}
-      />,
-    );
-    reopenTab();
-    focusWindow();
-    expect(refresh).toHaveBeenCalledTimes(2);
+    switchTab(61);
+    expect(refresh).toHaveBeenCalledTimes(3);
   });
 });
 

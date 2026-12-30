@@ -30,7 +30,7 @@ Opening `/kanban` runs the sync first (`design/specs/shared.md`). The page then 
   - for each day of the plan's week before today (in `KANBAN_TZ`), how many of that day's daily habit tasks expired without being done: the past days' rings count them (RING-2)
 
   It sends no counts: the page counts each day's ring from the tasks it holds (RING-2).
-- **ST-5 A new day** — The board (ST-4) comes back to the front with data from an earlier day (in `KANBAN_TZ`), as when the phone is unlocked in the morning. The page then reloads its data by itself, and shows the screen that data calls for (ST-1, ST-2 or ST-4).
+- **ST-5 Coming back** — The user leaves the board (ST-4) for more than 60 seconds, with another tab, app or window in front or the phone locked, then comes back. The page reloads its data by itself, and shows the screen that data calls for (ST-1, ST-2 or ST-4). A shorter time away reloads nothing.
 
 ## Day rings
 
