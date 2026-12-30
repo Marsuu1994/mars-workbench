@@ -105,7 +105,7 @@ const BOARD_SCENARIOS: ScenarioTab[] = [
   {
     label: "Backlog — a project's queue (desktop)",
     title: "Backlog — a project's queue (desktop)",
-    note: "Play steps open the backlog, then Biomedical course's +2 more: its queue lists the steps behind the next one, in step order, in place of the pile. Read only — only the next step can be pulled.",
+    note: "Play steps open the backlog, then Biomedical course's +2 more: its queue lists the steps behind the next one, in step order, in place of the pile. Each row's ↑ sends that step alone to Todo, in any order.",
     content: (
       <BoardPage
         plan={SCENARIO_PLAN}

@@ -32,6 +32,8 @@ What only Mars Workbench's code follows. How code is written in any project is i
 
 ## Styling
 
+- **A long class list reads by purpose**: it goes through `cn` (`src/components/ui/cn.ts`), one group of classes a line, each with a comment saying what it does.
+  - A value used in more than one place, or too long to read in a class name, becomes a theme variable or a utility in `globals.css` (`.claude/rules/project/design.md › FX utilities`).
 - The icon package is Heroicons, imported as JSX.
 - Colours, and what each channel means: `.claude/rules/project/design.md › Colour`.
 - Themes and their variables: `.claude/rules/project/design.md › Themes`.

@@ -4,7 +4,13 @@ The helpers the tests share, and the commands that run them. How a test is writt
 
 Shared helpers live here in `test/`:
 
-- `component/`: the page's providers and stylesheet for component tests, and the browser commands they call (holding the pointer down);
+- `component/`: what the component tests share:
+  - `renderPage.tsx`: the page's providers;
+  - `setup.ts`: the app's stylesheet;
+  - `pointerCommands.ts`: the pointer held down;
+  - `reducedMotion.ts`: the browser's reduced-motion setting;
+  - `touchPointer.ts`: a finger in place of a mouse;
+  - `demoVideo.ts`: a fake video for the demo player;
 - `factories.ts`: data written through the services (and, for an earlier day of the week, straight to the table: `.claude/rules/project/tests.md › Build data through the services`);
 - `time.ts`: frozen moments of one week;
 - `buildTask.ts`: DAL rows for unit tests;

@@ -35,6 +35,7 @@ import {
   readKeyframesStart,
   readMarkFills,
   readProgressLabel,
+  sendQueuedStep,
   trackRingCelebrations,
 } from './actions/board';
 import {expect, openPage, reloadPage, test, type Seed} from './fixtures';
@@ -43,6 +44,7 @@ const HABIT_TITLE = 'Flashcards';
 const PROJECT_TITLE = 'Spanish course';
 const STEP_TITLE = 'Unit 1 — Daily routines';
 const NEXT_STEP_TITLE = 'Unit 2 — At the market';
+const THIRD_STEP_TITLE = 'Unit 3 — Asking the way';
 /** How often the journeys' weekly habit runs: two tasks in the backlog. */
 const HABIT_RUNS = 2;
 const BACKLOG_EMPTY_TITLE = "Everything's on deck!";
@@ -96,12 +98,12 @@ test("J2 a returning user sees last week's recap and starts this week's plan", a
   });
 });
 
-/** A week with a weekly habit's two tasks and a project's two steps, all in the backlog. */
-const seedGroupedWeek = async (seed: Seed) => {
-  const project = await seed.createProjectWithSteps(PROJECT_TITLE, [
-    STEP_TITLE,
-    NEXT_STEP_TITLE,
-  ]);
+/** A week with a weekly habit's two tasks and a project's steps, all in the backlog. */
+const seedGroupedWeek = async (
+  seed: Seed,
+  stepTitles = [STEP_TITLE, NEXT_STEP_TITLE],
+) => {
+  const project = await seed.createProjectWithSteps(PROJECT_TITLE, stepTitles);
   const {plan} = await seed.createWeek({
     newTemplates: [newHabit(HABIT_TITLE, TaskType.WEEKLY, HABIT_RUNS)],
     addProjectStepIds: project.steps.map(({id}) => id),
@@ -139,15 +141,16 @@ const expectPlainCard = async (
   await expect(group.getByRole('list')).toHaveCount(0);
 };
 
-/** A group's card with one task behind it: +1 more, on a pile of one sheet. */
-const expectOneBehind = async (
+/** A group's card with tasks behind it: +N more, on a pile of N sheets (up to three). */
+const expectBehind = async (
   page: Page,
   isMobile: boolean,
   title: string,
+  behindCount: number,
 ) => {
   const group = findBacklogGroup(page, isMobile, title);
-  await expect(group).toContainText('+1 more');
-  await expect(findPileSheets(group)).toHaveCount(1);
+  await expect(group).toContainText(`+${behindCount} more`);
+  await expect(findPileSheets(group)).toHaveCount(behindCount);
 };
 
 /** A finished card in Done: its first dot or segment filled, the rest empty. */
@@ -182,20 +185,20 @@ const runWeeksWork = async ({
   seed: Seed;
   isMobile: boolean;
 }) => {
-  await seedGroupedWeek(seed);
+  await seedGroupedWeek(seed, [STEP_TITLE, NEXT_STEP_TITLE, THIRD_STEP_TITLE]);
   const todoCount = findColumnCount(page, 'TODO');
   const todayCell = findTodayCell(page);
 
-  await test.step("ST-4 the board: Todo and Done are empty, and today's ring reads 0 of 0 done", async () => {
+  await test.step("board:ST-4 the board: Todo and Done are empty, and today's ring reads 0 of 0 done", async () => {
     await openPage(page, '/kanban');
     await expect(todoCount).toHaveText('0');
     if (isMobile) await expect(findDoneColumn(page)).toHaveCount(0);
     else await expect(findColumnCount(page, 'DONE')).toHaveText('0');
     await expect(todayCell).toContainText('0 of 0 done');
-    await expect(findBacklogCount(page, isMobile, false)).toHaveText('4');
+    await expect(findBacklogCount(page, isMobile, false)).toHaveText('5');
   });
 
-  await test.step('A2 BL-9 BL-11 BL-8 BL-20 open the backlog: a group per habit and per project, each on a pile of one, and no hint', async () => {
+  await test.step('board:A2 board:BL-9 board:BL-11 board:BL-8 board:BL-20 open the backlog: a group per habit and per project, each on a pile of what waits behind, and no hint', async () => {
     await openBacklog(page);
     const backlog = findOpenBacklog(page, isMobile);
     await expect(findBacklogSections(page, isMobile)).toHaveText([
@@ -206,48 +209,64 @@ const runWeeksWork = async ({
       HABIT_TITLE,
       STEP_TITLE,
     ]);
-    await expectOneBehind(page, isMobile, HABIT_TITLE);
-    await expectOneBehind(page, isMobile, STEP_TITLE);
-    await expect(findBacklogCount(page, isMobile, true)).toHaveText('4');
+    await expectBehind(page, isMobile, HABIT_TITLE, 1);
+    await expectBehind(page, isMobile, STEP_TITLE, 2);
+    await expect(findBacklogCount(page, isMobile, true)).toHaveText('5');
     for (const hint of OLD_BACKLOG_HINTS) {
       await expect(backlog).not.toContainText(hint);
     }
   });
 
-  await test.step("A8 BL-12 open the project's queue: the step behind shows in place of its pile", async () => {
+  await test.step("board:A8 board:BL-12 open the project's queue: the two steps behind show in place of its pile", async () => {
     const group = findBacklogGroup(page, isMobile, STEP_TITLE);
-    await group.getByRole('button', {name: '+1 more', exact: true}).click();
+    await group.getByRole('button', {name: '+2 more', exact: true}).click();
     await expect(group.getByRole('listitem')).toHaveText([
       `2${NEXT_STEP_TITLE}`,
+      `3${THIRD_STEP_TITLE}`,
     ]);
     await expect(findPileSheets(group)).toHaveCount(0);
   });
 
-  await test.step("A9 BL-13 RING-2 tap ↑ Todo on the project's card: its next step is in Todo, its second step comes up as a plain card, and today's ring counts it", async () => {
-    await pullWithTap(page, isMobile, STEP_TITLE);
-    await expect(findTodoCard(page, STEP_TITLE)).toBeAttached();
+  await test.step("board:A9 board:BL-13 board:RING-2 tap ↑ on the queue's last row: the third step is in Todo, the card keeps its first step over the second, and today's ring counts it", async () => {
+    await sendQueuedStep(page, isMobile, THIRD_STEP_TITLE);
+    await expect(findTodoCard(page, THIRD_STEP_TITLE)).toBeAttached();
     await expect(todoCount).toHaveText('1');
-    await expect(findBacklogCount(page, isMobile, true)).toHaveText('3');
-    await expectPlainCard(page, isMobile, NEXT_STEP_TITLE);
+    await expect(findBacklogCount(page, isMobile, true)).toHaveText('4');
+    const group = findBacklogGroup(page, isMobile, STEP_TITLE);
+    await expect(group).toContainText('+1 more');
+    await expect(group.getByRole('listitem')).toHaveText([
+      `2${NEXT_STEP_TITLE}`,
+    ]);
     await expect(todayCell).toContainText('0 of 1 done');
   });
 
-  await test.step("A9 BL-13 RING-2 tap ↑ Todo on the habit's card: its second task comes up, and the backlog stays open", async () => {
-    await pullWithTap(page, isMobile, HABIT_TITLE);
-    await expect(findOpenBacklog(page, isMobile)).toBeVisible();
+  await test.step("board:A9 board:BL-13 board:RING-2 tap ↑ Todo on the project's card: its first step is in Todo above the third, its second step comes up as a plain card, and today's ring counts it", async () => {
+    await pullWithTap(page, isMobile, STEP_TITLE);
+    await expect(
+      findBoardColumn(page, 'TODO').getByRole('heading', {level: 3}),
+    ).toHaveText([STEP_TITLE, THIRD_STEP_TITLE]);
     await expect(todoCount).toHaveText('2');
-    await expect(findBacklogCount(page, isMobile, true)).toHaveText('2');
-    await expectPlainCard(page, isMobile, HABIT_TITLE);
+    await expect(findBacklogCount(page, isMobile, true)).toHaveText('3');
+    await expectPlainCard(page, isMobile, NEXT_STEP_TITLE);
     await expect(todayCell).toContainText('0 of 2 done');
   });
 
-  await test.step('A3 close the backlog', async () => {
+  await test.step("board:A9 board:BL-13 board:RING-2 tap ↑ Todo on the habit's card: its second task comes up, and the backlog stays open", async () => {
+    await pullWithTap(page, isMobile, HABIT_TITLE);
+    await expect(findOpenBacklog(page, isMobile)).toBeVisible();
+    await expect(todoCount).toHaveText('3');
+    await expect(findBacklogCount(page, isMobile, true)).toHaveText('2');
+    await expectPlainCard(page, isMobile, HABIT_TITLE);
+    await expect(todayCell).toContainText('0 of 3 done');
+  });
+
+  await test.step('board:A3 close the backlog', async () => {
     await closeBacklog(page, isMobile);
     await expect(findBacklogCount(page, isMobile, false)).toHaveText('2');
     if (isMobile) await expect(page.getByRole('dialog')).toBeHidden();
   });
 
-  await test.step('A10 TAP-1 select the habit task: it shows its ✓ Complete', async () => {
+  await test.step('board:A10 board:TAP-1 select the habit task: it shows its ✓ Complete', async () => {
     await pressTodoCard(page, HABIT_TITLE);
     await expect(findTodoCard(page, HABIT_TITLE)).toHaveAttribute(
       'aria-pressed',
@@ -260,12 +279,12 @@ const runWeeksWork = async ({
 
   await test.step(
     isMobile
-      ? "A12 COL-6 RING-3 complete it: it leaves Todo, the board has no Done, and today's ring counts it"
-      : "A12 CARD-7 FX-5 RING-3 complete it: it's on top of Done and glows, its dot fills, and today's ring counts it",
+      ? "board:A12 board:COL-6 board:RING-3 complete it: it leaves Todo, the board has no Done, and today's ring counts it"
+      : "board:A12 board:CARD-7 board:FX-5 board:RING-3 complete it: it's on top of Done and glows, its dot fills, and today's ring counts it",
     async () => {
       await completeSelectedCard(page, HABIT_TITLE);
       await expect(findTodoCard(page, HABIT_TITLE)).toHaveCount(0);
-      await expect(todoCount).toHaveText('1');
+      await expect(todoCount).toHaveText('2');
       if (isMobile) {
         await expect(findDoneColumn(page)).toHaveCount(0);
       } else {
@@ -282,12 +301,12 @@ const runWeeksWork = async ({
         );
         await expect(findColumnCount(page, 'DONE')).toHaveText('1');
       }
-      await expect(todayCell).toContainText('1 of 2 done');
+      await expect(todayCell).toContainText('1 of 3 done');
       expect(await readArcLength(todayCell, HABIT_ARC)).toBeGreaterThan(0);
     },
   );
 
-  await test.step(`A13 DAY-3${isMobile ? ' DAY-2' : ''} open today's list: it lists the habit task`, async () => {
+  await test.step(`board:A13 board:DAY-3${isMobile ? ' board:DAY-2' : ''} open today's list: it lists the habit task`, async () => {
     await todayCell.click();
     if (isMobile) await expect(page.locator('dialog[open]')).toBeVisible();
     await expect(findDayListRows(page, isMobile)).toHaveText([HABIT_TITLE]);
@@ -295,7 +314,8 @@ const runWeeksWork = async ({
 
   await page.reload();
   await expect(findTodoCard(page, STEP_TITLE)).toBeAttached();
-  await expect(todayCell).toContainText('1 of 2 done');
+  await expect(findTodoCard(page, THIRD_STEP_TITLE)).toBeAttached();
+  await expect(todayCell).toContainText('1 of 3 done');
   if (isMobile) {
     await expect(findTodoCard(page, HABIT_TITLE)).toHaveCount(0);
     await todayCell.click();
@@ -312,7 +332,7 @@ const runWeeksWork = async ({
   await expectPlainCard(page, isMobile, NEXT_STEP_TITLE);
 };
 
-test("J12 a week's work on desktop: grouped, pulled, completed, and it all stays", async ({
+test("board:J12 board:J12-1 board:J12-2 board:J12-3 board:J12-4 board:J12-5 board:J12-6 board:J12-7 board:J12-8 board:J12-9 board:J12-10 board:J12-11 a week's work on desktop: grouped, pulled in any order, completed, and it all stays", async ({
   page,
   seed,
   isMobile,
@@ -321,7 +341,7 @@ test("J12 a week's work on desktop: grouped, pulled, completed, and it all stays
   await runWeeksWork({page, seed, isMobile});
 });
 
-test("J13 a week's work on mobile: pulled with ↑ Todo, completed into today's ring, and it all stays", async ({
+test("board:J13 board:J13-1 board:J13-2 board:J13-3 board:J13-4 board:J13-5 a week's work on mobile: pulled with ↑ Todo, completed into today's ring, and it all stays", async ({
   page,
   seed,
   isMobile,
@@ -646,7 +666,7 @@ const runClearBacklog = async ({
 
   await test.step('A2 BL-11 open the backlog: the habit on a pile of one', async () => {
     await openBacklog(page);
-    await expectOneBehind(page, isMobile, HABIT_TITLE);
+    await expectBehind(page, isMobile, HABIT_TITLE, 1);
     await expect(findBacklogCount(page, isMobile, true)).toHaveText('2');
   });
 

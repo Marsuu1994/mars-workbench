@@ -66,6 +66,19 @@ export const pullWithTap = async (
   await pulled;
 };
 
+/** Taps the ↑ on a queue's row, in the panel or the sheet, and waits for the save. */
+export const sendQueuedStep = async (
+  page: Page,
+  isMobile: boolean,
+  title: string,
+) => {
+  const sent = waitForServerAction(page, '/kanban');
+  await findOpenBacklog(page, isMobile)
+    .getByRole('button', {name: `Send ${title} to Todo`})
+    .click();
+  await sent;
+};
+
 /** A column's header count: how many cards it has (COL-6). */
 export const findColumnCount = (
   page: Page,

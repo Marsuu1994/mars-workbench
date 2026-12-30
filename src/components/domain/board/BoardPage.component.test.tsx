@@ -22,6 +22,7 @@ import {
 } from '@/app/design/scenarios/board/fixtures';
 import {setReducedMotion} from '../../../../test/component/reducedMotion';
 import {renderPage} from '../../../../test/component/renderPage';
+import {setTouchPointer} from '../../../../test/component/touchPointer';
 import {BoardPage} from './BoardPage';
 import {RING_ARC_GAP} from './day-rings/constants';
 import {
@@ -616,9 +617,27 @@ const getQueueToggle = (card: HTMLElement) => {
   return toggle;
 };
 
+const getQueueRows = (container: Element) => [
+  ...container.querySelectorAll<HTMLElement>('ol > li'),
+];
+
 /** The rows of every open queue in a container: step number, then title. */
 const readQueueRows = (container: Element) =>
-  [...container.querySelectorAll('ol > li')].map(row => row.textContent);
+  getQueueRows(container).map(row => row.textContent);
+
+/** A queue row's ↑, as a screen reader names it. */
+const findSendButton = (title: string) =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      `button[aria-label="Send ${title} to Todo"]`,
+    ),
+  ].find(button => button.checkVisibility());
+
+const getSendButton = (title: string) => {
+  const button = findSendButton(title);
+  if (!button) throw new Error(`No ↑ for ${title}`);
+  return button;
+};
 
 /** The emptied backlog's box: a title, two sentences and no button or link. */
 const expectBacklogFinishBox = (container: Element) => {
@@ -663,6 +682,36 @@ const BIO_LECTURE_TITLES = [
   'Lecture 6 — Neurons',
 ];
 const BIO_LECTURE_4_TITLE = 'Lecture 4 — Cell signaling';
+const BIO_LECTURE_5_TITLE = 'Lecture 5 — Immunity basics';
+const BIO_LECTURE_6_TITLE = 'Lecture 6 — Neurons';
+const BIO_LECTURE_7_TITLE = 'Lecture 7 — Hormones';
+
+/** The mid-week board with a fourth Biomedical step staged: three rows in its queue. */
+const withLecture7 = (): TaskItem[] => [
+  ...MID_WEEK_BOARD.tasks,
+  {
+    ...findTaskByTitle(BIO_LECTURE_6_TITLE),
+    id: 'scn-step-bio-7',
+    title: BIO_LECTURE_7_TITLE,
+    instanceIndex: 7,
+  },
+];
+
+/** The project card on top of the backlog's Biomedical course group. */
+const getBioCard = (title = BIO_LECTURE_4_TITLE) =>
+  findCard(
+    document.querySelector('dialog[open]') ?? getColumn('BACKLOG'),
+    title,
+  ).card;
+
+/** Opens the backlog, then Biomedical course's queue. */
+const openBioQueue = async () => {
+  await openBacklog();
+  await userEvent.click(getQueueToggle(getBioCard()));
+  await expect
+    .poll(() => getQueueRows(getGroupOf(getBioCard())).length)
+    .toBeGreaterThan(0);
+};
 const DAY_CLEAR_TITLE = 'All clear for the day';
 
 const PDB_RENDER = {id: 'scn-step-pdb-2', title: 'Render it with Mol*'};
@@ -734,6 +783,7 @@ beforeEach(() => {
 afterEach(async () => {
   for (const save of unansweredSaves.splice(0)) save.resolve(SAVE_FAILED);
   await setReducedMotion(false);
+  await setTouchPointer(false);
   await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
 });
 
@@ -1972,12 +2022,17 @@ describe('Backlog groups', () => {
     }
   });
 
-  it("BL-12 A8 a project's +N more opens its queue in place of the sheets and closes it again; a habit's opens nothing", async () => {
+  it("board:BL-12 board:BL-12-1 board:BL-12-4 board:BL-12-6 board:A8 a project's +N more opens its queue in place of the sheets and closes it again; a habit's opens nothing", async () => {
     await renderBoard();
     await openBacklog();
     const bio = getCard('BACKLOG', BIO_LECTURE_4_TITLE).card;
     const read = getCard('BACKLOG', 'Read').card;
     expect(read.querySelector('[aria-expanded]')).toBeNull();
+    // Its chevron points the other way once the queue is open
+    const readChevron = () =>
+      getQueueToggle(bio).querySelector('svg path')?.getAttribute('d');
+    const closedChevron = readChevron();
+    expect(closedChevron).toBeTruthy();
 
     await userEvent.click(getQueueToggle(bio));
 
@@ -1986,6 +2041,8 @@ describe('Backlog groups', () => {
       .toEqual(['5Lecture 5 — Immunity basics', '6Lecture 6 — Neurons']);
     expect(getPileSheets(bio)).toHaveLength(0);
     expect(getQueueToggle(bio).getAttribute('aria-expanded')).toBe('true');
+    expect(readChevron()).toBeTruthy();
+    expect(readChevron()).not.toBe(closedChevron);
 
     await userEvent.click(getQueueToggle(bio));
 
@@ -1993,7 +2050,7 @@ describe('Backlog groups', () => {
     expect(getPileSheets(bio)).toHaveLength(2);
   });
 
-  it('BL-12 closing the backlog closes every open queue', async () => {
+  it('board:BL-12-5 closing the backlog closes every open queue', async () => {
     await renderBoard();
     await openBacklog();
     await userEvent.click(
@@ -2011,7 +2068,7 @@ describe('Backlog groups', () => {
     expect(getPileSheets(bio)).toHaveLength(2);
   });
 
-  it('BL-12 on mobile closing the sheet closes every open queue', async () => {
+  it('board:BL-12-5 on mobile closing the sheet closes every open queue', async () => {
     await useMobileWidth();
     await renderBoard();
     await openBacklog();
@@ -2033,20 +2090,181 @@ describe('Backlog groups', () => {
     ).toHaveLength(2);
   });
 
-  it("R6 only a group's next task can be pulled: the steps in a project's queue have no ↑ Todo", async () => {
-    await useMobileWidth();
+  it('board:BL-12-2 board:BL-12-3 board:BL-25 each row shows its number, its title and, at its right end, an ↑ named after its step, on both widths; a press on the rest of the row does nothing', async () => {
+    keepSaving();
+    const expectRows = async () => {
+      const group = getGroupOf(getBioCard());
+      expect(readQueueRows(group)).toEqual([
+        `5${BIO_LECTURE_5_TITLE}`,
+        `6${BIO_LECTURE_6_TITLE}`,
+      ]);
+      for (const row of getQueueRows(group)) {
+        const buttons = [...row.querySelectorAll('button')];
+        expect(buttons).toHaveLength(1);
+        const [send] = buttons;
+        expect(send.checkVisibility({opacityProperty: true})).toBe(true);
+        expect(send.getBoundingClientRect().right).toBeGreaterThan(
+          row.getBoundingClientRect().right - 8,
+        );
+      }
+      expect(findSendButton(BIO_LECTURE_5_TITLE)).toBeDefined();
+      expect(findSendButton(BIO_LECTURE_6_TITLE)).toBeDefined();
+
+      const [firstRow] = getQueueRows(group);
+      await userEvent.click(firstRow, {position: {x: 60, y: 12}});
+      await sleep(PRESS_SETTLE_MS);
+      expect(updateTaskStatusAction).not.toHaveBeenCalled();
+      expect(readQueueRows(group)).toHaveLength(2);
+    };
+
     await renderBoard();
-    await openBacklog();
-    const sheet = getOpenSheet();
-    const {card} = findCard(sheet, BIO_LECTURE_4_TITLE);
+    await openBioQueue();
+    await expectRows();
+    await userEvent.click(getShownByTitle('Close backlog'));
 
-    await userEvent.click(getQueueToggle(card));
+    await useMobileWidth();
+    await expect.poll(() => findColumn('DONE')).toBeNull();
+    await openBioQueue();
+    await expectRows();
+  });
 
-    await expect.poll(() => readQueueRows(getGroupOf(card))).toHaveLength(2);
-    const rows = [...getGroupOf(card).querySelectorAll('li')];
+  /**
+   * A queue's sizes in px: its rows' height, its ↑'s box, and how far a press
+   * on the row's ↑ reaches: the row's whole height, and `REACH` from its
+   * right end.
+   */
+  const REACH = 44;
+  const expectQueueSizes = ({row: rowHeight, box}: Record<string, number>) => {
+    const card = getBioCard();
+    const rows = getQueueRows(getGroupOf(card));
     expect(rows).toHaveLength(2);
-    for (const row of rows) expect(row.querySelector('button')).toBeNull();
-    expect(getPullButton(card)).toBeDefined();
+    for (const row of rows) {
+      const send = row.querySelector('button');
+      if (!send) throw new Error('No ↑ on the row');
+      row.scrollIntoView({block: 'center'});
+      const {left, right, top, bottom, height} = row.getBoundingClientRect();
+      expect(height).toBe(rowHeight);
+      const sendBox = send.getBoundingClientRect();
+      expect([sendBox.width, sendBox.height]).toEqual([box, box]);
+      expect(sendBox.right).toBeCloseTo(
+        getPullButton(card).getBoundingClientRect().right,
+        1,
+      );
+
+      const pressedAt = (clientX: number, clientY: number) =>
+        document.elementFromPoint(clientX, clientY)?.closest('button');
+      const middle = (top + bottom) / 2;
+      for (const clientY of [top + 1, middle, bottom - 1]) {
+        expect(pressedAt(right - REACH + 1, clientY)).toBe(send);
+        expect(pressedAt(right - REACH - 1, clientY)).not.toBe(send);
+      }
+      expect(pressedAt(right - 1, middle)).toBe(send);
+      expect(pressedAt(left + 20, middle)).toBeFalsy();
+    }
+  };
+
+  it("board:BL-21 board:BL-21-1 board:BL-22 board:BL-22-1 with a mouse a queue's rows are 40 px and its ↑ 28 px, pressed anywhere in the row's last 44 px, on both widths", async () => {
+    await renderBoard();
+    await openBioQueue();
+    expectQueueSizes({row: 40, box: 28});
+    await userEvent.click(getShownByTitle('Close backlog'));
+
+    await useMobileWidth();
+    await expect.poll(() => findColumn('DONE')).toBeNull();
+    await openBioQueue();
+    await waitForRest(getOpenSheet().querySelector('.modal-box')!);
+    expectQueueSizes({row: 40, box: 28});
+  });
+
+  it("board:BL-21 board:BL-21-2 board:BL-22 board:BL-22-2 with a finger a queue's rows are 48 px and its ↑ 32 px, pressed anywhere in the row's last 44 px, on a phone and on a tablet's desktop layout", async () => {
+    await setTouchPointer(true);
+    await renderBoard();
+    await openBioQueue();
+    expectQueueSizes({row: 48, box: 32});
+    await userEvent.click(getShownByTitle('Close backlog'));
+
+    await useMobileWidth();
+    await expect.poll(() => findColumn('DONE')).toBeNull();
+    await openBioQueue();
+    await waitForRest(getOpenSheet().querySelector('.modal-box')!);
+    expectQueueSizes({row: 48, box: 32});
+  });
+
+  it("board:R6 a habit's tasks leave in order, with an ↑ Todo on its next one alone; a project's steps leave from its card or its queue, in any order", async () => {
+    keepSaving();
+    await renderBoard({tasks: withLecture7()});
+    await openBioQueue();
+    const read = getCard('BACKLOG', 'Read').card;
+    expect(readMoreCount(read)).toBe('+1 more');
+    expect(
+      [...getGroupOf(read).querySelectorAll('button')].map(
+        button => button.textContent,
+      ),
+    ).toEqual(['Todo']);
+
+    // Out of order: the middle step first, then the card's
+    await userEvent.click(getSendButton(BIO_LECTURE_6_TITLE));
+    await expect
+      .poll(() => readColumnTitles('TODO'))
+      .toContain(BIO_LECTURE_6_TITLE);
+    expect(updateTaskStatusAction).toHaveBeenLastCalledWith('scn-step-bio-6', {
+      status: TaskStatus.TODO,
+    });
+    await userEvent.click(getPullButton(getBioCard()));
+    await expect
+      .poll(() => readColumnTitles('TODO'))
+      .toContain(BIO_LECTURE_4_TITLE);
+    expect(readQueueRows(getColumn('BACKLOG'))).toEqual([
+      `7${BIO_LECTURE_7_TITLE}`,
+    ]);
+  });
+
+  it("board:BL-23 for 350 ms after a step is sent, its queue's ↑ ignore presses: a double press sends one step, not the one that moves up", async () => {
+    keepSaving();
+    await renderBoard({tasks: withLecture7()});
+    await openBioQueue();
+    const pressClock = holdPressClock();
+
+    await userEvent.click(getSendButton(BIO_LECTURE_5_TITLE));
+    pressClock.advance(349);
+    await userEvent.click(getSendButton(BIO_LECTURE_6_TITLE));
+
+    await sleep(PRESS_SETTLE_MS);
+    expect(updateTaskStatusAction).toHaveBeenCalledTimes(1);
+    expect(readQueueRows(getColumn('BACKLOG'))).toEqual([
+      `6${BIO_LECTURE_6_TITLE}`,
+      `7${BIO_LECTURE_7_TITLE}`,
+    ]);
+
+    pressClock.advance(1);
+    await userEvent.click(getSendButton(BIO_LECTURE_6_TITLE));
+    await expect
+      .poll(() => readQueueRows(getColumn('BACKLOG')))
+      .toEqual([`7${BIO_LECTURE_7_TITLE}`]);
+    expect(updateTaskStatusAction).toHaveBeenCalledTimes(2);
+  });
+
+  it("board:BL-26 board:BL-26-1 board:BL-26-2 board:BL-26-3 after a step is sent, focus moves to the row below's ↑, or the row above's after the last row, or the card's ↑ Todo once the queue is empty", async () => {
+    keepSaving();
+    await renderBoard({tasks: withLecture7()});
+    await openBioQueue();
+    const sendByKeyboard = async (title: string) => {
+      getSendButton(title).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => findSendButton(title)).toBeUndefined();
+    };
+
+    // The middle row has a row on each side: the one below it is next
+    await sendByKeyboard(BIO_LECTURE_6_TITLE);
+    expect(document.activeElement).toBe(getSendButton(BIO_LECTURE_7_TITLE));
+
+    await waitPastArmGuard();
+    await sendByKeyboard(BIO_LECTURE_7_TITLE);
+    expect(document.activeElement).toBe(getSendButton(BIO_LECTURE_5_TITLE));
+
+    await waitPastArmGuard();
+    await sendByKeyboard(BIO_LECTURE_5_TITLE);
+    expect(document.activeElement).toBe(getPullButton(getBioCard()));
   });
 });
 
@@ -2452,7 +2670,7 @@ describe('Motion', () => {
 });
 
 describe('A move', () => {
-  it("A9 MV-6 BL-13 on desktop ↑ Todo pulls a group's next task into its place in Todo at once and the panel stays open; the card shows the task after it and its open queue stays open until no step is left behind", async () => {
+  it("board:A9 board:MV-6 board:MV-6-1 board:BL-13 board:BL-13-2 on desktop ↑ Todo pulls a group's next task into its place in Todo at once and the panel stays open; the card shows the task after it, over its open queue", async () => {
     keepSaving();
     await renderBoard();
     await openBacklog();
@@ -2494,7 +2712,7 @@ describe('A move', () => {
     expect(getGroupOf(lastLecture).querySelector('ol')).toBeNull();
   });
 
-  it('A9 MV-6 BL-13 on mobile ↑ Todo pulls the next task at once and the sheet stays open; the pile thins, then the group and its section go', async () => {
+  it('board:A9 board:MV-6 board:BL-13 board:BL-13-1 board:BL-13-3 on mobile ↑ Todo pulls the next task at once and the sheet stays open; the pile thins, then the group and its section go', async () => {
     keepSaving();
     await useMobileWidth();
     // Read's four copies, alone in Habits, and Biomedical course's steps
@@ -2538,7 +2756,91 @@ describe('A move', () => {
     expect(readBacklogBadge(sheet)).toBe('3');
   });
 
-  it('A12 MV-6 CARD-7 a card completed with ✓ Complete lands on top of Done on desktop, and every card showing its habit fills its dot', async () => {
+  it("board:A9 board:MV-6 board:BL-13 board:BL-13-4 board:BL-13-5 board:BL-13-6 board:BL-24 board:CARD-12 on desktop a queue row's ↑ sends its step alone into Todo at once, with no motion", async () => {
+    keepSaving();
+    await renderBoard({tasks: withLecture7()});
+    await openBioQueue();
+    const readRowTops = () =>
+      getQueueRows(getColumn('BACKLOG')).map(
+        row => row.getBoundingClientRect().top,
+      );
+    const [firstTop, secondTop] = readRowTops();
+
+    await userEvent.click(getSendButton(BIO_LECTURE_5_TITLE));
+
+    // At once: the save hasn't answered, and the rows below are in place
+    expect(readQueueRows(getColumn('BACKLOG'))).toEqual([
+      `6${BIO_LECTURE_6_TITLE}`,
+      `7${BIO_LECTURE_7_TITLE}`,
+    ]);
+    expect(readRowTops()).toEqual([firstTop, secondTop]);
+    expect(
+      getQueueRows(getColumn('BACKLOG')).flatMap(row => row.getAnimations()),
+    ).toEqual([]);
+    expect(readColumnTitles('TODO')).toEqual([
+      TAX_REPORT_TITLE,
+      'Workout',
+      'LeetCode',
+      BIO_LECTURE_5_TITLE,
+      PDB_RENDER.title,
+    ]);
+    expect(readHeaderCount('TODO')).toBe('5');
+    expect(readTodayCount()).toBe(
+      `${TODAY_COUNTS.done} of ${TODAY_COUNTS.planned + 1} done`,
+    );
+    // Eight waited, Lecture 7 with them
+    expect(readBacklogBadge(getPanelHeader())).toBe(String(BACKLOG_COUNT));
+    expect(readMoreCount(getBioCard())).toBe('+2 more');
+    expect(getColumn('BACKLOG').closest('[inert]')).toBeNull();
+    expect(updateTaskStatusAction).toHaveBeenCalledExactlyOnceWith(
+      'scn-step-bio-5',
+      {status: TaskStatus.TODO},
+    );
+  });
+
+  it("board:A9 board:BL-13-4 board:BL-13-5 board:BL-13-6 on mobile a queue row's ↑ sends its step and the sheet stays open; the last row's leaves a plain card", async () => {
+    keepSaving();
+    await useMobileWidth();
+    await renderBoard();
+    await openBioQueue();
+    const sheet = getOpenSheet();
+
+    await userEvent.click(getSendButton(BIO_LECTURE_6_TITLE));
+
+    await expect
+      .poll(() => readQueueRows(sheet))
+      .toEqual([`5${BIO_LECTURE_5_TITLE}`]);
+    expect(readMoreCount(getBioCard())).toBe('+1 more');
+    expect(readColumnTitles('TODO')).toContain(BIO_LECTURE_6_TITLE);
+    expect(getOpenSheet()).toBe(sheet);
+
+    await waitPastArmGuard();
+    await userEvent.click(getSendButton(BIO_LECTURE_5_TITLE));
+
+    await expect.poll(() => readMoreCount(getBioCard())).toBeNull();
+    expect(getGroupOf(getBioCard()).querySelector('ol')).toBeNull();
+    expect(getPileSheets(getBioCard())).toHaveLength(0);
+    expect(getOpenSheet()).toBe(sheet);
+  });
+
+  it('board:MV-4 a refused step goes back to its place in the queue', async () => {
+    const save = holdSave();
+    vi.mocked(updateTaskStatusAction).mockReturnValue(save.promise);
+    await renderBoard({tasks: withLecture7()});
+    await openBioQueue();
+    const rows = readQueueRows(getColumn('BACKLOG'));
+
+    await userEvent.click(getSendButton(BIO_LECTURE_6_TITLE));
+    await expect
+      .poll(() => readQueueRows(getColumn('BACKLOG')))
+      .toHaveLength(2);
+    save.resolve(SAVE_FAILED);
+
+    await expect.poll(() => readQueueRows(getColumn('BACKLOG'))).toEqual(rows);
+    expect(readColumnTitles('TODO')).not.toContain(BIO_LECTURE_6_TITLE);
+  });
+
+  it('board:A12 board:MV-6 board:MV-6-1 board:MV-6-2 board:CARD-7 a card completed with ✓ Complete lands on top of Done on desktop, the counts follow it, and every card showing its habit fills its dot', async () => {
     keepSaving();
     await renderBoard();
     await openBacklog();
@@ -2551,9 +2853,18 @@ describe('A move', () => {
     const readTopDoneId = () =>
       document.querySelector<HTMLElement>('[data-done-card]')?.dataset.doneCard;
 
+    expect([readHeaderCount('TODO'), readHeaderCount('DONE')]).toEqual([
+      '4',
+      '6',
+    ]);
+
     await completeByTap('LeetCode');
 
     await expect.poll(readTopDoneId, MOTION_TIMEOUT).toBe(taskId);
+    expect([readHeaderCount('TODO'), readHeaderCount('DONE')]).toEqual([
+      '3',
+      '7',
+    ]);
     expect(readColumnTitles('TODO')).not.toContain('LeetCode');
     await openBacklog();
     expect(backlogDots().map(fillOf).slice(0, 2)).toEqual([doneFill, doneFill]);
@@ -2563,6 +2874,35 @@ describe('A move', () => {
     expect(updateTaskStatusAction).toHaveBeenCalledWith(taskId, {
       status: TaskStatus.DONE,
     });
+  });
+
+  it('board:MV-6-2 a completed step fills its segment on every card showing its project, before the server answers', async () => {
+    keepSaving();
+    // Lecture 4 is in Todo, so Lecture 5 is on the backlog's card
+    await renderBoard({
+      tasks: MID_WEEK_BOARD.tasks.map(task =>
+        task.id === BIO_LECTURE_4_ID
+          ? {...task, status: TaskStatus.TODO}
+          : task,
+      ),
+    });
+    await openBacklog();
+    const backlogFills = () =>
+      getSegments(getBioCard(BIO_LECTURE_5_TITLE)).map(fillOf);
+    const [doneFill, , , openFill] = backlogFills();
+    expect(openFill).not.toBe(doneFill);
+    await userEvent.click(getShownByTitle('Close backlog'));
+
+    await completeAndLand(BIO_LECTURE_4_TITLE);
+
+    await openBacklog();
+    expect(backlogFills().slice(0, 5)).toEqual([
+      doneFill,
+      doneFill,
+      doneFill,
+      doneFill,
+      openFill,
+    ]);
   });
 
   it("A12 MV-6 on mobile a completed card leaves the board: it shows only in today's list", async () => {
@@ -2583,7 +2923,7 @@ describe('A move', () => {
       .toContainEqual([TAX_REPORT_TITLE]);
   });
 
-  it("MV-6 today's ring counts each move at once: a card finished from Todo adds a done, and one pulled in adds a planned", async () => {
+  it("board:MV-6-3 today's ring counts each move at once: a card finished from Todo adds a done, and one pulled in adds a planned", async () => {
     keepSaving();
     await renderBoard();
     const {done, planned} = TODAY_COUNTS;
