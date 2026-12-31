@@ -2,7 +2,9 @@
 
 import {LoginScreen} from '@/components/domain/auth/LoginScreen';
 
-const NOOP = () => undefined;
+interface LoginScenarioProps {
+  hasSignInFailed: boolean;
+}
 
 /**
  * The real LoginScreen against a no-op sign-in handler, inside a frame-safe
@@ -10,8 +12,8 @@ const NOOP = () => undefined;
  * frame (flex-1, not min-h-screen). The screen's fixed background layers anchor to the frame
  * via its [contain:layout].
  */
-export const LoginScenario = () => (
+export const LoginScenario = ({hasSignInFailed}: LoginScenarioProps) => (
   <div className="flex flex-1 items-center justify-center overflow-hidden">
-    <LoginScreen onGoogleSignIn={NOOP} />
+    <LoginScreen hasSignInFailed={hasSignInFailed} onGoogleSignIn={() => {}} />
   </div>
 );

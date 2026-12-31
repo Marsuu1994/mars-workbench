@@ -13,6 +13,9 @@ export const AUTH_CALLBACK_PATH = '/auth/callback';
 /** Query parameter carrying the in-app path to return to after sign-in. */
 export const NEXT_PARAM = 'next';
 
+/** Query parameter that has the login page say the last sign-in failed. */
+export const SIGN_IN_FAILED_PARAM = 'signInFailed';
+
 /**
  * Carries `next` from the login page to `/auth/callback` across the Google
  * round trip. A cookie, not a query parameter on `redirectTo`: Supabase
@@ -67,3 +70,10 @@ export const withNextParam = (path: string, nextPath: string): string =>
   nextPath === '/'
     ? path
     : `${path}?${new URLSearchParams({[NEXT_PARAM]: nextPath})}`;
+
+/** The login page after a failed sign-in, still carrying the page to return to. */
+export const buildSignInFailedPath = (nextPath: string): string => {
+  const params = new URLSearchParams({[SIGN_IN_FAILED_PARAM]: '1'});
+  if (nextPath !== '/') params.set(NEXT_PARAM, nextPath);
+  return `${LOGIN_PATH}?${params}`;
+};

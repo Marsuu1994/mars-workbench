@@ -6,18 +6,24 @@ import {createClient} from '@/lib/supabase/client';
 import {LoginScreen} from '@/components/domain/auth/LoginScreen';
 import {
   AUTH_CALLBACK_PATH,
+  NEXT_PARAM,
+  SIGN_IN_FAILED_PARAM,
   buildAuthNextCookie,
   getSafeNextPath,
 } from '@/utils/authRedirect';
 
 interface LoginPageProps {
-  searchParams: Promise<{next?: string | string[]}>;
+  searchParams: Promise<{
+    [NEXT_PARAM]?: string | string[];
+    [SIGN_IN_FAILED_PARAM]?: string | string[];
+  }>;
 }
 
 const LoginPage = ({searchParams}: LoginPageProps) => {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const {next} = use(searchParams);
+  const {[NEXT_PARAM]: next, [SIGN_IN_FAILED_PARAM]: signInFailed} =
+    use(searchParams);
   const nextPath = getSafeNextPath(typeof next === 'string' ? next : null);
 
   useEffect(() => {
@@ -47,7 +53,12 @@ const LoginPage = ({searchParams}: LoginPageProps) => {
     return null;
   }
 
-  return <LoginScreen onGoogleSignIn={handleGoogleSignIn} />;
+  return (
+    <LoginScreen
+      hasSignInFailed={signInFailed !== undefined}
+      onGoogleSignIn={handleGoogleSignIn}
+    />
+  );
 };
 
 export default LoginPage;

@@ -34,7 +34,7 @@ User navigates to `/auth/login`, usually sent there by Route Protection.
 3. Google redirects to the Supabase callback URI for token exchange
 4. Supabase redirects to `/auth/callback` with an authorization code
 5. The app exchanges the code for a session via `supabase.auth.exchangeCodeForSession()`
-6. User is redirected to `next`, or `/` without one, which goes on to the board (`/kanban`); a failed exchange returns to the login page, still carrying `next`
+6. User is redirected to `next`, or `/` without one, which goes on to the board (`/kanban`). A failed sign-in returns to the login page, still carrying `next`, and the page says "Sign-in failed. Please try again."
 
 ### Rules
 

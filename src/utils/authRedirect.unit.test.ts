@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {
   buildAuthNextCookie,
+  buildSignInFailedPath,
   getSafeNextPath,
   withNextParam,
 } from './authRedirect';
@@ -48,5 +49,14 @@ describe('withNextParam', () => {
       '/auth/login?next=%2Fkanban%3Fx%3D1',
     );
     expect(withNextParam('/auth/login', '/')).toBe('/auth/login');
+  });
+});
+
+describe('buildSignInFailedPath', () => {
+  it('says the sign-in failed, and adds next unless it is the home page', () => {
+    expect(buildSignInFailedPath('/kanban/dump')).toBe(
+      '/auth/login?signInFailed=1&next=%2Fkanban%2Fdump',
+    );
+    expect(buildSignInFailedPath('/')).toBe('/auth/login?signInFailed=1');
   });
 });
