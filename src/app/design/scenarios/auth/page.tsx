@@ -22,7 +22,14 @@ const AUTH_SCENARIOS: ScenarioTab[] = [
     title: 'Login',
     note: 'Glow + grid atmosphere, brand mark, Google sign-in — the only unauthenticated screen.',
     display: 'page',
-    content: <LoginScenario />,
+    content: <LoginScenario hasSignInFailed={false} />,
+  },
+  {
+    label: 'Login — sign-in failed',
+    title: 'Login — sign-in failed',
+    note: 'Where a failed Google sign-in lands: the same screen with an error above the button.',
+    display: 'page',
+    content: <LoginScenario hasSignInFailed />,
   },
   {
     label: 'OAuth consent',

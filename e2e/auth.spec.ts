@@ -15,6 +15,21 @@ test.describe('Route Protection Flow', () => {
   });
 });
 
+test.describe('Login Flow', () => {
+  test.use({storageState: {cookies: [], origins: []}});
+
+  test('a failed sign-in comes back to the login page and says so', async ({
+    page,
+  }) => {
+    await page.goto('/auth/callback?error=server_error');
+    await expect(page).toHaveURL(/\/auth\/login\?signInFailed=1$/);
+    await expect(
+      page.getByText('Sign-in failed. Please try again.'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', {name: /google/i})).toBeVisible();
+  });
+});
+
 test.describe('Sign-Out Flow', () => {
   test('settings open from the navigation', async ({page}) => {
     await openPage(page, '/kanban');

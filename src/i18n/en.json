@@ -207,6 +207,9 @@
     "closeBackdrop": "Close",
     "version": "Mars Workbench v0.1.0"
   },
+  "Login": {
+    "signInFailed": "Sign-in failed. Please try again."
+  },
   "OAuthConsent": {
     "title": "<strong>{client}</strong> wants to access your Mars Workbench account",
     "signedInAs": "Signed in as <strong>{email}</strong>",

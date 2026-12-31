@@ -47,7 +47,7 @@ const SCENARIOS: ConsoleLinkCardProps[] = [
   {
     href: '/design/scenarios/auth',
     title: 'Auth',
-    note: 'Login, the OAuth consent page (request, invalid link) and the settings overlay.',
+    note: 'Login (rest, sign-in failed), the OAuth consent page (request, invalid link) and the settings overlay.',
     icon: UserCircleIcon,
   },
 ];
