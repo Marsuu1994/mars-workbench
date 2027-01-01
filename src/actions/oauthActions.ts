@@ -9,7 +9,7 @@ import {
 } from '@/services/oauthConsentService';
 import {CONSENT_PATH} from '@/utils/oauthConsent';
 
-/** Load one authorization request for `/oauth/consent`. See OAuth Consent Flow. */
+/** Load one authorization request for `/oauth/consent`. See design/specs/auth.md. */
 export async function getConsentRequestAction(authorizationId: string) {
   const parsedAuthorizationId = authorizationIdSchema.parse(authorizationId);
   return getConsentRequestByAuthorizationId(parsedAuthorizationId);

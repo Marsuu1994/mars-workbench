@@ -9,7 +9,7 @@ const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 /**
  * Persist the user's theme choice in an SSR-readable cookie so the next
  * server render ships the right `data-theme` (no flash). Device preference,
- * not user data — no auth guard, no DB. See Theme Change Flow.
+ * not user data — no auth guard, no DB. See design/specs/auth.md › Theme.
  */
 export async function updateThemeAction(theme: string): Promise<void> {
   const parsed = updateThemeSchema.parse({theme});
