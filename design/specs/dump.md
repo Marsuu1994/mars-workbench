@@ -1,6 +1,6 @@
 # Dump Flows
 
-Flows for the dump page (`/kanban/dump`) — friction-free brain dump of whatever is in your head (noise, negatives, ideas): type, dump, move on. Deliberately storage-only in V1 — no tags, no categories, no LLM.
+Flows for the dump page (`/kanban/dump`) — friction-free brain dump of whatever is in your head (noise, negatives, ideas): type, dump, move on. Deliberately storage-only in V1 — no tags, no categories, no LLM processing.
 
 > Screens: the Dump scenarios at `/design/scenarios/dump` (populated feed, empty state). Schema: `design/baseline.md` (DumpEntry).
 
