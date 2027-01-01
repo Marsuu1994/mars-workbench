@@ -29,8 +29,8 @@ const renderShellAt = async (
   );
 };
 
-const findSidebar = () => document.querySelector('aside');
-const findTabBar = () => document.querySelector('.dock');
+/** What the sidebar and the tab bar both hold: the links to the app's pages. */
+const findNavLinks = () => page.getByRole('link').elements();
 /** Where the open Settings sits, or null while it's closed. */
 const readSettingsBox = () => {
   const box = document
@@ -60,16 +60,17 @@ describe('App shell', () => {
       await page.viewport(viewport.width, viewport.height);
       await renderShellAt('/auth/login', null);
       await expect.element(page.getByText('The page')).toBeVisible();
-      expect([findSidebar(), findTabBar()]).toEqual([null, null]);
+      expect(findNavLinks()).toEqual([]);
 
       await renderShellAt('/oauth/consent');
       await expect.element(page.getByText('The page').last()).toBeVisible();
-      expect([findSidebar(), findTabBar()]).toEqual([null, null]);
+      expect(findNavLinks()).toEqual([]);
     });
   }
 
   it("auth:A5 auth:SET-2 auth:SET-2-1 the user's row in the sidebar opens Settings in the middle of a desktop window", async () => {
     await renderShellAt('/kanban');
+    expect(findNavLinks()).not.toEqual([]);
     await page
       .getByRole('button', {name: new RegExp(SCENARIO_USER.email)})
       .click();
@@ -88,6 +89,7 @@ describe('App shell', () => {
   it('auth:A5 auth:SET-2 auth:SET-2-2 Settings in the tab bar opens it in a sheet at the bottom of a phone', async () => {
     await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
     await renderShellAt('/kanban');
+    expect(findNavLinks()).not.toEqual([]);
     await page.getByRole('button', {name: 'Settings', exact: true}).click();
 
     await expect.poll(readSettingsBox).toMatchObject({

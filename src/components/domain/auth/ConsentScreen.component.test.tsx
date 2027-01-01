@@ -12,8 +12,8 @@ import {ConsentScreen} from './ConsentScreen';
 const LOGO_URL =
   'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 const CAPABILITIES = [
-  'Read your planning context',
-  'Create and update your weekly plans',
+  "Read your planning contextThis week's plan and progress, last week's stats, and your task templates",
+  "Create and update your weekly plansAdd, change, or remove tasks on this week's plan",
 ];
 
 const renderConsent = (
@@ -30,8 +30,11 @@ const renderConsent = (
 const findButton = (name: string) =>
   page.getByRole('button', {name, exact: true});
 const boxOf = (element: Element) => element.getBoundingClientRect();
+/** Every entry of the list of what the client can do, under its label. */
 const findCapabilities = () =>
-  CAPABILITIES.filter(title => page.getByText(title).query() !== null);
+  [...page.getByText('This will let Claude').element().parentElement!.children]
+    .slice(1)
+    .map(entry => entry.textContent);
 
 describe('Consent screen', () => {
   it('auth:ST-4 auth:CONS-1 auth:CONS-1-1 auth:CONS-1-2 auth:CONS-1-3 auth:CONS-1-4 auth:CONS-1-5 auth:CONS-4 shows who asks, for whose account, what for and where the user goes back to, over Deny and Allow', async () => {
@@ -47,7 +50,7 @@ describe('Consent screen', () => {
       page.getByText('C', {exact: true}),
       title,
       page.getByText('Signed in as liang@example.com'),
-      page.getByText(CAPABILITIES[0]),
+      page.getByText('Read your planning context'),
       page.getByText("You'll be returned to claude.ai"),
       page.getByText('Only allow this if you started the connection yourself.'),
       deny,
@@ -100,43 +103,49 @@ describe('Consent screen', () => {
     expect(findCapabilities()).toEqual(CAPABILITIES);
   });
 
-  for (const {pressed, saving, other, decision} of [
-    {
-      pressed: 'Allow',
-      saving: 'Allowing…',
-      other: 'Deny',
-      decision: ConsentDecision.APPROVE,
-    },
-    {
-      pressed: 'Deny',
-      saving: 'Denying…',
-      other: 'Allow',
-      decision: ConsentDecision.DENY,
-    },
-  ]) {
-    it(`auth:A2 auth:A3 auth:CONS-6 ${pressed} sends the decision once, and both buttons wait while it is saved`, async () => {
-      const {promise: saved, resolve: finishSaving} =
-        Promise.withResolvers<void>();
-      const onDecision = vi.fn(() => saved);
-      await renderConsent({}, onDecision);
+  /** Presses a decision, and tries both buttons again while it is saved. */
+  const pressDecision = async (
+    pressed: string,
+    saving: string,
+    other: string,
+  ) => {
+    const {promise: saved, resolve: finishSaving} =
+      Promise.withResolvers<void>();
+    const onDecision = vi.fn<(decision: ConsentDecision) => Promise<void>>(
+      () => saved,
+    );
+    await renderConsent({}, onDecision);
 
-      await findButton(pressed).click();
+    await findButton(pressed).click();
 
-      await expect.element(findButton(saving)).toBeInTheDocument();
-      const savingButton = findButton(saving).element();
-      expect(savingButton.querySelector('.loading-spinner')).not.toBeNull();
-      const otherButton = findButton(other).element();
-      await expect
-        .poll(() => Number(getComputedStyle(otherButton).opacity))
-        .toBeLessThan(1);
-      (savingButton as HTMLElement).click();
-      (otherButton as HTMLElement).click();
-      expect(onDecision).toHaveBeenCalledExactlyOnceWith(decision);
+    await expect.element(findButton(saving)).toBeInTheDocument();
+    const savingButton = findButton(saving).element();
+    // daisyUI draws the spinner as a mask over an empty element
+    expect(getComputedStyle(savingButton.firstElementChild!).maskImage).toMatch(
+      /^url/,
+    );
+    const otherButton = findButton(other).element();
+    await expect
+      .poll(() => Number(getComputedStyle(otherButton).opacity))
+      .toBeLessThan(1);
+    (savingButton as HTMLElement).click();
+    (otherButton as HTMLElement).click();
+    finishSaving();
+    await expect.element(findButton(pressed)).toBeInTheDocument();
+    return onDecision.mock.calls;
+  };
 
-      finishSaving();
-      await expect.element(findButton(pressed)).toBeInTheDocument();
-    });
-  }
+  it('auth:A2 auth:CONS-6 Allow is sent once, and both buttons wait while it is saved', async () => {
+    expect(await pressDecision('Allow', 'Allowing…', 'Deny')).toEqual([
+      [ConsentDecision.APPROVE],
+    ]);
+  });
+
+  it('auth:A3 auth:CONS-6 Deny is sent once, and both buttons wait while it is saved', async () => {
+    expect(await pressDecision('Deny', 'Denying…', 'Allow')).toEqual([
+      [ConsentDecision.DENY],
+    ]);
+  });
 });
 
 describe('Invalid screen', () => {
@@ -150,16 +159,14 @@ describe('Invalid screen', () => {
         }),
       )
       .toBeInTheDocument();
-    await expect
-      .element(
-        page.getByText(
-          'It may have expired or already been used. Go back to the app you were connecting and start again.',
-        ),
-      )
-      .toBeInTheDocument();
+    const explanation = page.getByText(
+      'It may have expired or already been used. Go back to the app you were connecting and start again.',
+    );
+    const goHome = page.getByRole('link', {name: 'Go to Mars Workbench'});
+    expect(boxOf(explanation.element()).bottom).toBeLessThan(
+      boxOf(goHome.element()).top,
+    );
     // `/` opens the board
-    await expect
-      .element(page.getByRole('link', {name: 'Go to Mars Workbench'}))
-      .toHaveAttribute('href', '/');
+    await expect.element(goHome).toHaveAttribute('href', '/');
   });
 });

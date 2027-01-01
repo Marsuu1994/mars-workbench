@@ -21,13 +21,15 @@ How a client gets its token, step by step: `design/baseline.md › Connecting a 
 
 ### Sign-in page
 
+The server sends nothing about the user: the page itself checks whether they are signed in.
+
 - **ST-1 Signed out** — The sign-in page shows, with no error (SIGN-1).
-- **ST-2 Sign-in failed** — A sign-in that didn't go through comes back to the sign-in page, which says **Sign-in failed. Please try again.** above its button. The next try still leads to the page the user asked for (R2).
+- **ST-2 Sign-in failed** — When a sign-in doesn't go through, the server sends the user back to the sign-in page, marked as failed. The page says **Sign-in failed. Please try again.** above its button. The next try still leads to the page the user asked for (R2).
 - **ST-3 Already signed in** — The sign-in page doesn't show. The user goes straight to where a sign-in would have led (R2).
 
 ### Consent page
 
-- **ST-4 Waiting for a decision** — The user hasn't allowed this client yet. The server sends the client's name and logo, the address it takes the user back to, its scopes and the user's email. The page shows the consent screen (CONS-1).
+- **ST-4 Waiting for a decision** — The user hasn't allowed this client yet, or not with these scopes. The server sends the client's name and logo, the site it takes the user back to, its scopes and the user's email. The page shows the consent screen (CONS-1).
 - **ST-5 Already allowed** — The user allowed this client before, with the same scopes. The server sends only the address to go back to, and the browser goes there with no screen in between.
 - **ST-6 Invalid request** — The address names no request, or one that is unknown, expired, already decided or another account's (R7). The server sends nothing, and the page shows the invalid screen (CONS-7).
 
@@ -66,8 +68,17 @@ How a client gets its token, step by step: `design/baseline.md › Connecting a 
 
 - **TH-1** A picked theme shows at once on the whole page, and the check moves to its card. The page neither reloads nor waits for the server to save the choice.
 - **TH-2** The server saves the theme in the user's browser for a year. Every page then arrives already in that theme, with no flash of another one.
-- **TH-3** The theme is **Sora dark** until the user picks one, and when the saved one isn't a theme the app has. The system's light or dark setting never changes it.
+- **TH-3** The theme is **Sora dark** until the user picks one, and when the saved one isn't a theme the app has. Neither the time of day nor the system's light or dark setting changes it.
 - **TH-4** When the save fails, the page keeps the picked theme until it is loaded again. It then shows the last one saved.
+
+## Motion
+
+How each `fx-*` motion looks is in `.claude/rules/project/design.md › Motion` and `design/design-language/README.md › FX utility layer`. Each leaves the layout as it is at rest.
+
+- **FX-1** When the sign-in page or the consent page opens, its parts rise and fade in one after another, the top ones first. This is the `fadeUp` animation, which has no `fx-*` utility.
+- **FX-2** Behind the sign-in page and the consent page, a faint grid moves slowly the whole time, with `fx-grid-flow`. Under reduced motion it stands still.
+- **FX-3** The shadow around the app's mark, on the sign-in page and the consent screen, slowly fades in and out the whole time, with `fx-glow-pulse`. Under reduced motion it stays as it is.
+- **FX-4** Settings comes in with `fx-boot-in` each time it opens. Under reduced motion it is there at once in Sora light and Sora dark.
 
 ## Actions
 
@@ -90,19 +101,19 @@ How a client gets its token, step by step: `design/baseline.md › Connecting a 
   - **R1-2** the Design Console, which shows sample data only
   - **R1-3** images and videos, and the files a browser needs to install the app
   - **R1-4** the MCP endpoint, which asks for a token instead (R5), and the public page that tells a client where to get one
-- **R2** On the server, a sign-in leads to one place:
-  - **R2-1** the page the user had asked for, with the whole address it was opened with. A user who had asked for none gets the board.
-  - **R2-2** never a page outside the app. When the address names one, the user gets the board.
-  - **R2-3** never the page of an earlier sign-in the user left unfinished. A sign-in started from the plain sign-in page leads to the board.
+- **R2** A sign-in leads to one place:
+  - **R2-1** on the server, the page the user had asked for, with the whole address it was opened with. A user who had asked for none gets the board.
+  - **R2-2** on the server, never a page outside the app. When the address names one, the user gets the board.
+  - **R2-3** on the sign-in page, never where an earlier, unfinished sign-in was going. The page forgets it when a new sign-in starts.
 - **R3** A sign-in renews itself while the user uses the app. A renewal that fails once, while the sign-in service is down, doesn't sign the user out.
-- **R4** There is no separate sign-up. A new user's first sign-in makes their account, and they land on the board that asks for a first plan (`design/specs/board.md › ST-1`).
+- **R4** There is no separate sign-up. A new user signs in the same way, and lands where R2 says. Their board then asks for a first plan (`design/specs/board.md › ST-1`).
 - **R5** On the server, the MCP endpoint answers only a call with a token that a client got because the user allowed it (A2). It refuses every other call, and says where to connect, so the client can ask the user again. It refuses:
   - **R5-1** a call with no token. Only the app on a developer's own machine takes one, acting as its sample user.
   - **R5-2** a token that has expired or can't be read
   - **R5-3** a token from another sign-in service
   - **R5-4** the token of the user's own sign-in in the browser
 - **R6** An allowed client acts as the user who allowed it, and can use every tool, whatever its scopes.
-- **R7** A request belongs to the first account that opens it. For any other account it is invalid (ST-6), so a user on the wrong account starts again from the client.
+- **R7** On the server, a request belongs to the first account that opens it. For any other account it is invalid (ST-6), so a user on the wrong account starts again from the client.
 - **R8** On the server, a request is decided once. When it has ended by the time the user presses **Allow** or **Deny**, the page shows the invalid screen (CONS-7).
 - **R9** On the server, the consent page never shows inside another site's page, so no site can trick the user into pressing **Allow**.
 

@@ -170,6 +170,18 @@ test('auth:J4 connect Claude on mobile', async ({page, user, isMobile}) => {
   await connectClaude({page, user, isMobile});
 });
 
+test('auth:ST-4 a client the user allowed asks for more scopes: the consent screen shows again', async ({
+  page,
+}) => {
+  const claude = await registerClaude(page);
+  await openPage(page, claude.buildAuthorizeUrl('openid'));
+  await findAllow(page).click();
+  await claude.readAnswer();
+
+  await page.goto(claude.buildAuthorizeUrl('openid email'));
+  await expect(findAllow(page)).toBeVisible();
+});
+
 test('auth:ST-6 auth:R8 a request that is missing, unknown or already decided shows the invalid screen', async ({
   page,
   context,

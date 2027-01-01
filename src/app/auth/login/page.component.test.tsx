@@ -1,5 +1,5 @@
 // Spec: design/specs/auth.md
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import {renderPage} from '../../../../test/component/renderPage';
 import LoginPage from './page';
@@ -53,6 +53,22 @@ describe('Sign-in page', () => {
     expect(error.element().getBoundingClientRect().bottom).toBeLessThan(
       findGoogleButton().element().getBoundingClientRect().top,
     );
+  });
+
+  it('auth:R2-1 auth:R2-3 a new sign-in remembers the page asked for, and a plain one forgets an earlier page', async () => {
+    const setCookie = vi.spyOn(document, 'cookie', 'set');
+    onTestFinished(() => setCookie.mockRestore());
+
+    const {unmount} = await renderLogin({next: '/kanban/dump'});
+    await findGoogleButton().click();
+    await unmount();
+    await renderLogin();
+    await findGoogleButton().click();
+
+    expect(setCookie.mock.calls.flat()).toEqual([
+      expect.stringMatching(/^mw-auth-next=%2Fkanban%2Fdump; .*Max-Age=600/),
+      expect.stringMatching(/^mw-auth-next=%2F; .*Max-Age=0/),
+    ]);
   });
 
   for (const {place, searchParams, path} of [

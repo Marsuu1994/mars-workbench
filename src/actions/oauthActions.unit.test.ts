@@ -85,31 +85,29 @@ describe('getConsentRequestAction', () => {
 });
 
 describe('submitConsentDecisionAction', () => {
-  for (const {decision, call, answer} of [
-    {
-      decision: ConsentDecision.APPROVE,
-      call: 'approveAuthorization' as const,
-      answer: 'code=abc',
-    },
-    {
-      decision: ConsentDecision.DENY,
-      call: 'denyAuthorization' as const,
-      answer: 'error=access_denied',
-    },
-  ]) {
-    it(`auth:A2 auth:A3 ${decision} goes back to the client with the answer`, async () => {
-      const redirectUrl = `https://claude.ai/api/mcp/auth_callback?${answer}`;
-      const oauth = mockSupabaseAnswer({
-        data: {redirect_url: redirectUrl},
-        error: null,
-      });
+  const REDIRECT_URL = 'https://claude.ai/api/mcp/auth_callback?state=abc';
 
-      await submitConsentDecisionAction(REQUEST_ID, decision);
-
-      expect(oauth[call]).toHaveBeenCalledExactlyOnceWith(REQUEST_ID);
-      expect(redirect).toHaveBeenCalledExactlyOnceWith(redirectUrl);
+  it('auth:A2 approves the request, then goes back to the client', async () => {
+    const {approveAuthorization, denyAuthorization} = mockSupabaseAnswer({
+      data: {redirect_url: REDIRECT_URL},
+      error: null,
     });
-  }
+    await submitConsentDecisionAction(REQUEST_ID, ConsentDecision.APPROVE);
+    expect(approveAuthorization).toHaveBeenCalledExactlyOnceWith(REQUEST_ID);
+    expect(denyAuthorization).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledExactlyOnceWith(REDIRECT_URL);
+  });
+
+  it('auth:A3 denies the request, then goes back to the client', async () => {
+    const {approveAuthorization, denyAuthorization} = mockSupabaseAnswer({
+      data: {redirect_url: REDIRECT_URL},
+      error: null,
+    });
+    await submitConsentDecisionAction(REQUEST_ID, ConsentDecision.DENY);
+    expect(denyAuthorization).toHaveBeenCalledExactlyOnceWith(REQUEST_ID);
+    expect(approveAuthorization).not.toHaveBeenCalled();
+    expect(redirect).toHaveBeenCalledExactlyOnceWith(REDIRECT_URL);
+  });
 
   it('auth:R8 a request that has ended goes nowhere, and has the page read it again', async () => {
     mockSupabaseAnswer(REFUSED);

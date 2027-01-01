@@ -338,16 +338,16 @@ model DumpEntry {
 
 ### Connecting a client
 
-What the user sees when a client such as Claude connects, and which calls are refused: `design/specs/auth.md`. This section is how it works underneath.
+What the user sees when a client such as Claude connects, and which calls are refused: `design/specs/auth.md`. This section says how the connection works underneath.
 
 - **Supabase Auth is the authorization server**: it registers the client, holds the request and issues the token. The app hosts the consent page for it, and checks the token as the resource server behind `/api/mcp`.
 - **Signing in to the app is a separate OAuth flow**, with Google. The consent page needs it first, so a signed-out user goes through the sign-in page and comes back.
 - **What Supabase decides**:
   - A request expires 10 minutes after it starts, and belongs to the first account that opens it.
   - A token isn't bound to one resource: its `aud` is always `authenticated`. So any OAuth client the user allowed in this project can call the endpoint.
-  - Revoking a grant stops refreshes. A token already issued stays valid until it expires, 1 hour by default.
-- **What the Supabase dashboard needs**: the OAuth Server enabled with `/oauth/consent` as its authorization path, and dynamic client registration, since Claude registers itself.
-- **A token is checked without a call to Supabase**: its signature against the project's cached JWKS, then its expiry, its issuer and its `client_id`. Only tokens of the OAuth server carry a `client_id`.
+  - Once a grant, the user's permission for one client, is revoked, Supabase stops refreshing that client's tokens. A token already issued stays valid until it expires, 1 hour by default.
+- **What the Supabase dashboard needs**: the OAuth Server enabled with `/oauth/consent` as its authorization path. Claude registers itself, so the dashboard needs dynamic client registration (DCR) too.
+- **The app checks a token without calling Supabase each time**: it checks the signature against cached copies of the project's public keys (JWKS). It then checks the expiry, the issuer and the `client_id`. Only tokens of the OAuth server carry a `client_id`.
 
 ```mermaid
 sequenceDiagram

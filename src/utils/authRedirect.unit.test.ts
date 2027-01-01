@@ -25,8 +25,8 @@ describe('getSafeNextPath', () => {
     'https://evil.example/kanban',
     '//evil.example/kanban',
     '/\\evil.example/kanban',
-    '/\t/evil.example',
-    '/\n/evil.example',
+    '/\t/evil.example/kanban',
+    '/\n/evil.example/kanban',
   ]) {
     it(`auth:R2-2 sends ${JSON.stringify(next)} home, never off the site`, () => {
       expect(getSafeNextPath(next)).toBe('/');

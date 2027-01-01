@@ -1,10 +1,19 @@
 // Spec: design/specs/auth.md
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import {page, userEvent} from 'vitest/browser';
 import {updateThemeAction} from '@/actions/settingsActions';
 import {SCENARIO_USER} from '@/app/design/scenarios/auth/fixtures';
 import {useSettingsStore} from '@/store/settingsStore';
 import {DEFAULT_THEME} from '@/utils/theme';
+import {setReducedMotion} from '../../../../test/component/reducedMotion';
 import {renderPage} from '../../../../test/component/renderPage';
 import {SettingsSheet} from './SettingsSheet';
 
@@ -23,12 +32,14 @@ const findButton = (name: string) =>
   page.getByRole('button', {name, exact: true});
 const findThemeCard = (name: string) =>
   page.getByRole('button', {name: new RegExp(name)});
-const findThemeCards = () =>
-  THEME_NAMES.map(name => findThemeCard(name).element());
+/** Every card beside Sora light's, itself included, in order. */
+const findThemeCards = () => [
+  ...findThemeCard(THEME_NAMES[0]).element().parentElement!.children,
+];
 /** The themes whose card has the check, its one icon. */
 const findCheckedThemes = () =>
-  THEME_NAMES.filter(name =>
-    findThemeCard(name).element().querySelector('svg'),
+  findThemeCards().flatMap((card, index) =>
+    card.querySelector('svg') ? [THEME_NAMES[index]] : [],
   );
 const findQuestion = () => page.getByText('Sign out?');
 const pageTheme = () => document.documentElement.getAttribute('data-theme');
@@ -47,7 +58,10 @@ beforeEach(async () => {
   signOut.mockResolvedValue({error: null});
   vi.mocked(updateThemeAction).mockResolvedValue(undefined);
   await renderPage(
-    <SettingsSheet user={SCENARIO_USER} initialTheme={DEFAULT_THEME} />,
+    <>
+      <p>The page</p>
+      <SettingsSheet user={SCENARIO_USER} initialTheme={DEFAULT_THEME} />
+    </>,
   );
   await openSettings();
 });
@@ -74,6 +88,7 @@ describe('Settings', () => {
 
   it("auth:SET-3 shows the three themes side by side, each with its colours, name and tagline, and a check on the current one's card alone", () => {
     const cards = findThemeCards();
+    expect(cards).toHaveLength(THEME_NAMES.length);
     const boxes = cards.map(card => card.getBoundingClientRect());
     expect(new Set(boxes.map(({top}) => top)).size).toBe(1);
     expect(boxes[0].right).toBeLessThan(boxes[1].left);
@@ -103,8 +118,46 @@ describe('Settings', () => {
     it(`auth:A6 ${way} closes it`, async () => {
       await close();
       await expect.poll(() => findDialog().open).toBe(false);
+      // The page behind it stays where and as it was
+      await expect.element(page.getByText('The page')).toBeVisible();
+      expect(push).not.toHaveBeenCalled();
+      expect(pageTheme()).toBe(DEFAULT_THEME);
     });
   }
+});
+
+describe('Settings coming in', () => {
+  const findEntrances = () =>
+    document
+      .getAnimations()
+      .filter(
+        animation =>
+          animation instanceof CSSAnimation &&
+          animation.animationName === 'fx-boot-in',
+      );
+  const reopen = async () => {
+    useSettingsStore.getState().close();
+    await expect.poll(() => findDialog().open).toBe(false);
+    await openSettings();
+  };
+
+  it('auth:FX-4 plays each time Settings opens, and under reduced motion never in the Sora themes', async () => {
+    onTestFinished(async () => {
+      await setReducedMotion(false);
+    });
+    for (let opening = 0; opening < 2; opening++) {
+      for (const entrance of findEntrances()) entrance.finish();
+      await reopen();
+      expect(findEntrances()).toHaveLength(1);
+    }
+
+    await setReducedMotion(true);
+    for (const theme of ['mars-light', 'mars-dark']) {
+      document.documentElement.setAttribute('data-theme', theme);
+      await reopen();
+      expect(findEntrances()).toEqual([]);
+    }
+  });
 });
 
 describe('Theme', () => {
