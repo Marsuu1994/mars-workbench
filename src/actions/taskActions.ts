@@ -30,9 +30,9 @@ export async function updateTaskStatusAction(taskId: string, input: unknown) {
 }
 
 /**
- * Add Priority Task flow: creates an unassigned matrix task (planId = null,
+ * Add a one-off (priorities:A7): creates an unassigned matrix task (planId = null,
  * status = BACKLOG) in the given quadrant. Tasks reach the board only via
- * the Track This Week flow (trackTaskAction).
+ * tracking (priorities:A4, trackTaskAction).
  */
 export async function createAdhocTaskAction(input: unknown) {
   const parsed = createAdhocTaskSchema.safeParse(input);

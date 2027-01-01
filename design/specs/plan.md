@@ -63,7 +63,7 @@ No active plan this week, and the user clicks "Create your first plan" / "Create
 ### Rules
 
 - Every creation path (plan form, MCP) syncs first, then refuses while this week has an ACTIVE plan.
-- The form only carries over: it can't put an untracked one-off or an upcoming step on the week. Those go on once the plan exists, or through Claude's `create_plan` (`design/specs/mcp.md`). A one-off goes on from the matrix ("Track This Week Flow", `design/specs/priorities.md`), a step from the Projects page ("Schedule Step Flow", `design/specs/projects.md`).
+- The form only carries over: it can't put an untracked one-off or an upcoming step on the week. Those go on once the plan exists, or through Claude's `create_plan` (`design/specs/mcp.md`). A one-off goes on from the matrix (`design/specs/priorities.md › MV-2`), a step from the Projects page ("Schedule Step Flow", `design/specs/projects.md`).
 - Only last week's unfinished one-offs carry over, and only its unfinished steps or upcoming ones (on no week, project not archived); any other id submitted is left where it is. A one-off completed on the matrix after the form loaded stays on last week.
 - A plan needs at least one template, one-off or step; every template must be the user's, or nothing is written and the form shows "Template not found".
 

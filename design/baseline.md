@@ -32,7 +32,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
    - One habit's tasks, or one project's steps, wait as one group: a card showing the next task, on a thin pile of the rest. A project's pile opens into its queue, where each step has its own ↑. So a heavy week reads as a few cards.
    - The card is the board's own card for the group's next task, so it reads the same before and after the pull, and `↑ Todo` pulls it on both widths.
    - The day rings count board tasks only, never the backlog.
-4. **Priorities page (Eisenhower matrix)** — Full-page 2×2 priority matrix at `/kanban/priorities` (sidebar item + mobile dock tab) for organizing one-off `AD_HOC` tasks by urgency and importance. See the **Priorities** flows in `design/specs/priorities.md` and the Priorities scenarios at `/design/scenarios/priorities`.
+4. **Priorities page (Eisenhower matrix)** — Full-page 2×2 priority matrix at `/kanban/priorities` (sidebar item + mobile dock tab) for organizing one-off `AD_HOC` tasks by urgency and importance. See `design/specs/priorities.md` and the Priorities scenarios at `/design/scenarios/priorities`.
    - A task's place is `Task.quadrant`. Unassigned tasks are `BACKLOG` with `planId = null`.
    - Cards drag freely between quadrants (reprioritize).
    - Every card has a "Move to" chooser: a send-button popover on desktop, a bottom sheet on mobile. It tracks the task into the current ACTIVE plan (`BACKLOG → TODO`), or completes it in place (`→ DONE`).

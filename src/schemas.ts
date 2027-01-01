@@ -108,9 +108,9 @@ export const updateTaskStatusSchema = z.object({
   status: z.enum(mutableTaskStatuses),
 });
 
-// Matrix creation only ("Add Priority Task" flow): tasks are born unassigned
+// Matrix creation only (priorities:MV-5): tasks are born unassigned
 // (planId = null, status = BACKLOG) in the source quadrant and reach the board
-// via the Track This Week flow. Board-side ad-hoc creation is removed.
+// only once tracked (priorities:MV-2). Board-side ad-hoc creation is removed.
 export const createAdhocTaskSchema = z.object({
   title: z.string().min(1, V.titleRequired),
   description: z.string().optional(),
