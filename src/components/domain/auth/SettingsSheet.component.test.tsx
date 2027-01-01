@@ -13,7 +13,6 @@ import {updateThemeAction} from '@/actions/settingsActions';
 import {SCENARIO_USER} from '@/app/design/scenarios/auth/fixtures';
 import {useSettingsStore} from '@/store/settingsStore';
 import {DEFAULT_THEME} from '@/utils/theme';
-import {setReducedMotion} from '../../../../test/component/reducedMotion';
 import {renderPage} from '../../../../test/component/renderPage';
 import {SettingsSheet} from './SettingsSheet';
 
@@ -24,6 +23,8 @@ vi.mock('@/lib/supabase/client', () => ({
 }));
 vi.mock('next/navigation', () => ({useRouter: () => ({push})}));
 
+const DESKTOP_VIEWPORT = {width: 1280, height: 800};
+const MOBILE_VIEWPORT = {width: 390, height: 844};
 const THEME_NAMES = ['Sora light', 'Sora dark', 'P5 dark'];
 const TAGLINES = ['Dawn on Mars', 'Night ops deck', 'Calling card'];
 
@@ -127,35 +128,42 @@ describe('Settings', () => {
 });
 
 describe('Settings coming in', () => {
-  const findEntrances = () =>
-    document
-      .getAnimations()
-      .filter(
-        animation =>
-          animation instanceof CSSAnimation &&
-          animation.animationName === 'fx-boot-in',
-      );
-  const reopen = async () => {
+  const findBox = () => findDialog().querySelector('.modal-box')!;
+  /** Opens Settings, and reads its box where its motion starts and ends. */
+  const measureOpening = async () => {
     useSettingsStore.getState().close();
     await expect.poll(() => findDialog().open).toBe(false);
+    for (const motion of findBox().getAnimations()) motion.finish();
     await openSettings();
+    const motions = findBox()
+      .getAnimations()
+      .filter(motion => motion instanceof CSSTransition);
+    for (const motion of motions) {
+      motion.pause();
+      motion.currentTime = 0;
+    }
+    const start = findBox().getBoundingClientRect();
+    for (const motion of motions) motion.finish();
+    return {start, end: findBox().getBoundingClientRect()};
   };
 
-  it('auth:FX-4 plays each time Settings opens, and under reduced motion never in the Sora themes', async () => {
-    onTestFinished(async () => {
-      await setReducedMotion(false);
-    });
+  it('auth:FX-4 each time it opens, slides up from below the bottom edge on mobile, and rises and grows on desktop', async () => {
+    const original = {width: window.innerWidth, height: window.innerHeight};
+    onTestFinished(() => page.viewport(original.width, original.height));
+
+    await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
     for (let opening = 0; opening < 2; opening++) {
-      for (const entrance of findEntrances()) entrance.finish();
-      await reopen();
-      expect(findEntrances()).toHaveLength(1);
+      const {start, end} = await measureOpening();
+      expect(start.top).toBeGreaterThanOrEqual(window.innerHeight);
+      expect(end.bottom).toBeCloseTo(window.innerHeight, 0);
     }
 
-    await setReducedMotion(true);
-    for (const theme of ['mars-light', 'mars-dark']) {
-      document.documentElement.setAttribute('data-theme', theme);
-      await reopen();
-      expect(findEntrances()).toEqual([]);
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+    for (let opening = 0; opening < 2; opening++) {
+      const {start, end} = await measureOpening();
+      const middleOf = ({top, bottom}: DOMRect) => (top + bottom) / 2;
+      expect(middleOf(start)).toBeGreaterThan(middleOf(end));
+      expect(start.width).toBeLessThan(end.width);
     }
   });
 });

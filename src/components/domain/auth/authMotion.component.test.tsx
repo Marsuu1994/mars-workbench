@@ -77,9 +77,16 @@ describe('Motion on the sign-in and consent pages', () => {
     expect(await countLoops('fx-grid-flow')).toEqual([0, 0, 0]);
   });
 
-  it("auth:FX-3 the shadow around the app's mark fades in and out where the mark shows, and stays as it is under reduced motion", async () => {
+  it("auth:FX-3 the shadow around the app's mark fades in and out where the mark shows, and holds still at full strength under reduced motion", async () => {
     expect(await countLoops('fx-breathe')).toEqual([1, 1, 0]);
-    await setReducedMotion(true);
-    expect(await countLoops('fx-breathe')).toEqual([0, 0, 0]);
+    for (const screen of [SIGN_IN, CONSENT]) {
+      const {unmount} = await renderPage(screen);
+      const [{element: mark}] = findAnimations('fx-breathe');
+      await setReducedMotion(true);
+      expect(findAnimations('fx-breathe')).toEqual([]);
+      expect(getComputedStyle(mark, '::after').opacity).toBe('1');
+      await setReducedMotion(false);
+      await unmount();
+    }
   });
 });

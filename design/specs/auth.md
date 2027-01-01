@@ -21,8 +21,6 @@ How a client gets its token, step by step: `design/baseline.md › Connecting a 
 
 ### Sign-in page
 
-The server sends nothing about the user: the page itself checks whether they are signed in.
-
 - **ST-1 Signed out** — The sign-in page shows, with no error (SIGN-1).
 - **ST-2 Sign-in failed** — When a sign-in doesn't go through, the server sends the user back to the sign-in page, marked as failed. The page says **Sign-in failed. Please try again.** above its button. The next try still leads to the page the user asked for (R2).
 - **ST-3 Already signed in** — The sign-in page doesn't show. The user goes straight to where a sign-in would have led (R2).
@@ -75,10 +73,10 @@ The server sends nothing about the user: the page itself checks whether they are
 
 How each `fx-*` motion looks is in `.claude/rules/project/design.md › Motion` and `design/design-language/README.md › FX utility layer`. Each leaves the layout as it is at rest.
 
-- **FX-1** When the sign-in page or the consent page opens, its parts rise and fade in one after another, the top ones first. This is the `fadeUp` animation, which has no `fx-*` utility.
+- **FX-1** When the sign-in page or the consent page opens, its parts fade in one after another, the top ones first. This is the `fadeUp` animation, which has no `fx-*` utility.
 - **FX-2** Behind the sign-in page and the consent page, a faint grid moves slowly the whole time, with `fx-grid-flow`. Under reduced motion it stands still.
-- **FX-3** The shadow around the app's mark, on the sign-in page and the consent screen, slowly fades in and out the whole time, with `fx-glow-pulse`. Under reduced motion it stays as it is.
-- **FX-4** Settings comes in with `fx-boot-in` each time it opens. Under reduced motion it is there at once in Sora light and Sora dark.
+- **FX-3** The shadow around the app's mark, on the sign-in page and the consent screen, slowly fades in and out the whole time, with `fx-glow-pulse`. Under reduced motion it holds still, at full strength.
+- **FX-4** Each time Settings opens, it slides up from below the bottom edge on mobile, and rises a little as it grows to its size on desktop. This is daisyUI's own `modal` transition, not an `fx-*` utility.
 
 ## Actions
 
