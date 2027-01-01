@@ -42,7 +42,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 5. **Dump page** — Friction-free brain dump at `/kanban/dump` (sidebar item + 5th mobile dock tab). See the **Dump** flows in `design/specs/dump.md` and the Dump scenarios at `/design/scenarios/dump`.
    - Plain-text entries (noise, negatives, ideas) save in one action with zero decisions: an auto-growing IME-safe composer, ⌘/Ctrl+Enter to dump.
    - The reading view is a day-grouped, newest-first feed with cursor-based infinite scroll and a 6-line clamp.
-   - Deliberately storage-only in V1: no tags, no categories, no LLM; append-only. `DumpEntry.isProcessed` is reserved for a future LLM batch-processing flow (TBD).
+   - Deliberately storage-only in V1: no tags, no categories, no LLM processing; append-only. `DumpEntry.isProcessed` is reserved for a future LLM batch-processing flow (TBD).
 6. **Projects** — a goal plus an ordered path of steps (at most 50) that never expire. They have their own Projects page (`/kanban/projects`, a sidebar item and dock tab before Plan). See `design/specs/projects.md` and the Projects scenarios at `/design/scenarios/projects`.
    - Steps go onto the week one at a time, from the Projects page, the plan form's carry-over or Claude, and move across the board like any task.
    - A project whose steps are all done shows "All steps done" until the user archives it.
@@ -50,6 +50,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
    - It reads the planning guide and the week: plans, habits, projects with their paths, and the matrix's one-offs.
    - Once the user approves the list of changes, Claude creates or patches the plan, edits habits, and creates or patches projects, marking their steps done too.
    - It adds one-offs to the matrix, completes them or moves them between quadrants, never onto a week.
+   - Once the user asks and approves the exact text, Claude saves their words to the dump as one entry.
 
 ### Auth
 

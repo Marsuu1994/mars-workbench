@@ -8,7 +8,7 @@ exports[`tools/list > is Claude's contract: names, schemas and descriptions 1`] 
       "openWorldHint": false,
       "readOnlyHint": true,
     },
-    "description": "How planning works in Mars Workbench: the rules, the three kinds of work (habits, projects, one-offs), how to plan a week, how to start something new, how to change a project, how to keep one-offs, the review list to post before every write, and what each write changes. Call this before anything else in a conversation, and again if you no longer have it.",
+    "description": "How planning works in Mars Workbench: the rules, the three kinds of work (habits, projects, one-offs), how to plan a week, how to start something new, how to change a project, how to keep one-offs, how to save to the dump, the review list to post before every write, and what each write changes. Call this before anything else in a conversation, and again if you no longer have it.",
     "inputSchema": {
       "properties": {},
       "type": "object",
@@ -788,6 +788,32 @@ exports[`tools/list > is Claude's contract: names, schemas and descriptions 1`] 
     },
     "name": "update_one_off_tasks",
     "title": "Update one-off tasks",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+    },
+    "description": "If you haven't read get_planning_guide_before_everything in this conversation, or no longer have it, call it first. This writes data: call it only after you posted these exact changes as a review list and the user's latest message clearly approved it. Their request, however detailed, is not an approval. Save one entry to the user's dump, their page of plain-text notes in Mars Workbench — only when the user clearly says to put something in their dump. Pass their own words; if they spoke, turn the speech into text first. Show the user the exact text and wait for their yes, then save it, then reply that it is in their dump. An entry can't be edited or deleted once saved. Needs no get_planning_context.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "content": {
+          "description": "The entry as plain text, in the user's own words and language; the transcript if they spoke",
+          "maxLength": 10000,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "content",
+      ],
+      "type": "object",
+    },
+    "name": "create_dump_entry",
+    "title": "Create dump entry",
   },
 ]
 `;

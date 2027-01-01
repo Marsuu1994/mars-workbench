@@ -8,6 +8,7 @@ import {registerCreateProjectTool} from './tools/createProject';
 import {registerUpdateProjectTool} from './tools/updateProject';
 import {registerCreateOneOffTasksTool} from './tools/createOneOffTasks';
 import {registerUpdateOneOffTasksTool} from './tools/updateOneOffTasks';
+import {registerCreateDumpEntryTool} from './tools/createDumpEntry';
 
 /** Every tool the Mars Workbench MCP server exposes; the guide comes first. */
 export const registerTools = (server: McpServer) => {
@@ -20,4 +21,5 @@ export const registerTools = (server: McpServer) => {
   registerUpdateProjectTool(server);
   registerCreateOneOffTasksTool(server);
   registerUpdateOneOffTasksTool(server);
+  registerCreateDumpEntryTool(server);
 };
