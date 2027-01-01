@@ -1,3 +1,4 @@
+// Spec: design/specs/mcp.md
 /**
  * The MCP endpoint end to end, minus HTTP and OAuth: JSON-RPC requests go
  * straight to the route handler, acting as MCP_DEV_USER_ID (local development
@@ -5,10 +6,17 @@
  */
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {prisma} from '@/lib/prisma';
+import {MCP_SERVER_INSTRUCTIONS} from '@/mcp/prompts/serverInstructions';
 import {DUMP_ENTRY_MAX_LENGTH} from '@/utils/dump';
 import {PriorityQuadrant, TaskSize, TaskType} from '@/utils/enums';
-import {newHabit, newUserId} from '../../../../test/factories';
-import {MOMENTS, freezeTime} from '../../../../test/time';
+import {
+  createOneOff,
+  createProjectWithSteps,
+  createWeek,
+  newHabit,
+  newUserId,
+} from '../../../../test/factories';
+import {MOMENTS, NEXT_WEEK_KEY, freezeTime} from '../../../../test/time';
 import {POST} from './route';
 
 let userId: string;
@@ -76,19 +84,55 @@ describe('tools/list', () => {
     // A change here changes what Claude sees: update the snapshot on purpose
     expect(tools).toMatchSnapshot();
   });
+
+  // The server can't hold these limits, so what Claude is told is all there is
+  it('mcp:R1 mcp:R20 tells Claude to write only what the user approved', async () => {
+    const {body} = await sendRpc('tools/list', {});
+    const tools = body.result.tools as {
+      name: string;
+      description: string;
+      annotations: {readOnlyHint: boolean};
+    }[];
+    const writingTools = tools.filter(
+      ({annotations}) => !annotations.readOnlyHint,
+    );
+    expect(writingTools).toHaveLength(8);
+    for (const {name, description} of writingTools) {
+      expect(description, name).toMatch(
+        /only after you posted these exact changes .* clearly approved it/,
+      );
+    }
+    const result = await callTool('get_planning_guide_before_everything');
+    const {guide} = result.structuredContent!;
+    expect(guide).toMatch(/Never write without the user's approval/);
+
+    const dumpTool = tools.find(({name}) => name === 'create_dump_entry')!;
+    for (const text of [dumpTool.description, guide]) {
+      expect(text).toMatch(
+        /only when the user clearly says to put something in their dump/,
+      );
+      expect(text).toMatch(/exact text/);
+      expect(text).toMatch(/turn the speech into text first/);
+    }
+  });
 });
 
 describe('tools/call', () => {
-  it('reads the planning guide', async () => {
-    const result = await callTool('get_planning_guide_before_everything');
-    expect(result.isError).toBeUndefined();
-    expect(result.content[0].text.length).toBeGreaterThan(0);
-  });
+  it('mcp:J1 mcp:J1-1 mcp:J1-2 mcp:J1-3 mcp:J1-4 mcp:J1-5 mcp:J1-6 mcp:A1 mcp:A2 mcp:A3 mcp:A4 mcp:A5 mcp:A6 mcp:A7 mcp:RES-1 mcp:RES-1-1 mcp:RES-1-2 mcp:RES-1-3 plans a first week', async () => {
+    const guide = await callTool('get_planning_guide_before_everything');
+    expect(guide.structuredContent).toEqual({guide: MCP_SERVER_INSTRUCTIONS});
+    const before = await callTool('get_planning_context');
+    expect(before.structuredContent).toMatchObject({
+      activePlan: null,
+      lastPlan: null,
+    });
 
-  it('plans a week: project, plan, update, habit — then reads it back', async () => {
     const project = await callTool('create_project', {
       title: 'Spanish A2',
       steps: [{title: 'Unit 1', size: TaskSize.SMALL}],
+    });
+    expect(project.structuredContent).toMatchObject({
+      project: {title: 'Spanish A2', steps: [{title: 'Unit 1'}]},
     });
     const {projectId, steps} = project.structuredContent!.project as {
       projectId: string;
@@ -99,7 +143,12 @@ describe('tools/call', () => {
       newTemplates: [newHabit('Run', TaskType.DAILY)],
       addProjectStepIds: [steps[0].stepId],
     });
-    expect(created.isError).toBeUndefined();
+    expect(created.structuredContent).toMatchObject({
+      plan: {
+        templates: [{title: 'Run', type: TaskType.DAILY}],
+        projectSteps: [{title: 'Unit 1'}],
+      },
+    });
     const {planId, templates} = created.structuredContent!.plan as {
       planId: string;
       templates: {templateId: string}[];
@@ -109,34 +158,95 @@ describe('tools/call', () => {
       planId,
       description: 'Spanish week',
     });
-    expect(updated.isError).toBeUndefined();
+    expect(updated.structuredContent).toMatchObject({
+      plan: {
+        planId,
+        description: 'Spanish week',
+        templates: [{title: 'Run'}],
+      },
+    });
 
     const habit = await callTool('update_habit', {
       templateId: templates[0].templateId,
       title: 'Morning run',
     });
     expect(habit.structuredContent).toMatchObject({
-      habit: {title: 'Morning run'},
+      habit: {title: 'Morning run', size: TaskSize.SMALL},
     });
 
     const renamed = await callTool('update_project', {
       projectId,
       title: 'Spanish A2 course',
     });
-    expect(renamed.isError).toBeUndefined();
+    expect(renamed.structuredContent).toMatchObject({
+      project: {title: 'Spanish A2 course', steps: [{title: 'Unit 1'}]},
+    });
 
     const context = await callTool('get_planning_context');
     expect(context.structuredContent).toMatchObject({
-      activePlan: {planId, description: 'Spanish week'},
+      activePlan: {
+        planId,
+        description: 'Spanish week',
+        templates: [{title: 'Morning run'}],
+      },
       projects: [{projectId, title: 'Spanish A2 course'}],
     });
     expect(await prisma.plan.count({where: {userId}})).toBe(1);
   });
 
-  it('keeps one-offs: create a batch, read the matrix, mark one done', async () => {
+  it("mcp:J2 mcp:J2-1 mcp:J2-2 mcp:J2-3 plans the next week from last week's plan", async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Spanish A2', [
+      'Unit 1',
+    ]);
+    const passport = await createOneOff(userId, {title: 'Renew passport'});
+    const {plan: lastPlan} = await createWeek(userId, {
+      newTemplates: [newHabit('Run', TaskType.DAILY)],
+      addOneOffTaskIds: [passport.id],
+      addProjectStepIds: [steps[0].id],
+    });
+    freezeTime(MOMENTS.NEXT_MONDAY_NOON);
+
+    const guide = await callTool('get_planning_guide_before_everything');
+    expect(guide.structuredContent).toEqual({guide: MCP_SERVER_INSTRUCTIONS});
+    const before = await callTool('get_planning_context');
+    expect(before.structuredContent).toMatchObject({
+      activePlan: null,
+      lastPlan: {planId: lastPlan.planId},
+    });
+
+    const unfinished = {
+      oneOffTasks: [{title: 'Renew passport'}],
+      projectSteps: [{title: 'Unit 1'}],
+    };
+    const created = await callTool('create_plan', {
+      templates: [
+        {
+          templateId: lastPlan.templates[0].templateId,
+          type: TaskType.DAILY,
+          frequency: 1,
+        },
+      ],
+    });
+    expect(created.structuredContent).toMatchObject({
+      plan: {periodKey: NEXT_WEEK_KEY, ...unfinished},
+    });
+
+    const after = await callTool('get_planning_context');
+    expect(after.structuredContent).toMatchObject({
+      activePlan: {periodKey: NEXT_WEEK_KEY, ...unfinished},
+      lastPlan: null,
+    });
+  });
+
+  it('mcp:J3 mcp:J3-1 mcp:J3-2 mcp:J3-3 mcp:J3-4 mcp:A8 mcp:A9 keeps one-offs: create a batch, read the matrix, mark one done', async () => {
     await callTool('create_plan', {
       newTemplates: [newHabit('Run', TaskType.DAILY)],
     });
+    const guide = await callTool('get_planning_guide_before_everything');
+    expect(guide.structuredContent).toEqual({guide: MCP_SERVER_INSTRUCTIONS});
+    const before = await callTool('get_planning_context');
+    expect(before.structuredContent).toMatchObject({oneOffTasks: []});
+
     const created = await callTool('create_one_off_tasks', {
       tasks: [
         {
@@ -172,7 +282,7 @@ describe('tools/call', () => {
     });
   });
 
-  it('saves a dump entry as the user wrote it, trimmed, and returns it', async () => {
+  it('mcp:A10 mcp:RES-1 mcp:RES-1-5 saves a dump entry as the user wrote it, trimmed, and returns it', async () => {
     const result = await callTool('create_dump_entry', {
       content: '  想换个工作\n也许先改简历  ',
     });
@@ -197,17 +307,22 @@ describe('tools/call', () => {
     expect(await prisma.dumpEntry.count({where: {userId}})).toBe(0);
   });
 
-  it('answers a planning error with isError and the reason', async () => {
+  it('mcp:R3 answers a planning error with isError and the reason', async () => {
+    const planId = newUserId();
     const result = await callTool('update_plan', {
-      planId: newUserId(),
+      planId,
       description: 'Nothing to update',
     });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toMatch(/no active plan/i);
+    expect(result.content[0].text).toContain(planId);
   });
 
-  it('rejects arguments that fail the schema before any service runs', async () => {
-    const result = await callTool('create_project', {title: ''});
+  it('mcp:R2 rejects arguments that fail the schema before any service runs', async () => {
+    const result = await callTool('create_project', {
+      title: 'Spanish A2',
+      steps: [{title: 'Unit 1', size: TaskSize.SMALL}, {title: ''}],
+    });
     expect(result.isError).toBe(true);
     expect(await prisma.project.count({where: {userId}})).toBe(0);
   });

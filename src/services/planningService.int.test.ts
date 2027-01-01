@@ -1,7 +1,10 @@
+// Spec: design/specs/mcp.md
 import {beforeEach, describe, expect, it} from 'vitest';
 import {PlanStatus} from '@/generated/prisma/client';
+import {completeProjectSteps} from '@/lib/db/projects';
+import type {TaskItem} from '@/lib/db/tasks';
 import {prisma} from '@/lib/prisma';
-import {planPatchSchema} from '@/schemas';
+import {planPatchSchema, planSpecSchema} from '@/schemas';
 import {
   PlanMode,
   PriorityQuadrant,
@@ -14,7 +17,6 @@ import {
   createOneOff,
   createProjectWithSteps,
   createWeek,
-  finishStepsThisWeek,
   moveTasks,
   newHabit,
   newUserId,
@@ -22,13 +24,13 @@ import {
 import {MOMENTS, NEXT_WEEK_KEY, WEEK_KEY, freezeTime} from '../../test/time';
 import {completeMatrixTask, trackTaskThisWeek} from './matrixService';
 import {TemplateNotFoundError} from './planService';
+import {archiveProject} from './projectService';
 import {
   createPlanFromSpec,
   getPlanningContext,
   patchActivePlan,
   updateHabit,
 } from './planningService';
-import {planSpecSchema} from '@/schemas';
 
 let userId: string;
 
@@ -39,6 +41,19 @@ beforeEach(() => {
 
 const RUN = newHabit('Run', TaskType.DAILY, 2);
 const REVIEW = newHabit('Review', TaskType.WEEKLY, 2);
+
+/**
+ * Freezes the clock this many minutes past noon on Wednesday, for rows whose
+ * order is the order they were created in.
+ */
+const freezeMinute = (minute: number) =>
+  freezeTime(`2026-10-14T19:${String(minute).padStart(2, '0')}:00Z`);
+
+const readTask = (taskId: string) =>
+  prisma.task.findUniqueOrThrow({
+    where: {id: taskId},
+    select: {planId: true, status: true, instanceIndex: true},
+  });
 
 const countTasks = (where: {templateId?: string; status?: TaskStatus}) =>
   prisma.task.count({where: {userId, ...where}});
@@ -67,7 +82,7 @@ const createLastWeek = async () => {
 };
 
 describe('getPlanningContext', () => {
-  it("describes a new user's week", async () => {
+  it("mcp:ST-1 mcp:CTX-1 mcp:CTX-1-1 describes a new user's week", async () => {
     expect(await getPlanningContext(userId)).toEqual({
       today: '2026-10-14',
       weekday: 'Wednesday',
@@ -82,7 +97,7 @@ describe('getPlanningContext', () => {
     });
   });
 
-  it("reports last week's progress and what waits to carry over", async () => {
+  it("mcp:ST-2 mcp:CTX-3 mcp:CTX-3-3 mcp:CTX-4 mcp:CTX-4-3 reports last week's progress and what waits to carry over", async () => {
     const {lastPlan, passport, steps} = await createLastWeek();
     const context = await getPlanningContext(userId);
 
@@ -108,19 +123,22 @@ describe('getPlanningContext', () => {
     ]);
   });
 
-  it('lists the unfinished one-offs in matrix order, each with its week', async () => {
+  it('mcp:CTX-1 mcp:CTX-1-5 mcp:CTX-4 mcp:CTX-4-1 mcp:CTX-4-2 lists the unfinished one-offs in matrix order, each with its week', async () => {
     const garage = await createOneOff(userId, {
       title: 'Clean the garage',
       quadrant: PriorityQuadrant.MAYBE_LATER,
       size: TaskSize.MEDIUM,
     });
+    freezeMinute(1);
     const dentist = await createOneOff(userId, {title: 'Book dentist'});
+    freezeMinute(2);
     const taxes = await createOneOff(userId, {title: 'File tax extension'});
+    const rent = await createOneOff(userId, {title: 'Pay rent'});
     const passport = await createOneOff(userId, {
       title: 'Renew passport',
       quadrant: PriorityQuadrant.SCHEDULE,
     });
-    const {plan} = await createWeek(userId, {newTemplates: [RUN]});
+    await createWeek(userId, {newTemplates: [RUN]});
     await trackTaskThisWeek(userId, dentist.id, TaskStatus.TODO);
     await completeMatrixTask(userId, taxes.id);
 
@@ -137,19 +155,155 @@ describe('getPlanningContext', () => {
         state: 'THIS_WEEK',
         createdOn: '2026-10-14',
       },
+      expect.objectContaining({taskId: rent.id, state: 'UNTRACKED'}),
       expect.objectContaining({taskId: passport.id, state: 'UNTRACKED'}),
       expect.objectContaining({taskId: garage.id, state: 'UNTRACKED'}),
     ]);
-    // The plan lists its one-offs, done ones included: the completed one
-    // joined it. Created at one frozen instant, so their order is the DB's
-    expect(context.activePlan?.planId).toBe(plan.planId);
-    expect(
-      context.activePlan?.oneOffTasks
-        .map(({title, status}) => [title, status])
-        .sort(),
-    ).toEqual([
-      ['Book dentist', TaskStatus.TODO],
-      ['File tax extension', TaskStatus.DONE],
+  });
+
+  it('mcp:CTX-1 mcp:CTX-1-2 mcp:CTX-1-3 mcp:CTX-1-4 lists the habits and the projects, newest first', async () => {
+    const {plan} = await createWeek(userId, {newTemplates: [RUN]});
+    freezeMinute(1);
+    await patch({planId: plan.planId, newTemplates: [REVIEW]});
+    await patch({
+      planId: plan.planId,
+      removeTemplateIds: [await getTemplateId('Run')],
+    });
+    for (const [index, title] of ['Course', 'Book', 'Old', 'Older'].entries()) {
+      freezeMinute(index + 2);
+      const {id, steps} = await createProjectWithSteps(
+        userId,
+        title,
+        ['Part 1', 'Part 2'],
+        `Finish ${title}`,
+      );
+      await completeStep(steps[0]);
+      if (title.startsWith('Old')) await archiveProject(userId, id);
+    }
+
+    const {templates, projects, archivedProjects} =
+      await getPlanningContext(userId);
+    // Run is on no plan any more, and is still the user's habit
+    expect(templates).toEqual([
+      {
+        templateId: await getTemplateId('Review'),
+        title: 'Review',
+        description: REVIEW.description,
+        size: TaskSize.SMALL,
+        points: 2,
+      },
+      expect.objectContaining({title: 'Run'}),
+    ]);
+    expect(projects).toMatchObject(
+      ['Book', 'Course'].map(title => ({
+        title,
+        goal: `Finish ${title}`,
+        doneCount: 1,
+        stepCount: 2,
+        steps: [
+          {title: 'Part 1', stepNumber: 1},
+          {title: 'Part 2', stepNumber: 2},
+        ],
+      })),
+    );
+    expect(archivedProjects).toEqual(
+      ['Older', 'Old'].map(title => ({
+        projectId: expect.any(String),
+        title,
+        goal: `Finish ${title}`,
+        doneCount: 1,
+        stepCount: 2,
+      })),
+    );
+  });
+
+  it("mcp:ST-3 mcp:CTX-2 mcp:CTX-2-1 mcp:CTX-2-2 mcp:CTX-2-3 mcp:CTX-2-4 mcp:CTX-2-5 describes this week's plan and its progress", async () => {
+    const book = await createProjectWithSteps(userId, 'Book', ['Ch 1', 'Ch 2']);
+    freezeMinute(1);
+    const course = await createProjectWithSteps(userId, 'Course', [
+      'Unit 1',
+      'Unit 2',
+    ]);
+    const passport = await createOneOff(userId, {title: 'Renew passport'});
+    freezeMinute(2);
+    const taxes = await createOneOff(userId, {title: 'File tax extension'});
+    const {plan} = await createWeek(userId, {
+      description: 'Deep work week',
+      mode: PlanMode.EXTREME,
+      newTemplates: [RUN, REVIEW],
+      addOneOffTaskIds: [taxes.id, passport.id],
+      addProjectStepIds: [...course.steps, ...book.steps].map(({id}) => id),
+    });
+    const [firstRun] = await prisma.task.findMany({
+      where: {userId, templateId: await getTemplateId('Run')},
+    });
+    await moveTasks(userId, [
+      [firstRun.id, TaskStatus.DONE],
+      [taxes.id, TaskStatus.DONE],
+      [course.steps[0].id, TaskStatus.DONE],
+      [book.steps[1].id, TaskStatus.TODO],
+    ]);
+    // Wednesday's second run expires, and Thursday gets two more
+    freezeTime(MOMENTS.THURSDAY_NOON);
+
+    const {activePlan, lastPlan} = await getPlanningContext(userId);
+    expect(lastPlan).toBeNull();
+    expect(activePlan).toMatchObject({
+      planId: plan.planId,
+      description: 'Deep work week',
+      mode: PlanMode.EXTREME,
+      oneOffTasks: [
+        {title: 'Renew passport', status: TaskStatus.TODO},
+        {title: 'File tax extension', status: TaskStatus.DONE},
+      ],
+      projectSteps: [
+        {title: 'Unit 1', status: TaskStatus.DONE},
+        {title: 'Unit 2', status: TaskStatus.BACKLOG},
+        {title: 'Ch 1', status: TaskStatus.BACKLOG},
+        {title: 'Ch 2', status: TaskStatus.TODO},
+      ],
+      overall: {completed: 1, expired: 1, total: 6},
+    });
+    expect(activePlan?.templates).toHaveLength(2);
+    expect(activePlan?.templates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          title: 'Run',
+          type: TaskType.DAILY,
+          frequency: 2,
+          completed: 1,
+          expired: 1,
+          total: 4,
+        }),
+        expect.objectContaining({
+          title: 'Review',
+          type: TaskType.WEEKLY,
+          frequency: 2,
+          completed: 0,
+          expired: 0,
+          total: 2,
+        }),
+      ]),
+    );
+  });
+
+  it('mcp:CTX-3 mcp:CTX-3-1 mcp:CTX-3-2 mcp:CTX-3-4 says where each step sits on the weeks', async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Course', [
+      'Unit 1',
+      'Unit 2',
+      'Unit 3',
+    ]);
+    await createWeek(userId, {
+      addProjectStepIds: [steps[0].id, steps[1].id],
+    });
+    await moveTasks(userId, [[steps[0].id, TaskStatus.DONE]]);
+    freezeTime(MOMENTS.THURSDAY_NOON);
+
+    const {projects} = await getPlanningContext(userId);
+    expect(projects[0].steps).toMatchObject([
+      {state: 'DONE', doneOn: '2026-10-14'},
+      {state: 'THIS_WEEK', doneOn: null},
+      {state: 'UPCOMING', doneOn: null},
     ]);
   });
 });
@@ -175,20 +329,56 @@ describe('createPlanFromSpec', () => {
     ]);
   });
 
-  it('refuses a second plan for the same week', async () => {
+  it('mcp:NEW-1 mcp:NEW-2 runs the habits the call names, in Normal mode unless told', async () => {
+    const {lastPlan} = await createLastWeek();
+    expect(lastPlan).toMatchObject({mode: PlanMode.NORMAL, description: null});
+
+    const {plan} = await createWeek(userId, {
+      description: 'Deep work week',
+      mode: PlanMode.EXTREME,
+      templates: [
+        {
+          templateId: await getTemplateId('Run'),
+          type: TaskType.WEEKLY,
+          frequency: 3,
+        },
+      ],
+      newTemplates: [newHabit('Stretch', TaskType.DAILY, 2)],
+    });
+    expect(plan).toMatchObject({
+      description: 'Deep work week',
+      mode: PlanMode.EXTREME,
+    });
+    expect(
+      plan.templates
+        .map(({title, type, frequency}) => [title, type, frequency])
+        .sort(),
+    ).toEqual([
+      ['Run', TaskType.WEEKLY, 3],
+      ['Stretch', TaskType.DAILY, 2],
+    ]);
+    const {templates} = await getPlanningContext(userId);
+    expect(templates.map(({title}) => title).sort()).toEqual([
+      'Review',
+      'Run',
+      'Stretch',
+    ]);
+  });
+
+  it('mcp:R7 refuses a second plan for the same week', async () => {
     const {plan} = await createWeek(userId, {newTemplates: [RUN]});
     await expect(createWeek(userId, {newTemplates: [REVIEW]})).rejects.toThrow(
       PLANNING_ERROR.ACTIVE_PLAN_EXISTS(plan.planId),
     );
   });
 
-  it('refuses an empty plan', async () => {
+  it('mcp:R8 refuses an empty plan', async () => {
     await expect(createWeek(userId, {})).rejects.toThrow(
       PLANNING_ERROR.EMPTY_PLAN,
     );
   });
 
-  it("refuses another user's template and writes nothing", async () => {
+  it("mcp:R2 refuses another user's template and writes nothing", async () => {
     const otherUserId = newUserId();
     const {plan: otherPlan} = await createWeek(otherUserId, {
       newTemplates: [RUN],
@@ -198,22 +388,48 @@ describe('createPlanFromSpec', () => {
     await expect(
       createWeek(userId, {
         templates: [{templateId, type: TaskType.DAILY, frequency: 1}],
+        newTemplates: [REVIEW],
       }),
     ).rejects.toBeInstanceOf(TemplateNotFoundError);
     expect(await prisma.plan.count({where: {userId}})).toBe(0);
+    expect(await prisma.taskTemplate.count({where: {userId}})).toBe(0);
   });
 
-  it('refuses a step that is done or already on a week', async () => {
-    const {steps} = await createProjectWithSteps(userId, 'Course', ['Unit 1']);
-    const [step] = steps;
-    await finishStepsThisWeek(userId, [step.id]);
-    freezeTime(MOMENTS.NEXT_MONDAY_NOON);
+  it('mcp:R12 mcp:R12-1 adds only upcoming steps: none done, left on last week, or in an archived project', async () => {
+    const {steps} = await createLastWeek();
+    const course = await createProjectWithSteps(userId, 'Spanish', ['Unit 1']);
+    await completeStep(course.steps[0]);
+    const archived = await createProjectWithSteps(userId, 'Old', ['Part 1']);
+    await archiveProject(userId, archived.id);
+    const notUpcomingIds = [
+      steps[0].id,
+      course.steps[0].id,
+      archived.steps[0].id,
+    ];
+
     await expect(
-      createWeek(userId, {newTemplates: [RUN], addProjectStepIds: [step.id]}),
-    ).rejects.toThrow(PLANNING_ERROR.PROJECT_STEPS_NOT_UPCOMING([step.id]));
+      createWeek(userId, {
+        newTemplates: [RUN],
+        addProjectStepIds: [...notUpcomingIds, steps[1].id],
+      }),
+    ).rejects.toThrow(
+      PLANNING_ERROR.PROJECT_STEPS_NOT_UPCOMING(notUpcomingIds),
+    );
   });
 
-  it("carries over last week's unfinished one-offs and steps by default", async () => {
+  it('mcp:NEW-5 mcp:R6 mcp:R6-2 puts an upcoming step in the backlog, and creates no project', async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Course', ['Unit 1']);
+    const {plan} = await createWeek(userId, {addProjectStepIds: [steps[0].id]});
+    expect(await readTask(steps[0].id)).toMatchObject({
+      planId: plan.planId,
+      status: TaskStatus.BACKLOG,
+    });
+
+    await patch({planId: plan.planId, newTemplates: [RUN]});
+    expect(await prisma.project.count({where: {userId}})).toBe(1);
+  });
+
+  it("mcp:NEW-3 mcp:NEW-3-1 mcp:NEW-6 carries over last week's unfinished one-offs and steps by default", async () => {
     const {lastPlan, passport, steps} = await createLastWeek();
     const {plan} = await createWeek(userId, {
       templates: [{...RUN, templateId: await getTemplateId('Run')}],
@@ -226,9 +442,10 @@ describe('createPlanFromSpec', () => {
       where: {id: lastPlan.planId},
     });
     expect(closedPlan.status).toBe(PlanStatus.COMPLETED);
+    expect((await getPlanningContext(userId)).lastPlan).toBeNull();
   });
 
-  it('returns what it does not carry: one-offs to the matrix, steps to their project', async () => {
+  it('mcp:NEW-3 mcp:NEW-3-2 returns what it does not carry: one-offs to the matrix, steps to their project', async () => {
     const {passport, steps} = await createLastWeek();
     await createWeek(userId, {
       newTemplates: [newHabit('Stretch', TaskType.DAILY)],
@@ -238,16 +455,39 @@ describe('createPlanFromSpec', () => {
 
     // Off any week, back in the backlog of the matrix and the project
     for (const taskId of [passport.id, steps[0].id]) {
-      expect(
-        await prisma.task.findUniqueOrThrow({
-          where: {id: taskId},
-          select: {planId: true, status: true},
-        }),
-      ).toEqual({planId: null, status: TaskStatus.BACKLOG});
+      expect(await readTask(taskId)).toMatchObject({
+        planId: null,
+        status: TaskStatus.BACKLOG,
+      });
     }
   });
 
-  it("puts untracked one-offs on the new week, in the user's to-do", async () => {
+  it('mcp:NEW-3 mcp:NEW-3-1 mcp:NEW-3-2 carries the one-offs it is told to, and every step when told nothing of them', async () => {
+    freezeTime(MOMENTS.MONDAY_NOON);
+    const passport = await createOneOff(userId, {title: 'Renew passport'});
+    const dentist = await createOneOff(userId, {title: 'Book dentist'});
+    const {steps} = await createProjectWithSteps(userId, 'Course', [
+      'Unit 1',
+      'Unit 2',
+    ]);
+    await createWeek(userId, {
+      addOneOffTaskIds: [passport.id, dentist.id],
+      addProjectStepIds: steps.map(({id}) => id),
+    });
+    freezeTime(MOMENTS.NEXT_MONDAY_NOON);
+
+    const {plan} = await createWeek(userId, {
+      carryOverOneOffTaskIds: [dentist.id],
+    });
+    expect(plan.oneOffTasks.map(({title}) => title)).toEqual(['Book dentist']);
+    expect(plan.projectSteps.map(({title}) => title)).toEqual([
+      'Unit 1',
+      'Unit 2',
+    ]);
+    expect(await readTask(passport.id)).toMatchObject({planId: null});
+  });
+
+  it("mcp:NEW-4 puts untracked one-offs on the new week, in the user's to-do", async () => {
     const {passport} = await createLastWeek();
     const dentist = await createOneOff(userId, {title: 'Book dentist'});
     const {plan} = await createWeek(userId, {addOneOffTaskIds: [dentist.id]});
@@ -262,7 +502,7 @@ describe('createPlanFromSpec', () => {
     );
   });
 
-  it("refuses to add a one-off that isn't untracked, or one listed twice", async () => {
+  it("mcp:R2 mcp:R11 mcp:R11-1 mcp:R13 refuses to add a one-off that isn't untracked, or one listed twice", async () => {
     const {passport} = await createLastWeek();
     const dentist = await createOneOff(userId, {title: 'Book dentist'});
     await expect(
@@ -281,21 +521,47 @@ describe('createPlanFromSpec', () => {
     ).toBe(0);
   });
 
-  it("refuses to carry a one-off that wasn't on last week", async () => {
-    await createLastWeek();
+  it("mcp:R11 mcp:R11-2 mcp:R12 mcp:R12-2 carries over only last week's unfinished one-offs and steps", async () => {
+    const {passport, steps} = await createLastWeek();
     const loose = await createOneOff(userId, {title: 'Loose end'});
+    await completeMatrixTask(userId, passport.id);
     await expect(
       createWeek(userId, {
         newTemplates: [RUN],
-        carryOverOneOffTaskIds: [loose.id],
+        carryOverOneOffTaskIds: [loose.id, passport.id],
       }),
     ).rejects.toThrow(
-      PLANNING_ERROR.ONE_OFF_TASKS_NOT_IN_LAST_PLAN([loose.id]),
+      PLANNING_ERROR.ONE_OFF_TASKS_NOT_IN_LAST_PLAN([loose.id, passport.id]),
+    );
+
+    await completeStep(steps[0]);
+    const stepIds = steps.map(({id}) => id);
+    await expect(
+      createWeek(userId, {
+        newTemplates: [RUN],
+        carryOverProjectStepIds: stepIds,
+      }),
+    ).rejects.toThrow(PLANNING_ERROR.PROJECT_STEPS_NOT_IN_LAST_PLAN(stepIds));
+  });
+
+  it('mcp:R13 refuses a step named twice, to carry over or to add', async () => {
+    const {steps} = await createLastWeek();
+    const [lastWeekStep, upcomingStep] = steps;
+    await expect(
+      createWeek(userId, {
+        carryOverProjectStepIds: [lastWeekStep.id, lastWeekStep.id],
+        addProjectStepIds: [upcomingStep.id, upcomingStep.id],
+      }),
+    ).rejects.toThrow(
+      PLANNING_ERROR.PROJECT_STEPS_LISTED_TWICE([
+        lastWeekStep.id,
+        upcomingStep.id,
+      ]),
     );
   });
 
-  it('refuses a template listed twice', async () => {
-    const {lastPlan} = await createLastWeek();
+  it('mcp:R10 mcp:R10-3 refuses a template listed twice', async () => {
+    await createLastWeek();
     const [{templateId}] = (await getPlanningContext(userId)).templates;
     await expect(
       createPlanFromSpec(
@@ -308,9 +574,12 @@ describe('createPlanFromSpec', () => {
         }),
       ),
     ).rejects.toThrow(PLANNING_ERROR.TEMPLATES_LISTED_TWICE([templateId]));
-    expect(lastPlan.planId).toBeDefined();
   });
 });
+
+/** Marks a step done where it sits, on a week or on none. */
+const completeStep = ({id, projectId}: TaskItem) =>
+  completeProjectSteps(userId, projectId!, [id], null);
 
 /** The id of the user's template with this title. */
 const getTemplateId = async (title: string) =>
@@ -322,7 +591,7 @@ const getTemplateId = async (title: string) =>
   ).id;
 
 describe('patchActivePlan', () => {
-  it('removing a habit deletes its unfinished instances and keeps done ones', async () => {
+  it('mcp:PLAN-3 mcp:PLAN-3-4 mcp:RES-2 mcp:RES-2-1 removing a habit deletes its unfinished instances and keeps done ones', async () => {
     const {plan} = await createWeek(userId, {newTemplates: [RUN, REVIEW]});
     const reviewId = await getTemplateId('Review');
     const [firstReview] = await prisma.task.findMany({
@@ -342,7 +611,7 @@ describe('patchActivePlan', () => {
     ).toBe(1);
   });
 
-  it('a new frequency regenerates the unfinished instances', async () => {
+  it('mcp:PLAN-3 mcp:PLAN-3-3 mcp:RES-2 mcp:RES-2-1 a new frequency or type regenerates the unfinished instances', async () => {
     const {plan} = await createWeek(userId, {newTemplates: [REVIEW]});
     const reviewId = await getTemplateId('Review');
     const [firstReview] = await prisma.task.findMany({
@@ -369,14 +638,23 @@ describe('patchActivePlan', () => {
       {instanceIndex: 1, status: TaskStatus.BACKLOG},
       {instanceIndex: 2, status: TaskStatus.BACKLOG},
     ]);
+
+    const {plan: daily} = await patch({
+      planId: plan.planId,
+      updateTemplates: [{templateId: reviewId, type: TaskType.DAILY}],
+    });
+    expect(daily.templates[0]).toMatchObject({
+      type: TaskType.DAILY,
+      frequency: 3,
+    });
   });
 
-  it('adds a new habit and an existing one in the same patch', async () => {
+  it('mcp:PLAN-3 mcp:PLAN-3-1 mcp:PLAN-3-2 mcp:RES-2 mcp:RES-2-1 adds a new habit and an existing one in the same patch', async () => {
     const {plan} = await createWeek(userId, {newTemplates: [RUN, REVIEW]});
     const reviewId = await getTemplateId('Review');
     await patch({planId: plan.planId, removeTemplateIds: [reviewId]});
 
-    const {changes} = await patch({
+    const {changes, plan: patched} = await patch({
       planId: plan.planId,
       addTemplates: [
         {templateId: reviewId, type: TaskType.WEEKLY, frequency: 1},
@@ -387,9 +665,16 @@ describe('patchActivePlan', () => {
       'Review',
       'Stretch',
     ]);
+    expect(patched.templates.map(({title}) => title).sort()).toEqual([
+      'Review',
+      'Run',
+      'Stretch',
+    ]);
+    const {templates} = await getPlanningContext(userId);
+    expect(templates.map(({title}) => title)).toContain('Stretch');
   });
 
-  it('rejects the whole patch when a template is already on the plan', async () => {
+  it('mcp:R2 mcp:R10 mcp:R10-1 rejects the whole patch when a template is already on the plan', async () => {
     const {plan} = await createWeek(userId, {newTemplates: [RUN]});
     const runId = await getTemplateId('Run');
     await expect(
@@ -405,7 +690,30 @@ describe('patchActivePlan', () => {
     expect(unchanged.description).toBeNull();
   });
 
-  it("refuses last week's plan id after the week rolled over", async () => {
+  it('mcp:R10 mcp:R10-2 mcp:R10-3 refuses a habit the plan does not run, or one named twice', async () => {
+    const {plan} = await createWeek(userId, {newTemplates: [RUN, REVIEW]});
+    const reviewId = await getTemplateId('Review');
+    await patch({planId: plan.planId, removeTemplateIds: [reviewId]});
+    const runId = await getTemplateId('Run');
+
+    for (const change of [
+      {updateTemplates: [{templateId: reviewId, frequency: 3}]},
+      {removeTemplateIds: [reviewId]},
+    ]) {
+      await expect(patch({planId: plan.planId, ...change})).rejects.toThrow(
+        PLANNING_ERROR.TEMPLATES_NOT_IN_PLAN([reviewId]),
+      );
+    }
+    await expect(
+      patch({
+        planId: plan.planId,
+        updateTemplates: [{templateId: runId, frequency: 3}],
+        removeTemplateIds: [runId],
+      }),
+    ).rejects.toThrow(PLANNING_ERROR.TEMPLATES_LISTED_TWICE([runId]));
+  });
+
+  it("mcp:R9 refuses last week's plan id after the week rolled over", async () => {
     const {lastPlan} = await createLastWeek();
     await expect(
       patch({planId: lastPlan.planId, description: 'Too late'}),
@@ -419,7 +727,7 @@ describe('patchActivePlan', () => {
     );
   });
 
-  it('sends one-offs back to the matrix and moves steps on and off the week', async () => {
+  it('mcp:PLAN-4 mcp:PLAN-5 mcp:RES-2 mcp:RES-2-1 sends one-offs back to the matrix and moves steps on and off the week', async () => {
     const {steps} = await createProjectWithSteps(userId, 'Course', [
       'Unit 1',
       'Unit 2',
@@ -430,6 +738,7 @@ describe('patchActivePlan', () => {
       addProjectStepIds: [steps[0].id],
     });
     await trackTaskThisWeek(userId, passport.id, TaskStatus.TODO);
+    await moveTasks(userId, [[steps[0].id, TaskStatus.TODO]]);
 
     const {changes, plan: patched} = await patch({
       planId: plan.planId,
@@ -443,12 +752,21 @@ describe('patchActivePlan', () => {
       addedProjectSteps: [{id: steps[1].id, title: 'Unit 2'}],
     });
     expect(patched.oneOffTasks).toEqual([]);
-    expect(patched.projectSteps.map(({stepId}) => stepId)).toEqual([
-      steps[1].id,
+    expect(patched.projectSteps).toMatchObject([
+      {stepId: steps[1].id, status: TaskStatus.BACKLOG},
     ]);
+    expect(await readTask(passport.id)).toMatchObject({
+      planId: null,
+      status: TaskStatus.BACKLOG,
+    });
+    expect(await readTask(steps[0].id)).toEqual({
+      planId: null,
+      status: TaskStatus.BACKLOG,
+      instanceIndex: 1,
+    });
   });
 
-  it("puts untracked one-offs in the user's to-do while sending others back", async () => {
+  it("mcp:PLAN-4 mcp:RES-2 mcp:RES-2-1 puts untracked one-offs in the user's to-do while sending others back", async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const dentist = await createOneOff(userId, {title: 'Book dentist'});
     const {plan} = await createWeek(userId, {
@@ -470,7 +788,7 @@ describe('patchActivePlan', () => {
     ]);
   });
 
-  it('refuses to add a one-off that is already on the week or done', async () => {
+  it('mcp:R11 mcp:R11-1 refuses to add a one-off that is already on the week or done', async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const taxes = await createOneOff(userId, {title: 'File tax extension'});
     const {plan} = await createWeek(userId, {
@@ -486,30 +804,135 @@ describe('patchActivePlan', () => {
     );
   });
 
-  it("refuses a one-off that isn't on the plan", async () => {
-    const {plan} = await createWeek(userId, {newTemplates: [RUN]});
+  it("mcp:R11 mcp:R11-3 mcp:R12 mcp:R12-3 takes off only this plan's unfinished one-offs and steps", async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Course', [
+      'Unit 1',
+      'Unit 2',
+    ]);
     const loose = await createOneOff(userId, {title: 'Loose end'});
+    const taxes = await createOneOff(userId, {title: 'File tax extension'});
+    const {plan} = await createWeek(userId, {
+      addOneOffTaskIds: [taxes.id],
+      addProjectStepIds: [steps[0].id],
+    });
+    await moveTasks(userId, [
+      [taxes.id, TaskStatus.DONE],
+      [steps[0].id, TaskStatus.DONE],
+    ]);
+
+    const oneOffIds = [loose.id, taxes.id];
     await expect(
-      patch({planId: plan.planId, removeOneOffTaskIds: [loose.id]}),
-    ).rejects.toThrow(PLANNING_ERROR.ONE_OFF_TASKS_NOT_IN_PLAN([loose.id]));
+      patch({planId: plan.planId, removeOneOffTaskIds: oneOffIds}),
+    ).rejects.toThrow(PLANNING_ERROR.ONE_OFF_TASKS_NOT_IN_PLAN(oneOffIds));
+    const stepIds = steps.map(({id}) => id);
+    await expect(
+      patch({planId: plan.planId, removeProjectStepIds: stepIds}),
+    ).rejects.toThrow(PLANNING_ERROR.PROJECT_STEPS_NOT_IN_PLAN(stepIds));
   });
 
-  it('changes the description and mode alone', async () => {
-    const {plan} = await createWeek(userId, {newTemplates: [RUN]});
-    const {plan: patched} = await patch({
+  it('mcp:R12 mcp:R12-1 mcp:R13 adds only upcoming steps, and takes each step once', async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Course', [
+      'Unit 1',
+      'Unit 2',
+    ]);
+    const [weekStep, upcomingStep] = steps;
+    const {plan} = await createWeek(userId, {
+      addProjectStepIds: [weekStep.id],
+    });
+
+    await expect(
+      patch({
+        planId: plan.planId,
+        addProjectStepIds: [weekStep.id, upcomingStep.id, upcomingStep.id],
+        removeProjectStepIds: [weekStep.id],
+      }),
+    ).rejects.toThrow(
+      PLANNING_ERROR.PATCH_REJECTED([
+        PLANNING_ERROR.PROJECT_STEPS_LISTED_TWICE([
+          upcomingStep.id,
+          weekStep.id,
+        ]),
+        PLANNING_ERROR.PROJECT_STEPS_NOT_UPCOMING([weekStep.id]),
+      ]),
+    );
+  });
+
+  it('mcp:PLAN-1 mcp:PLAN-2 changes the description and mode alone', async () => {
+    const {steps} = await createProjectWithSteps(userId, 'Course', ['Unit 1']);
+    const passport = await createOneOff(userId, {title: 'Renew passport'});
+    const {plan} = await createWeek(userId, {
+      newTemplates: [RUN],
+      addOneOffTaskIds: [passport.id],
+      addProjectStepIds: [steps[0].id],
+    });
+
+    const {plan: described} = await patch({
       planId: plan.planId,
       description: 'Deep work week',
+    });
+    expect(described).toEqual({...plan, description: 'Deep work week'});
+    const {plan: extreme} = await patch({
+      planId: plan.planId,
       mode: PlanMode.EXTREME,
     });
-    expect(patched).toMatchObject({
-      description: 'Deep work week',
-      mode: PlanMode.EXTREME,
+    expect(extreme).toEqual({...described, mode: PlanMode.EXTREME});
+    const {plan: cleared} = await patch({
+      planId: plan.planId,
+      description: '',
     });
+    expect(cleared).toEqual({...extreme, description: null});
+  });
+});
+
+describe('whose data a call touches', () => {
+  it("mcp:R5 refuses everything of another user's, and reads none of it", async () => {
+    const otherUserId = newUserId();
+    const {steps} = await createProjectWithSteps(otherUserId, 'Course', [
+      'Unit 1',
+    ]);
+    const passport = await createOneOff(otherUserId, {title: 'Renew passport'});
+    const {plan: theirPlan} = await createWeek(otherUserId, {
+      newTemplates: [RUN],
+    });
+    const [{templateId}] = theirPlan.templates;
+    const {plan} = await createWeek(userId, {newTemplates: [REVIEW]});
+    const {planId} = plan;
+
+    await expect(
+      patch({planId: theirPlan.planId, description: 'Mine now'}),
+    ).rejects.toThrow(PLANNING_ERROR.NOT_ACTIVE_PLAN(theirPlan.planId, planId));
+    await expect(
+      updateHabit(userId, {templateId, title: 'Mine now'}),
+    ).rejects.toBeInstanceOf(TemplateNotFoundError);
+    await expect(
+      patch({
+        planId,
+        addTemplates: [{templateId, type: TaskType.DAILY, frequency: 1}],
+      }),
+    ).rejects.toBeInstanceOf(TemplateNotFoundError);
+    await expect(
+      patch({planId, addOneOffTaskIds: [passport.id]}),
+    ).rejects.toThrow(
+      PLANNING_ERROR.ONE_OFF_TASKS_NOT_UNTRACKED([passport.id]),
+    );
+    await expect(
+      patch({planId, addProjectStepIds: [steps[0].id]}),
+    ).rejects.toThrow(PLANNING_ERROR.PROJECT_STEPS_NOT_UPCOMING([steps[0].id]));
+
+    expect(await getPlanningContext(userId)).toMatchObject({
+      activePlan: plan,
+      templates: [{title: 'Review'}],
+      projects: [],
+      oneOffTasks: [],
+    });
+    expect((await getPlanningContext(otherUserId)).activePlan).toEqual(
+      theirPlan,
+    );
   });
 });
 
 describe('updateHabit', () => {
-  it('renames a habit; instances generated from now on use it', async () => {
+  it('mcp:HAB-1 mcp:HAB-2 renames a habit; instances generated from now on use it', async () => {
     await createWeek(userId, {newTemplates: [RUN]});
     const runId = await getTemplateId('Run');
     const {habit} = await updateHabit(userId, {
@@ -517,15 +940,26 @@ describe('updateHabit', () => {
       title: 'Morning run',
       size: TaskSize.MEDIUM,
     });
-    expect(habit).toMatchObject({title: 'Morning run', points: 3});
+    expect(habit).toEqual({
+      templateId: runId,
+      title: 'Morning run',
+      description: RUN.description,
+      size: TaskSize.MEDIUM,
+      points: 3,
+    });
 
     freezeTime(MOMENTS.THURSDAY_NOON);
     await getPlanningContext(userId);
-    const thursdayRuns = await prisma.task.findMany({
-      where: {userId, forDate: new Date('2026-10-15')},
-      select: {title: true, points: true},
-    });
-    expect(thursdayRuns).toEqual([
+    const readRuns = (day: string) =>
+      prisma.task.findMany({
+        where: {userId, forDate: new Date(day)},
+        select: {title: true, points: true},
+      });
+    expect(await readRuns('2026-10-14')).toEqual([
+      {title: 'Run', points: 2},
+      {title: 'Run', points: 2},
+    ]);
+    expect(await readRuns('2026-10-15')).toEqual([
       {title: 'Morning run', points: 3},
       {title: 'Morning run', points: 3},
     ]);
