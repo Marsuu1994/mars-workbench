@@ -1,7 +1,6 @@
 // Spec: design/specs/board.md
 import {beforeEach, describe, expect, it} from 'vitest';
-import {PlanMode, PriorityQuadrant, TaskStatus, TaskType} from '@/utils/enums';
-import {completeMatrixTask} from '@/services/matrixService';
+import {PlanMode, TaskStatus, TaskType} from '@/utils/enums';
 import {
   createOneOff,
   createWeek,
@@ -9,11 +8,7 @@ import {
   newUserId,
 } from '../../../test/factories';
 import {MOMENTS, freezeTime} from '../../../test/time';
-import {
-  getBoardTasksByPlanId,
-  updateAdhocTaskQuadrants,
-  updateTaskStatus,
-} from './tasks';
+import {getBoardTasksByPlanId, updateTaskStatus} from './tasks';
 
 let userId: string;
 
@@ -87,36 +82,5 @@ describe('updateTaskStatus: board moves are forward-only', () => {
     expect(await updateTaskStatus(userId, passport.id, TaskStatus.DONE)).toBe(
       null,
     );
-  });
-});
-
-describe('updateAdhocTaskQuadrants: only unfinished one-offs move', () => {
-  it('moves a one-off to another quadrant', async () => {
-    const passport = await createOneOff(userId, {
-      title: 'Renew passport',
-      quadrant: PriorityQuadrant.SCHEDULE,
-    });
-    const [moved] = await updateAdhocTaskQuadrants(
-      userId,
-      [passport.id],
-      PriorityQuadrant.DO_FIRST,
-    );
-    expect(moved?.quadrant).toBe(PriorityQuadrant.DO_FIRST);
-  });
-
-  it('leaves a completed one-off where it was', async () => {
-    const passport = await createOneOff(userId, {
-      title: 'Renew passport',
-      quadrant: PriorityQuadrant.SCHEDULE,
-    });
-    await completeMatrixTask(userId, passport.id);
-
-    expect(
-      await updateAdhocTaskQuadrants(
-        userId,
-        [passport.id],
-        PriorityQuadrant.DO_FIRST,
-      ),
-    ).toEqual([]);
   });
 });

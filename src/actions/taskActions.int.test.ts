@@ -1,10 +1,17 @@
 // Spec: design/specs/board.md
+// Spec: design/specs/priorities.md
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {revalidatePath} from 'next/cache';
 import {getCurrentUserId} from '@/lib/auth/getCurrentUserId';
-import {getBoardTasksByPlanId} from '@/lib/db/tasks';
+import {getBoardTasksByPlanId, getNonDoneAdhocTasks} from '@/lib/db/tasks';
 import {trackTaskThisWeek} from '@/services/matrixService';
-import {PlanMode, TaskStatus, TaskType} from '@/utils/enums';
+import {
+  PlanMode,
+  PriorityQuadrant,
+  TaskSize,
+  TaskStatus,
+  TaskType,
+} from '@/utils/enums';
 import {
   createOneOff,
   createWeek,
@@ -12,7 +19,7 @@ import {
   newUserId,
 } from '../../test/factories';
 import {MOMENTS, freezeTime} from '../../test/time';
-import {updateTaskStatusAction} from './taskActions';
+import {createAdhocTaskAction, updateTaskStatusAction} from './taskActions';
 
 // An action's two edges outside the database: who is signed in, and which
 // pages Next reloads once the action returns
@@ -29,7 +36,7 @@ beforeEach(() => {
 });
 
 describe('updateTaskStatusAction', () => {
-  it('MV-7 a move reloads the board', async () => {
+  it('board:MV-7 a move reloads the board', async () => {
     const {plan} = await createWeek(userId, {
       mode: PlanMode.NORMAL,
       newTemplates: [newHabit('Review', TaskType.WEEKLY)],
@@ -42,7 +49,7 @@ describe('updateTaskStatusAction', () => {
     expect(vi.mocked(revalidatePath).mock.calls).toEqual([['/kanban']]);
   });
 
-  it('MV-7 a one-off moved to Done reloads the priority matrix too', async () => {
+  it('board:MV-7 a one-off moved to Done reloads the priority matrix too', async () => {
     await createWeek(userId, {
       mode: PlanMode.NORMAL,
       newTemplates: [newHabit('Review', TaskType.WEEKLY)],
@@ -57,5 +64,29 @@ describe('updateTaskStatusAction', () => {
       ['/kanban'],
       ['/kanban/priorities'],
     ]);
+  });
+});
+
+describe('createAdhocTaskAction', () => {
+  const plants = {
+    title: 'Water the plants',
+    size: TaskSize.SMALL,
+    quadrant: PriorityQuadrant.SQUEEZE_IN,
+  };
+
+  it('priorities:MV-8 a new one-off reloads the matrix', async () => {
+    expect(await createAdhocTaskAction(plants)).toMatchObject({
+      data: {title: plants.title, quadrant: PriorityQuadrant.SQUEEZE_IN},
+    });
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual([
+      ['/kanban/priorities'],
+    ]);
+  });
+
+  it('priorities:R5 refuses a one-off with no title', async () => {
+    expect(await createAdhocTaskAction({...plants, title: ''})).toMatchObject({
+      error: {fieldErrors: {title: ['Title is required']}},
+    });
+    expect(await getNonDoneAdhocTasks(userId)).toEqual([]);
   });
 });

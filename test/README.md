@@ -7,7 +7,7 @@ Shared helpers live here in `test/`:
 - `component/`: what the component tests share:
   - `renderPage.tsx`: the page's providers;
   - `setup.ts`: the app's stylesheet;
-  - `pointerCommands.ts`: the pointer held down;
+  - `pointerCommands.ts`: the pointer held down, and a card dragged with the mouse or a finger;
   - `reducedMotion.ts`: the browser's reduced-motion setting;
   - `touchPointer.ts`: a finger in place of a mouse;
   - `demoVideo.ts`: a fake video for the demo player;
