@@ -1,5 +1,7 @@
+// Spec: design/specs/dump.md
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {MOMENTS, freezeTime} from '../../test/time';
+import {MOMENTS, WEEK_KEY, freezeTime} from '../../test/time';
+import {getTodayDate} from './dateUtils';
 import {
   dumpDayKey,
   dumpTodayKey,
@@ -15,11 +17,12 @@ afterEach(() => {
 });
 
 describe('dump days', () => {
-  it('keys and labels a moment by its Los Angeles day', () => {
+  it('dump:FEED-1 dump:FEED-2 keys and labels a moment by its Los Angeles day and time', () => {
     const sundayEvening = new Date(MOMENTS.SUNDAY_LATE);
     expect(dumpDayKey(sundayEvening)).toBe('2026-10-18');
     expect(formatDumpDayLabel(sundayEvening)).toBe('Sun, Oct 18');
     expect(formatDumpTime(sundayEvening)).toBe('22:30');
+    expect(formatDumpTime(new Date('2026-10-14T07:05:00Z'))).toBe('00:05');
   });
 
   it("today's key is the Los Angeles day", () => {
@@ -38,7 +41,7 @@ describe('dump days', () => {
 });
 
 describe('groupEntriesByDay', () => {
-  it('groups newest-first entries into contiguous days', () => {
+  it('dump:FEED-1 groups newest-first entries into contiguous days', () => {
     const entries = [
       {id: 'monday-late', createdAt: new Date('2026-10-13T06:00:00Z')},
       {id: 'monday', createdAt: new Date('2026-10-12T19:00:00Z')},
@@ -67,7 +70,7 @@ describe('toDumpPageProps', () => {
     createdAt: new Date(MOMENTS.SUNDAY_NOON),
   };
 
-  it("seeds the feed with the first page and heads it with today's week", () => {
+  it("dump:HD-1 dump:ST-2 seeds the feed with the first page and heads it with today's week", () => {
     expect(
       toDumpPageProps(
         {data: {entries: [entry], nextCursor: 'cursor-1'}},
@@ -93,5 +96,16 @@ describe('toDumpPageProps', () => {
       initialEntries: [],
       initialNextCursor: null,
     });
+  });
+
+  it("dump:HD-1 heads the page with the Los Angeles day's week, not the server's", () => {
+    freezeTime(MOMENTS.SUNDAY_LATE);
+    expect(
+      toDumpPageProps(
+        {data: {entries: [], nextCursor: null}},
+        0,
+        getTodayDate(),
+      ),
+    ).toMatchObject({periodKey: WEEK_KEY});
   });
 });

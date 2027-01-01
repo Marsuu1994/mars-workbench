@@ -1,3 +1,4 @@
+// Spec: design/specs/dump.md
 import {beforeEach, describe, expect, it} from 'vitest';
 import {newUserId} from '../../../test/factories';
 import {
@@ -22,7 +23,7 @@ const capture = async (count: number) => {
 };
 
 describe('the dump feed', () => {
-  it('pages newest first, each page after the last row of the one before', async () => {
+  it('dump:FEED-1 dump:FEED-4 pages newest first, each page after the last row of the one before', async () => {
     await capture(5);
     const pages: string[][] = [];
     let cursor: DumpEntryItem | undefined;
@@ -40,7 +41,7 @@ describe('the dump feed', () => {
     expect(await countDumpEntries(userId)).toBe(5);
   });
 
-  it('stays stable while new entries are captured', async () => {
+  it('dump:FEED-4-3 stays stable while new entries are captured', async () => {
     await capture(3);
     const firstPage = await getDumpEntriesPage(userId, 2);
     await createDumpEntry(userId, {content: 'Captured meanwhile'});
@@ -48,7 +49,7 @@ describe('the dump feed', () => {
     expect(nextPage.map(({content}) => content)).toEqual(['Thought 1']);
   });
 
-  it("never shows another user's entries", async () => {
+  it("dump:R5 never shows another user's entries", async () => {
     await createDumpEntry(newUserId(), {content: 'Not yours'});
     expect(await getDumpEntriesPage(userId, 20)).toEqual([]);
   });
