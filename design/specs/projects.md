@@ -179,11 +179,11 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
   - **J3-1** the page shows the newer project's detail beside the list (SEL-2)
   - **J3-2** pick the older project (A3): its path shows its three steps
   - **J3-3** put its first step on this week (A17): the row reads **This week · backlog**, and its card in the list **1 this week**
-  - **J3-4** put its second step on this week, then take it off (A17, A18): it is upcoming again
+  - **J3-4** put its third step on this week, then take it off (A17, A18): it is upcoming again
   - **J3-5** drag its third step before the second (A16): the path reads first, third, second, numbered 1 to 3
   - **J3-6** edit the first step's title (A13, A14): the row shows the new title
   - **J3-7** delete the last step (A13, A15): two steps are left
-  - **J3-8** open the board: its backlog holds the first step, under its new title
+  - **J3-8** open the board: its backlog holds the first step, under its new title, and no other step of the project
 - **J4 Work through a path - mobile**: J3 on a phone, with the same data and the same steps, except:
   - **J4-1** the page shows the list alone, and picking the older project opens its detail in the list's place (A3)
   - **J4-2** put the first step on this week (A17): the row reads **backlog**

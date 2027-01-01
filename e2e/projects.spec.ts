@@ -7,7 +7,7 @@
 import type {Page} from '@playwright/test';
 import {newHabit} from '../test/factories';
 import {TaskStatus, TaskType} from '@/utils/enums';
-import {findBacklogCard, openBacklog} from './actions/board';
+import {findBacklogCard, findBacklogGroup, openBacklog} from './actions/board';
 import {
   PROJECTS_PATH,
   clickAndSave,
@@ -125,6 +125,7 @@ const runPath = async ({page, seed, isMobile}: Journey) => {
   await seedWeek(seed);
   const firstRow = findStepRow(page, UNITS[0]);
   const secondRow = findStepRow(page, UNITS[1]);
+  const thirdRow = findStepRow(page, UNITS[2]);
 
   await test.step('projects:SEL-2 the page opens on the newer project, or on the list alone on a phone', async () => {
     await openPage(page, PROJECTS_PATH);
@@ -153,10 +154,10 @@ const runPath = async ({page, seed, isMobile}: Journey) => {
     );
   });
 
-  await test.step('projects:A17 projects:A18 put the second step on this week, then take it off', async () => {
-    await clickAndSave(page, secondRow.getByTitle('Put on this week'));
-    await clickAndSave(page, secondRow.getByTitle('Take off this week'));
-    await expect(secondRow.getByTitle('Put on this week')).toBeVisible();
+  await test.step('projects:A17 projects:A18 put the third step on this week, then take it off', async () => {
+    await clickAndSave(page, thirdRow.getByTitle('Put on this week'));
+    await clickAndSave(page, thirdRow.getByTitle('Take off this week'));
+    await expect(thirdRow.getByTitle('Put on this week')).toBeVisible();
   });
 
   await test.step('projects:A16 drag the third step before the second', async () => {
@@ -182,11 +183,14 @@ const runPath = async ({page, seed, isMobile}: Journey) => {
     await expectPath(page, [EDITED_UNIT, UNITS[2]]);
   });
 
-  await test.step("the board's backlog holds the first step, under its new title, and not the second", async () => {
+  await test.step("the board's backlog holds the first step, under its new title, and not the third", async () => {
     await openPage(page, '/kanban');
     await openBacklog(page);
     await expect(findBacklogCard(page, isMobile, EDITED_UNIT)).toBeVisible();
-    await expect(page.getByText(UNITS[1])).toHaveCount(0);
+    // A step behind it would show as +1 more on its card
+    await expect(
+      findBacklogGroup(page, isMobile, EDITED_UNIT),
+    ).not.toContainText('more');
   });
 };
 

@@ -506,6 +506,7 @@ describe('Archived', () => {
     await expect
       .element(archivedHeader)
       .toHaveAttribute('aria-expanded', 'false');
+    expect(readArchivedRows()).toEqual([]);
   });
 
   it('projects:ARC-3 rows come in the order the page gets them', async () => {
