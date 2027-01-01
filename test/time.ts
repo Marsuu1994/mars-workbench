@@ -6,12 +6,16 @@ import {vi} from 'vitest';
  */
 export const MOMENTS = {
   MONDAY_NOON: '2026-10-12T19:00:00Z',
+  MONDAY_EVENING: '2026-10-13T02:00:00Z',
   WEDNESDAY_NOON: '2026-10-14T19:00:00Z',
+  WEDNESDAY_EVENING: '2026-10-15T02:00:00Z',
   THURSDAY_NOON: '2026-10-15T19:00:00Z',
   SATURDAY_NOON: '2026-10-17T19:00:00Z',
   SUNDAY_NOON: '2026-10-18T19:00:00Z',
   /** Sunday evening in Los Angeles, already Monday in UTC */
   SUNDAY_LATE: '2026-10-19T05:30:00Z',
+  /** The moment Sunday ends in Los Angeles */
+  NEXT_MONDAY_MIDNIGHT: '2026-10-19T07:00:00Z',
   NEXT_MONDAY_NOON: '2026-10-19T19:00:00Z',
 } as const;
 
