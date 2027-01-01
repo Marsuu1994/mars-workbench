@@ -1,161 +1,130 @@
-# Auth & Settings Flows
+# Sign-in, connecting a client, and Settings (/auth/login, /oauth/consent)
 
-Flows for authentication (`/auth/*`, `/oauth/consent`, `/api/mcp` tokens) — route protection, Google OAuth sign-in/up, MCP connector consent and token checks — and the Settings overlay's two actions, theme change and sign-out. The overlay itself (entry points, sheet/modal presentation, panel layout) is UI: the auth scenario (`/design/scenarios/auth`); it is overlay-only on both breakpoints.
+Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts its full ID (`auth:R1`) in its title.
 
----
+## Context
 
-## Route Protection Flow
+This spec covers who may use the app, and the two things a user sets for themselves: their theme and signing out.
 
-### Trigger / Entry Point
+- **Sign-in page** (`/auth/login`): where a signed-out visitor signs in with Google.
+- **Consent page** (`/oauth/consent`): where a signed-in user decides whether a client may use their account.
+  - **Client**: another app that asks to connect, such as Claude. It sends the user here, and the user goes back to it afterwards.
+  - **Request**: one client asking one time. The page's address names it.
+  - **Scopes**: the client's own short names for what it asks for, such as `email`.
+- **Settings**: an overlay that opens over the page the user is on. It holds the theme and signing out.
+- **MCP endpoint** (`/api/mcp`): the address a connected client works through. It has no screen. What a client can do there: `design/specs/mcp.md`.
+  - **Token**: the pass a client gets once the user allows it. The client sends it with every call.
 
-User navigates to any protected route without a valid session.
+How a client gets its token, step by step: `design/baseline.md › Connecting a client`.
 
-### Steps
+## States
 
-The Next.js proxy (`src/proxy.ts`, delegating to `updateSession` in `src/lib/supabase/middleware.ts`) checks the session. If no valid session exists, redirect to `/auth/login?next=<requested path + query>` (no `next` for `/`), so sign-in returns the visitor to the page that asked for it. A valid session passes, refreshed when it is about to expire.
+### Sign-in page
 
-### Rules
+- **ST-1 Signed out** — The sign-in page shows, with no error (SIGN-1).
+- **ST-2 Sign-in failed** — A sign-in that didn't go through comes back to the sign-in page, which says **Sign-in failed. Please try again.** above its button. The next try still leads to the page the user asked for (R2).
+- **ST-3 Already signed in** — The sign-in page doesn't show. The user goes straight to where a sign-in would have led (R2).
 
-- Every route is protected except `/auth/*` (login and the callback), `/api/mcp` and `/.well-known/` (the MCP endpoint answers 401 itself), and the public files: images, `.mp4` videos, `sw.js` and `manifest.json` (a service worker script may not arrive through a redirect, and the login page needs a real manifest to stay installable).
-- The Design Console (`/design` and below) is public too, in every build, since it renders fixtures only.
+### Consent page
 
----
+- **ST-4 Waiting for a decision** — The user hasn't allowed this client yet. The server sends the client's name and logo, the address it takes the user back to, its scopes and the user's email. The page shows the consent screen (CONS-1).
+- **ST-5 Already allowed** — The user allowed this client before, with the same scopes. The server sends only the address to go back to, and the browser goes there with no screen in between.
+- **ST-6 Invalid request** — The address names no request, or one that is unknown, expired, already decided or another account's (R7). The server sends nothing, and the page shows the invalid screen (CONS-7).
 
-## Login Flow
+## Sign-in page
 
-### Trigger / Entry Point
+- **SIGN-1** The page shows, from top to bottom: the app's mark, name and tagline, the **Sign in with Google** button (A1), and a line about the terms of use.
+- **SIGN-2** The page shows neither the app's sidebar nor its tab bar.
 
-User navigates to `/auth/login`, usually sent there by Route Protection.
+## Consent page
 
-### Steps
+- **CONS-1** The consent screen shows, from top to bottom:
+  - **CONS-1-1** who is asking: the client's tile (CONS-2) beside the app's mark, and a title that names the client
+  - **CONS-1-2** whose account it is: the email the user is signed in with
+  - **CONS-1-3** what the client will be able to do (CONS-3)
+  - **CONS-1-4** where the user goes back to (CONS-4), with a reminder to allow only a connection they started themselves
+  - **CONS-1-5** the two buttons, **Deny** on the left and **Allow** on the right (A2, A3)
+- **CONS-2** The client's tile shows its logo. A client with no logo, or with one that isn't at an `https` address, gets the first letter of its name instead.
+- **CONS-3** What the client will be able to do is a list of two: read the planning context, and create and update weekly plans. The list is the same for every client, whatever its scopes.
+- **CONS-4** The page names the site the user goes back to, such as `claude.ai`. A client chooses its own name, so the site is the part the user can trust.
+- **CONS-5** The client's scopes show in small, faint text under the buttons. A client with no scopes has no such line.
+- **CONS-6** While a decision is being saved, the pressed button shows a spinner and reads **Allowing…** or **Denying…**. The other button is dimmed, and pressing either does nothing.
+- **CONS-7** The invalid screen says that the link isn't valid, that it may have expired or been used, and to start again from the client. Under that is the **Go to Mars Workbench** button (A4). The screen reads the same whatever is wrong with the request.
+- **CONS-8** The page shows neither the app's sidebar nor its tab bar.
 
-1. User clicks "Sign in with Google"; the login page hands `next` to the callback in a short-lived cookie scoped to `/auth/callback`
-2. Browser redirects to Google OAuth consent screen; user completes authentication
-3. Google redirects to the Supabase callback URI for token exchange
-4. Supabase redirects to `/auth/callback` with an authorization code
-5. The app exchanges the code for a session via `supabase.auth.exchangeCodeForSession()`
-6. User is redirected to `next`, or `/` without one, which goes on to the board (`/kanban`). A failed sign-in returns to the login page, still carrying `next`, and the page says "Sign-in failed. Please try again."
+## Settings
 
-### Rules
+- **SET-1** Settings shows, from top to bottom: its title with a close button, the user's initials, name and email, the theme cards (SET-3), **Sign out** (SET-4), and the app's version.
+- **SET-2** Where Settings opens:
+  - **SET-2-1** desktop: in the middle of the window, over the page
+  - **SET-2-2** mobile: in a sheet at the bottom of the screen, as wide as the screen
+- **SET-3** The themes are three cards side by side: **Sora light**, **Sora dark** and **P5 dark**, in that order. Each card shows a small preview of the theme's colours, its name and its tagline. Only the current theme's card has a check.
+- **SET-4** Signing out takes two presses. The first turns **Sign out** into a question, **Sign out?**, with **Cancel** and **Sign out**. Settings that is closed and opened again has dropped the question.
+- **SET-5** While the user is being signed out, neither **Cancel** nor **Sign out** can be pressed.
 
-`redirectTo` stays the bare `/auth/callback` — Supabase matches it against the Redirect URLs allow-list query included, so a `next` query would fall back to the Site URL. The callback clears the cookie, and a plain sign-in expires any stale one. `next` is honored only as a same-origin path (`getSafeNextPath` resolves it and rejects anything another origin could hide behind — `//host`, `/\host`, control characters); otherwise it falls back to `/`. An already signed-in visitor on `/auth/login` is forwarded to `next` the same way.
+### Theme
 
----
+- **TH-1** A picked theme shows at once on the whole page, and the check moves to its card. The page neither reloads nor waits for the server to save the choice.
+- **TH-2** The server saves the theme in the user's browser for a year. Every page then arrives already in that theme, with no flash of another one.
+- **TH-3** The theme is **Sora dark** until the user picks one, and when the saved one isn't a theme the app has. The system's light or dark setting never changes it.
+- **TH-4** When the save fails, the page keeps the picked theme until it is loaded again. It then shows the last one saved.
 
-## Sign-Up Flow
+## Actions
 
-### Trigger / Entry Point
+| ID | Action | Where & how | Server action | Result |
+| --- | --- | --- | --- | --- |
+| A1 | Sign in | press **Sign in with Google** on the sign-in page | — | Google's own sign-in opens. Once the user is done there, the app opens where R2 says, or the sign-in page says that it failed (ST-2). |
+| A2 | Allow | press **Allow** on the consent screen | `submitConsentDecisionAction` → `approve` | the browser goes back to the client, which can now get a token (R5) |
+| A3 | Deny | press **Deny** on the consent screen | `submitConsentDecisionAction` → `deny` | the browser goes back to the client, which is told that the user said no |
+| A4 | Leave an invalid request | press **Go to Mars Workbench** on the invalid screen | — | the board opens |
+| A5 | Open Settings | press the user's row at the bottom of the sidebar (desktop), or **Settings** in the tab bar (mobile) | — | Settings opens (SET-2) |
+| A6 | Close Settings | press its close button, press outside it, or press Esc | — | Settings closes, and the page behind it is as it was |
+| A7 | Pick a theme | press a theme's card in Settings | `updateThemeAction` | the theme changes (TH-1) and is saved (TH-2). Pressing the current theme's card does nothing. |
+| A8 | Sign out | press **Sign out** in Settings, then **Sign out** in the question | — | the user is signed out, Settings closes, and the sign-in page opens |
+| A9 | Stay signed in | press **Cancel** in the question | — | the question turns back into **Sign out** |
 
-A first Google sign-in.
+## Rules
 
-### Steps
+- **R1** On the server, every page needs a signed-in user. A signed-out visitor who opens one gets the sign-in page instead. What opens without signing in:
+  - **R1-1** the sign-in page, and the step that brings the user back from Google
+  - **R1-2** the Design Console, which shows sample data only
+  - **R1-3** images and videos, and the files a browser needs to install the app
+  - **R1-4** the MCP endpoint, which asks for a token instead (R5), and the public page that tells a client where to get one
+- **R2** On the server, a sign-in leads to one place:
+  - **R2-1** the page the user had asked for, with the whole address it was opened with. A user who had asked for none gets the board.
+  - **R2-2** never a page outside the app. When the address names one, the user gets the board.
+  - **R2-3** never the page of an earlier sign-in the user left unfinished. A sign-in started from the plain sign-in page leads to the board.
+- **R3** A sign-in renews itself while the user uses the app. A renewal that fails once, while the sign-in service is down, doesn't sign the user out.
+- **R4** There is no separate sign-up. A new user's first sign-in makes their account, and they land on the board that asks for a first plan (`design/specs/board.md › ST-1`).
+- **R5** On the server, the MCP endpoint answers only a call with a token that a client got because the user allowed it (A2). It refuses every other call, and says where to connect, so the client can ask the user again. It refuses:
+  - **R5-1** a call with no token. Only the app on a developer's own machine takes one, acting as its sample user.
+  - **R5-2** a token that has expired or can't be read
+  - **R5-3** a token from another sign-in service
+  - **R5-4** the token of the user's own sign-in in the browser
+- **R6** An allowed client acts as the user who allowed it, and can use every tool, whatever its scopes.
+- **R7** A request belongs to the first account that opens it. For any other account it is invalid (ST-6), so a user on the wrong account starts again from the client.
+- **R8** On the server, a request is decided once. When it has ended by the time the user presses **Allow** or **Deny**, the page shows the invalid screen (CONS-7).
+- **R9** On the server, the consent page never shows inside another site's page, so no site can trick the user into pressing **Allow**.
 
-Same as login — Supabase auto-creates a user record on first Google sign-in. The app keeps no user table of its own, so the new user lands on the empty board, asked to create their first plan.
+## Journeys
 
----
-
-## OAuth Consent Flow
-
-### Trigger / Entry Point
-
-An MCP client (Claude) starts Supabase's OAuth 2.1 authorization flow; Supabase redirects to the app's authorization path, `/oauth/consent?authorization_id=…` (Site URL + the path set under Authentication → OAuth Server)
-
-Two OAuth flows meet here: Supabase is the **authorization server** for Claude (it issues the authorization id, the code and the token), while signing in to the app itself is the separate Google flow above. The app hosts the consent screen for Supabase and, as `/api/mcp`, is the resource server that checks the token.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as You (browser)
-    participant C as Claude (MCP client)
-    participant S as Supabase Auth
-    participant A as Mars Workbench /oauth/consent
-    participant M as Mars Workbench /api/mcp
-
-    Note over C,M: First connect: discovery and client registration
-    C->>M: call without a token
-    M-->>C: 401, WWW-Authenticate points at /.well-known/oauth-protected-resource/api/mcp
-    C->>M: read protected-resource metadata
-    M-->>C: resource = /api/mcp, authorization server = Supabase Auth
-    C->>S: read auth-server metadata, register (DCR)
-    S-->>C: client_id
-
-    C->>C: create PKCE verifier (kept) + challenge (sent)
-    C->>U: open /auth/v1/oauth/authorize (client_id, redirect_uri, challenge, state)
-    U->>S: GET authorize
-    S->>S: check client + redirect_uri, create authorization_id (10 min)
-    S-->>U: redirect to Site URL /oauth/consent?authorization_id
-    U->>A: open consent page
-    opt signed out
-        A-->>U: login with next, Google sign-in, back to the consent page
-    end
-    A->>S: getAuthorizationDetails(id) with your session
-    S->>S: bind the request to you (another account now gets not-found)
-    alt already consented
-        S-->>A: redirect_url with a code
-        A-->>U: redirect straight to the client callback
-    else consent needed
-        S-->>A: client, scopes, redirect_uri, your email
-        A-->>U: consent screen
-        U->>A: Allow or Deny
-        A->>S: approveAuthorization or denyAuthorization
-        S-->>A: redirect_url (code and state, or error=access_denied)
-        A-->>U: redirect to the client callback
-    end
-    U->>C: callback with code and state
-    C->>S: POST /auth/v1/oauth/token (code + verifier)
-    S-->>C: access token (JWT: sub = you, client_id = Claude) + refresh token
-
-    Note over C,M: Every tool call
-    C->>M: tool call with Authorization Bearer token
-    M->>M: verify JWT (project JWKS, expiry, issuer, client_id), userId = sub
-    M-->>C: tool result (invalid or expired token: 401)
-    C->>S: refresh the token when it expires (the app is not involved)
-```
-
-### Steps
-
-The consent page:
-
-1. Signed out → Route Protection sends the user through login and back here (`next`)
-2. The page loads the request (`getAuthorizationDetails`):
-   - consent needed → the consent screen: client, approving account, what access it grants, the host the browser returns to, Deny / Allow
-   - already consented → redirect straight back to the client (no UI)
-   - missing, malformed, unknown, expired or already decided → the invalid-link state
-3. Allow / Deny → `approveAuthorization` / `denyAuthorization` → redirect to the returned `redirect_url` (the code, or `error=access_denied`). A request that can no longer be decided re-renders the page into the invalid-link state
-
-### Rules
-
-Supabase binds a request to the first account that opens it (another account gets not-found) and expires it after 10 minutes, so there is no in-page account switch — the wrong account starts over from the client. The page is chromeless and never renders inside a frame (`frame-ancestors 'none'` + `X-Frame-Options: DENY` on `/oauth/*`, against clickjacking the Allow button). The access list is fixed copy — a token reaches every MCP tool whatever the scopes; the raw scopes are shown muted. The return host comes from the client's redirect URI (client names are self-asserted under dynamic registration). `authorization_id` must match Supabase's alphanumeric format before any call — the SDK puts it in its API path unescaped. Requires the OAuth Server enabled in the Supabase dashboard with this authorization path, plus dynamic client registration (Claude registers itself).
-
-**Token rules (`/api/mcp`):** every request needs a Supabase access token signed with the project's key (checked against its JWKS, cached, no Auth round trip), unexpired, issued by `<project>/auth/v1`, and carrying `client_id`, which only OAuth-server tokens have, so the browser session's own token is refused. Supabase doesn't bind tokens to a resource (`aud` is always `authenticated`), so any OAuth client the user approved in this project can call the endpoint; scopes aren't checked. Revoking a grant stops refreshes, but an access token already issued stays valid until it expires (the JWT expiry, 1 h by default). Missing or invalid → 401 with the metadata pointer, which also sends the client to refresh or re-authorize. Local development without a token acts as `MCP_DEV_USER_ID` — the seeded dev user of the local Supabase stack (`.env.example`); every other deployment, previews included and a production build with no `VERCEL_ENV`, requires a token.
-
----
-
-## Theme Change Flow
-
-### Trigger / Entry Point
-
-User selects a theme card in the Settings overlay — Sora light (`mars-light`) / Sora dark (`mars-dark`) / P5 dark (`p5-dark`, per the Calling Card proposal)
-
-### Steps
-
-1. Client stamps `data-theme` on `<html>` immediately (optimistic, no reload)
-2. `updateThemeAction` persists the choice in an SSR-readable cookie (a year); `layout.tsx` reads it so the next server render ships the right theme (no flash). The write isn't awaited: if it fails, the page keeps the new theme until the next load brings back the saved one
-3. The selected card shows its check ring; re-selecting is a no-op
-
-### Rules
-
-Default with no cookie, or with a value that isn't a theme, is `mars-dark` (first-time users); theme is an explicit user choice — no time- or system-preference auto-switching. Internal theme names are stable (`mars-*`, `p5-dark`); display labels live in i18n. `<html>` is the only theme scope on a page: the Design Console previews by re-stamping it and restores the cookie theme on exit, never writing the cookie.
-
----
-
-## Sign-Out Flow
-
-### Trigger / Entry Point
-
-User confirms the two-step sign-out row in the Settings overlay (the arm/confirm interaction itself is UI — see the auth scenario)
-
-### Steps
-
-1. Call `supabase.auth.signOut()` to end the session
-2. Close the Settings overlay and go to `/auth/login` (no `next`)
+- **J1 Sign in - desktop**, signed out:
+  - **J1-1** open the Projects page: the sign-in page shows (ST-1, R1)
+  - **J1-2** sign in (A1): the Projects page opens (R2)
+- **J2 Sign in - mobile**: J1 on a phone, with the same data and the same steps.
+- **J3 Connect Claude - desktop**, signed in, with Claude not allowed yet:
+  - **J3-1** Claude opens its request: the consent screen names Claude, the user's email and the site Claude goes back to (ST-4)
+  - **J3-2** allow it (A2): the browser is back at Claude, which can get its token
+  - **J3-3** Claude asks again: the browser goes straight back to Claude (ST-5)
+- **J4 Connect Claude - mobile**: J3 on a phone, with the same data and the same steps.
+- **J5 Change the theme - desktop**, with no theme picked yet:
+  - **J5-1** open the board: it shows in Sora dark (TH-3)
+  - **J5-2** open Settings from the sidebar (A5): Sora dark's card has the check
+  - **J5-3** pick P5 dark (A7): the page changes at once, and the check moves (TH-1)
+  - **J5-4** close Settings (A6) and reload: the board arrives in P5 dark (TH-2)
+- **J6 Change the theme - mobile**: J5 on a phone, with the same data and the same steps, except that Settings opens from the tab bar, in a sheet (SET-2).
+- **J7 Sign out - desktop**, signed in:
+  - **J7-1** open Settings from the sidebar (A5), and press **Sign out**: the question shows (SET-4)
+  - **J7-2** sign out (A8): the sign-in page shows
+  - **J7-3** open the board: the sign-in page shows again (R1)
+- **J8 Sign out - mobile**: J7 on a phone, with the same data and the same steps, except that Settings opens from the tab bar, in a sheet (SET-2).

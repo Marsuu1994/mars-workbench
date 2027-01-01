@@ -57,7 +57,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 - Sign-up / login via Google OAuth (Supabase Auth), migrated from local PostgreSQL to Supabase and deployed on Vercel.
 - Route protection — unauthenticated users are redirected to login; authenticated users are redirected away from `/auth/login`.
 - Collapsible app sidebar with sign-out flow (states in the `/design` gallery's Application tab; login + settings in `/design/scenarios/auth`).
-- Theme preference — the user picks one of three themes in the Settings overlay. Side-effect flow in `design/specs/auth.md`.
+- Theme preference — the user picks one of three themes in the Settings overlay (`design/specs/auth.md › Theme`).
   - The themes: `mars-light` ("Sora light"), `mars-dark` ("Sora dark", default for new users), `p5-dark` ("P5 dark", per the Calling Card proposal).
   - Persisted in an SSR-readable cookie: no DB schema change, and the root layout stamps `data-theme` server-side so there is no theme flash.
   - Explicit choice only: no time- or system-preference auto-switching.
@@ -334,4 +334,67 @@ model DumpEntry {
   - CI runs every layer on every push, with coverage floors on utils and on services + DAL.
   - Agents leave most UI checks to CI and the owner, and delegate a needed browser check to the `ui-verifier` subagent.
   - Rejected: mocking the DAL or Prisma, so the tests don't assert call shapes that refactors break or miss query bugs. Visual regression waits until Phase 2's UI settles.
-* **Dump is storage-only** *(designed)* — capture is a single insert with zero side effects; anything smarter (categorization, summaries, extraction) is deferred to a future LLM **batch-processing** flow that walks `isProcessed = false` entries when it gets designed. The flag ships in V1 so that flow needs no migration later.
+* **Dump is storage-only** *(designed)* — capture is a single insert with zero side effects. Anything smarter (categorization, summaries, extraction) is deferred to a future LLM **batch-processing** flow that walks `isProcessed = false` entries when it gets designed. The flag ships in V1 so that flow needs no migration later.
+
+### Connecting a client
+
+What the user sees when a client such as Claude connects, and which calls are refused: `design/specs/auth.md`. This section is how it works underneath.
+
+- **Supabase Auth is the authorization server**: it registers the client, holds the request and issues the token. The app hosts the consent page for it, and checks the token as the resource server behind `/api/mcp`.
+- **Signing in to the app is a separate OAuth flow**, with Google. The consent page needs it first, so a signed-out user goes through the sign-in page and comes back.
+- **What Supabase decides**:
+  - A request expires 10 minutes after it starts, and belongs to the first account that opens it.
+  - A token isn't bound to one resource: its `aud` is always `authenticated`. So any OAuth client the user allowed in this project can call the endpoint.
+  - Revoking a grant stops refreshes. A token already issued stays valid until it expires, 1 hour by default.
+- **What the Supabase dashboard needs**: the OAuth Server enabled with `/oauth/consent` as its authorization path, and dynamic client registration, since Claude registers itself.
+- **A token is checked without a call to Supabase**: its signature against the project's cached JWKS, then its expiry, its issuer and its `client_id`. Only tokens of the OAuth server carry a `client_id`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as You (browser)
+    participant C as Claude (MCP client)
+    participant S as Supabase Auth
+    participant A as Mars Workbench /oauth/consent
+    participant M as Mars Workbench /api/mcp
+
+    Note over C,M: First connect: discovery and client registration
+    C->>M: call without a token
+    M-->>C: 401, WWW-Authenticate points at /.well-known/oauth-protected-resource/api/mcp
+    C->>M: read protected-resource metadata
+    M-->>C: resource = /api/mcp, authorization server = Supabase Auth
+    C->>S: read auth-server metadata, register (DCR)
+    S-->>C: client_id
+
+    C->>C: create PKCE verifier (kept) + challenge (sent)
+    C->>U: open /auth/v1/oauth/authorize (client_id, redirect_uri, challenge, state)
+    U->>S: GET authorize
+    S->>S: check client + redirect_uri, create authorization_id (10 min)
+    S-->>U: redirect to Site URL /oauth/consent?authorization_id
+    U->>A: open consent page
+    opt signed out
+        A-->>U: sign-in page, Google sign-in, back to the consent page
+    end
+    A->>S: getAuthorizationDetails(id) with your session
+    S->>S: bind the request to you (another account now gets not-found)
+    alt already consented
+        S-->>A: redirect_url with a code
+        A-->>U: redirect straight to the client callback
+    else consent needed
+        S-->>A: client, scopes, redirect_uri, your email
+        A-->>U: consent screen
+        U->>A: Allow or Deny
+        A->>S: approveAuthorization or denyAuthorization
+        S-->>A: redirect_url (code and state, or error=access_denied)
+        A-->>U: redirect to the client callback
+    end
+    U->>C: callback with code and state
+    C->>S: POST /auth/v1/oauth/token (code + verifier)
+    S-->>C: access token (JWT: sub = you, client_id = Claude) + refresh token
+
+    Note over C,M: Every tool call
+    C->>M: tool call with Authorization Bearer token
+    M->>M: verify JWT (project JWKS, expiry, issuer, client_id), userId = sub
+    M-->>C: tool result (invalid or expired token: 401)
+    C->>S: refresh the token when it expires (the app is not involved)
+```

@@ -1,3 +1,4 @@
+// Spec: design/specs/auth.md
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getStatelessClient} from '@/lib/supabase/stateless';
 import {getAuthorizationServerUrl, verifyMcpAccessToken} from './auth';
@@ -38,19 +39,19 @@ afterEach(() => {
 });
 
 describe('verifyMcpAccessToken without a token', () => {
-  it('acts as MCP_DEV_USER_ID in local development', async () => {
+  it('auth:R5-1 acts as MCP_DEV_USER_ID in local development', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     expect(await verifyMcpAccessToken(request)).toMatchObject({
       extra: {userId: DEV_USER_ID},
     });
   });
 
-  it('refuses in production, a local `next start` included', async () => {
+  it('auth:R5-1 refuses in production, a local `next start` included', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     expect(await verifyMcpAccessToken(request)).toBeUndefined();
   });
 
-  it('refuses on a Vercel preview', async () => {
+  it('auth:R5-1 refuses on a Vercel preview', async () => {
     vi.stubEnv('NODE_ENV', 'development');
     vi.stubEnv('VERCEL_ENV', 'preview');
     expect(await verifyMcpAccessToken(request)).toBeUndefined();
@@ -64,7 +65,7 @@ describe('verifyMcpAccessToken without a token', () => {
 });
 
 describe('verifyMcpAccessToken with a bearer token', () => {
-  it("accepts this project's OAuth access token", async () => {
+  it("auth:R5 auth:R6 accepts this project's OAuth access token, whatever its scopes, as the user it names", async () => {
     mockClaims(validClaims());
     expect(await verifyMcpAccessToken(request, 'token')).toEqual({
       token: 'token',
@@ -75,17 +76,17 @@ describe('verifyMcpAccessToken with a bearer token', () => {
     });
   });
 
-  it('rejects a token from another issuer', async () => {
+  it('auth:R5-3 rejects a token from another issuer', async () => {
     mockClaims({...validClaims(), iss: 'https://other.supabase.co/auth/v1'});
     expect(await verifyMcpAccessToken(request, 'token')).toBeUndefined();
   });
 
-  it("rejects the user's own browser-session token (no client_id)", async () => {
+  it("auth:R5-4 rejects the user's own browser-session token (no client_id)", async () => {
     mockClaims({...validClaims(), client_id: undefined});
     expect(await verifyMcpAccessToken(request, 'token')).toBeUndefined();
   });
 
-  it('rejects an expired or undecodable token without throwing', async () => {
+  it('auth:R5-2 rejects an expired or undecodable token without throwing', async () => {
     mockClaims(new Error('JWT expired'));
     expect(await verifyMcpAccessToken(request, 'token')).toBeUndefined();
   });

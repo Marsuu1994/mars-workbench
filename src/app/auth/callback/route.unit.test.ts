@@ -1,3 +1,4 @@
+// Spec: design/specs/auth.md
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {NextRequest} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
@@ -32,7 +33,7 @@ afterEach(() => {
 });
 
 describe('GET /auth/callback', () => {
-  it('goes to the page the sign-in started from, and logs nothing', async () => {
+  it('auth:R2 auth:R2-1 goes to the page the sign-in started from, and logs nothing', async () => {
     mockExchange(null);
 
     const response = await returnFromGoogle('code=abc');
@@ -43,7 +44,7 @@ describe('GET /auth/callback', () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it('logs why the exchange failed, and has the login page say so', async () => {
+  it('auth:ST-2 logs why the exchange failed, and has the login page say so', async () => {
     const error = new Error('HTTP 520');
     mockExchange(error);
 
@@ -53,7 +54,7 @@ describe('GET /auth/callback', () => {
     expect(console.error).toHaveBeenCalledWith(expect.any(String), error);
   });
 
-  it("logs Supabase's reason when it sends no code", async () => {
+  it("auth:ST-2 logs Supabase's reason when it sends no code, and has the login page say so", async () => {
     const response = await returnFromGoogle(
       'error=server_error&error_code=unexpected_failure&error_description=Oops',
     );

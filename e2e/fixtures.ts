@@ -31,6 +31,10 @@ const createE2eUser = async (): Promise<E2eUser> => {
   return user;
 };
 
+/** A second user beside the test's own, signed in, as storageState. */
+export const signInAsNewUser = async () =>
+  signInAsStorageState(await createE2eUser());
+
 /** `test/factories.ts` with the test's own user filled in. */
 const bindFactories = (userId: string) => ({
   createWeek: (planSpec: Parameters<typeof createWeek>[1]) =>
