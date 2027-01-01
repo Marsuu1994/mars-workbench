@@ -228,7 +228,11 @@ describe('tools/call', () => {
       ],
     });
     expect(created.structuredContent).toMatchObject({
-      plan: {periodKey: NEXT_WEEK_KEY, ...unfinished},
+      plan: {
+        periodKey: NEXT_WEEK_KEY,
+        templates: [{title: 'Run'}],
+        ...unfinished,
+      },
     });
 
     const after = await callTool('get_planning_context');

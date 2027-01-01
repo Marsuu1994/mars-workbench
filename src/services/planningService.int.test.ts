@@ -1,10 +1,9 @@
 // Spec: design/specs/mcp.md
 import {beforeEach, describe, expect, it} from 'vitest';
 import {PlanStatus} from '@/generated/prisma/client';
-import {completeProjectSteps} from '@/lib/db/projects';
 import type {TaskItem} from '@/lib/db/tasks';
 import {prisma} from '@/lib/prisma';
-import {planPatchSchema, planSpecSchema} from '@/schemas';
+import {planPatchSchema, planSpecSchema, projectPatchSchema} from '@/schemas';
 import {
   PlanMode,
   PriorityQuadrant,
@@ -24,6 +23,7 @@ import {
 import {MOMENTS, NEXT_WEEK_KEY, WEEK_KEY, freezeTime} from '../../test/time';
 import {completeMatrixTask, trackTaskThisWeek} from './matrixService';
 import {TemplateNotFoundError} from './planService';
+import {patchProject} from './projectPlanningService';
 import {archiveProject} from './projectService';
 import {
   createPlanFromSpec,
@@ -429,7 +429,7 @@ describe('createPlanFromSpec', () => {
     expect(await prisma.project.count({where: {userId}})).toBe(1);
   });
 
-  it("mcp:NEW-3 mcp:NEW-3-1 mcp:NEW-6 carries over last week's unfinished one-offs and steps by default", async () => {
+  it("mcp:ST-3 mcp:NEW-3 mcp:NEW-3-1 mcp:NEW-6 carries over last week's unfinished one-offs and steps by default", async () => {
     const {lastPlan, passport, steps} = await createLastWeek();
     const {plan} = await createWeek(userId, {
       templates: [{...RUN, templateId: await getTemplateId('Run')}],
@@ -442,7 +442,10 @@ describe('createPlanFromSpec', () => {
       where: {id: lastPlan.planId},
     });
     expect(closedPlan.status).toBe(PlanStatus.COMPLETED);
-    expect((await getPlanningContext(userId)).lastPlan).toBeNull();
+    expect(await getPlanningContext(userId)).toMatchObject({
+      activePlan: {planId: plan.planId},
+      lastPlan: null,
+    });
   });
 
   it('mcp:NEW-3 mcp:NEW-3-2 returns what it does not carry: one-offs to the matrix, steps to their project', async () => {
@@ -577,9 +580,12 @@ describe('createPlanFromSpec', () => {
   });
 });
 
-/** Marks a step done where it sits, on a week or on none. */
+/** Marks a step done, as Claude does. */
 const completeStep = ({id, projectId}: TaskItem) =>
-  completeProjectSteps(userId, projectId!, [id], null);
+  patchProject(
+    userId,
+    projectPatchSchema.parse({projectId, completeStepIds: [id]}),
+  );
 
 /** The id of the user's template with this title. */
 const getTemplateId = async (title: string) =>
@@ -600,10 +606,11 @@ describe('patchActivePlan', () => {
     });
     await moveTasks(userId, [[firstReview.id, TaskStatus.DONE]]);
 
-    const {changes} = await patch({
+    const {changes, plan: patched} = await patch({
       planId: plan.planId,
       removeTemplateIds: [reviewId],
     });
+    expect(patched.templates.map(({title}) => title)).toEqual(['Run']);
     expect(changes.removedTemplates).toEqual([{id: reviewId, title: 'Review'}]);
     expect(await countTasks({templateId: reviewId})).toBe(1);
     expect(
@@ -857,7 +864,7 @@ describe('patchActivePlan', () => {
     );
   });
 
-  it('mcp:PLAN-1 mcp:PLAN-2 changes the description and mode alone', async () => {
+  it('mcp:PLAN-1 mcp:PLAN-2 mcp:RES-2 changes the description and mode alone', async () => {
     const {steps} = await createProjectWithSteps(userId, 'Course', ['Unit 1']);
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const {plan} = await createWeek(userId, {
@@ -866,15 +873,28 @@ describe('patchActivePlan', () => {
       addProjectStepIds: [steps[0].id],
     });
 
-    const {plan: described} = await patch({
+    // The list of changes has no place for either: only the plan shows them
+    const noChanges = {
+      addedTemplates: [],
+      modifiedTemplates: [],
+      removedTemplates: [],
+      addedOneOffTasks: [],
+      removedOneOffTasks: [],
+      addedProjectSteps: [],
+      removedProjectSteps: [],
+    };
+
+    const {changes: describing, plan: described} = await patch({
       planId: plan.planId,
       description: 'Deep work week',
     });
     expect(described).toEqual({...plan, description: 'Deep work week'});
-    const {plan: extreme} = await patch({
+    expect(describing).toEqual(noChanges);
+    const {changes: switchingMode, plan: extreme} = await patch({
       planId: plan.planId,
       mode: PlanMode.EXTREME,
     });
+    expect(switchingMode).toEqual(noChanges);
     expect(extreme).toEqual({...described, mode: PlanMode.EXTREME});
     const {plan: cleared} = await patch({
       planId: plan.planId,
@@ -947,6 +967,11 @@ describe('updateHabit', () => {
       size: TaskSize.MEDIUM,
       points: 3,
     });
+    const {habit: described} = await updateHabit(userId, {
+      templateId: runId,
+      description: 'Before breakfast',
+    });
+    expect(described).toEqual({...habit, description: 'Before breakfast'});
 
     freezeTime(MOMENTS.THURSDAY_NOON);
     await getPlanningContext(userId);

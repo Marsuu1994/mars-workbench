@@ -98,6 +98,7 @@ describe('patchProject', () => {
     const {changes, project: patched} = await patch({
       projectId: project.projectId,
       title: 'Spanish',
+      goal: 'Hold a chat',
       removeStepIds: [unitOne.stepId],
       updateSteps: [{stepId: unitTwo.stepId, title: 'Unit 2 — Past tense'}],
       moveSteps: [{stepId: unitThree.stepId, beforeStepId: unitTwo.stepId}],
@@ -122,11 +123,12 @@ describe('patchProject', () => {
       ['Unit 2 — Past tense', 2, 'UPCOMING'],
       ['Quiz', 3, 'UPCOMING'],
     ]);
-    expect(changes).toMatchObject({
+    // No title or goal among them: only the project shows those
+    expect(changes).toEqual({
       removedSteps: [{id: unitOne.stepId, title: 'Unit 1'}],
       updatedSteps: [{id: unitTwo.stepId, title: 'Unit 2 — Past tense'}],
       movedSteps: [{id: unitThree.stepId, title: 'Unit 3'}],
-      addedSteps: [{title: 'Quiz'}],
+      addedSteps: [{id: expect.any(String), title: 'Quiz'}],
       completedSteps: [{id: unitThree.stepId, title: 'Unit 3'}],
     });
   });
