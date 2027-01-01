@@ -125,7 +125,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `scheduleProjectStep` | `ensureSynced` → put an unscheduled step on the active plan |
 | `unscheduleProjectStep` | Take back a scheduled step still in the backlog |
 | **`dumpService.ts`** | |
-| `captureDumpEntry` | The composer and MCP `create_dump_entry`: one insert |
+| `captureDumpEntry` | The dump page and MCP `create_dump_entry`: one insert |
 | `fetchDumpFeedPage` | One feed page, newest first, with the opaque cursor encoded and decoded here (an undecodable one is an error) |
 | `countDumpFeed` | Total entry count for the dump title bar |
 | **`oauthConsentService.ts`** | |
