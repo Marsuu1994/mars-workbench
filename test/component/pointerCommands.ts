@@ -6,12 +6,7 @@
  * - drag an element with a finger.
  */
 import type {BrowserCommand, BrowserCommandContext} from 'vitest/node';
-
-/** How many moves a drag takes: a library that drags follows the moves. */
-const DRAG_STEPS = 10;
-
-/** Longer than a finger must rest on a card before it drags it. */
-const LONG_PRESS_MS = 300;
+import {DRAG_STEPS, dragWithFinger} from '../fingerDrag';
 
 /** The centre of the element `selector` matches inside the test's frame. */
 const findCentre = async (context: BrowserCommandContext, selector: string) => {
@@ -49,51 +44,32 @@ const releasePointer: BrowserCommand<[]> = async context => {
   await context.page.mouse.up();
 };
 
-/** Drags one element onto another with a finger: rest on it, move, lift. */
-const dragWithFinger: BrowserCommand<[from: string, to: string]> = async (
+/** Drags one element onto another with a finger. */
+const dragOntoWithFinger: BrowserCommand<[from: string, to: string]> = async (
   context,
   from,
   to,
 ) => {
   if (!('iframe' in context)) throw new Error('Needs the Playwright provider');
-  const start = await findCentre(context, from);
-  const end = await findCentre(context, to);
-  const session = await context.context.newCDPSession(context.page);
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [start],
-  });
-  await context.page.waitForTimeout(LONG_PRESS_MS);
-  for (let step = 1; step <= DRAG_STEPS; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [
-        {
-          x: start.x + ((end.x - start.x) * step) / DRAG_STEPS,
-          y: start.y + ((end.y - start.y) * step) / DRAG_STEPS,
-        },
-      ],
-    });
-  }
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchEnd',
-    touchPoints: [],
-  });
-  await session.detach();
+  await dragWithFinger(
+    context.page,
+    await findCentre(context, from),
+    await findCentre(context, to),
+  );
 };
 
 export const pointerCommands = {
   holdPointer,
   movePointer,
   releasePointer,
-  dragWithFinger,
+  dragOntoWithFinger,
 };
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
     holdPointer: (selector: string) => Promise<void>;
     movePointer: (selector: string) => Promise<void>;
-    dragWithFinger: (from: string, to: string) => Promise<void>;
+    dragOntoWithFinger: (from: string, to: string) => Promise<void>;
     releasePointer: () => Promise<void>;
   }
 }

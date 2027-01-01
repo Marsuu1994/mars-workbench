@@ -172,6 +172,10 @@ const readTitleOpacity = (task: TaskItem) => {
   return opacity;
 };
 
+/** Whether the page shows it right now, without waiting for it to. */
+const isShown = (locator: Locator) =>
+  locator.elements().some(element => element.checkVisibility());
+
 const boxOf = (locator: Locator) => locator.element().getBoundingClientRect();
 
 // ─── Acting on the page ────────────────────────────────────────────────────
@@ -272,26 +276,22 @@ const getToastClock = () => {
 describe('title bar and hint bar', () => {
   it('priorities:BAR-1 priorities:BAR-1-1 priorities:HINT-1 priorities:HINT-1-1 priorities:ST-1 desktop: the name, the two counts and how to use the page', async () => {
     await renderPage(matrixPage());
-    await expect.element(page.getByText('My Priorities')).toBeVisible();
-    await expect
-      .element(page.getByText(/not tied to your weekly plan/))
-      .toBeVisible();
+    expect(isShown(page.getByText('My Priorities'))).toBe(true);
+    expect(isShown(page.getByText(/not tied to your weekly plan/))).toBe(true);
     const text = readText(document.body);
     expect(text).toContain('8 total · 2 tracking this week');
     expect(text).toContain(
       'Drag between quadrants to reprioritize · click → to move a task',
     );
     expect(text).not.toContain('No active plan');
-    await expect
-      .element(page.getByTitle('Add priority task'))
-      .not.toBeVisible();
+    expect(isShown(page.getByTitle('Add priority task'))).toBe(false);
   });
 
   it('priorities:BAR-1 priorities:BAR-1-2 priorities:HINT-1 priorities:HINT-1-2 mobile: the name, the two counts and +, with no hint bar', async () => {
     await useMobileWidth();
     await renderPage(matrixPage());
-    await expect.element(page.getByText('My Priorities')).toBeVisible();
-    await expect.element(page.getByTitle('Add priority task')).toBeVisible();
+    expect(isShown(page.getByText('My Priorities'))).toBe(true);
+    expect(isShown(page.getByTitle('Add priority task'))).toBe(true);
     const text = readText(document.body);
     expect(text).toContain('8 total · 2 this week');
     expect(text).not.toContain('tracking this week');
@@ -308,10 +308,10 @@ describe('title bar and hint bar', () => {
         'No active plan — Create Plan to track tasks this week · you can still mark tasks done',
       );
       const createPlan = page.getByRole('link', {name: 'Create Plan'});
-      await expect.element(createPlan).toBeVisible();
-      await expect
-        .element(createPlan)
-        .toHaveAttribute('href', '/kanban/plans/new');
+      expect(isShown(createPlan)).toBe(true);
+      expect(createPlan.element().getAttribute('href')).toBe(
+        '/kanban/plans/new',
+      );
       expect(readText(document.body)).not.toContain('Drag between quadrants');
     });
   });
@@ -373,7 +373,7 @@ describe('matrix', () => {
       const add = page
         .elementLocator(getQuadrant(quadrant))
         .getByRole('button', {name: 'Add', exact: true});
-      await expect.element(add).toBeVisible();
+      expect(isShown(add)).toBe(true);
       const cards = getQuadrant(quadrant).querySelectorAll(
         '[data-rfd-draggable-id]',
       );
@@ -421,6 +421,18 @@ describe('cards', () => {
       await card.hover();
       await expect.element(send).toBeVisible();
     }
+  });
+
+  it('priorities:CARD-1-1 desktop: a long description stays on one line', async () => {
+    const readHeights = () =>
+      [GYM, DENTIST].map(({id}) => getCard(id).getBoundingClientRect().height);
+    await renderPage(
+      matrixPage(
+        patchTask(GYM.id, {description: 'Ask for trial sessions. '.repeat(20)}),
+      ),
+    );
+    const [longHeight, shortHeight] = readHeights();
+    expect(longHeight).toBe(shortHeight);
   });
 
   it('priorities:CARD-1 priorities:CARD-1-2 priorities:CARD-2 priorities:CARD-2-2 mobile: title and size alone; a tracked card is dimmed, with ★ in place of the size', async () => {
@@ -614,7 +626,7 @@ describe('reprioritizing', () => {
     const answer = holdAnswer(updateTaskQuadrantAction);
     await useMobileWidth();
     const {rerender} = await renderPage(matrixPage());
-    await commands.dragWithFinger(
+    await commands.dragOntoWithFinger(
       matrixCard(GIFT.id),
       matrixCard(findTask('Try pottery class').id),
     );
@@ -634,9 +646,11 @@ describe('reprioritizing', () => {
     const readDropHints = () =>
       QUADRANTS.map(
         quadrant =>
-          readText(getQuadrant(quadrant))
-            .match(/Drop here — mark [\w &]+/)?.[0]
-            .trim() ?? null,
+          [...getQuadrant(quadrant).querySelectorAll('div')].find(
+            element =>
+              element.checkVisibility() &&
+              element.textContent.startsWith('Drop here'),
+          )?.textContent ?? null,
       );
     expect(readDropHints()).toEqual([null, null, null, null]);
 
@@ -649,9 +663,8 @@ describe('reprioritizing', () => {
     ].entries()) {
       await commands.movePointer(quadrantList(QUADRANTS[index]));
       await expect
-        .poll(() => readDropHints()[index]?.startsWith(hint))
-        .toBe(true);
-      expect(readDropHints().filter(Boolean)).toHaveLength(1);
+        .poll(readDropHints)
+        .toEqual(QUADRANTS.map((_, at) => (at === index ? hint : null)));
     }
 
     await commands.movePointer(quadrantList(SCHEDULE));

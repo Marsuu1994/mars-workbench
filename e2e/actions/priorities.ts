@@ -4,6 +4,7 @@
  * so a test is written once and runs in both projects.
  */
 import type {Locator, Page} from '@playwright/test';
+import {DRAG_STEPS, dragWithFinger} from '../../test/fingerDrag';
 import {expect, waitForServerAction} from '../fixtures';
 
 const PRIORITIES_PATH = '/kanban/priorities';
@@ -17,12 +18,6 @@ const QUADRANT_ID: Record<QuadrantName, string> = {
   'Squeeze In': 'SQUEEZE_IN',
   'Maybe Later': 'MAYBE_LATER',
 };
-
-/** How many moves a drag takes: the drag library follows the moves. */
-const DRAG_STEPS = 10;
-
-/** Longer than a finger must rest on a card before it drags it. */
-const LONG_PRESS_MS = 300;
 
 /** A one-off's card on the matrix by its title. */
 export const findMatrixCard = (page: Page, title: string) =>
@@ -118,28 +113,7 @@ export const dragToQuadrant = async (
   const end = await findCentre(findQuadrant(page, quadrant));
   const saved = waitForServerAction(page, PRIORITIES_PATH);
   if (isMobile) {
-    const session = await page.context().newCDPSession(page);
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [start],
-    });
-    await page.waitForTimeout(LONG_PRESS_MS);
-    for (let step = 1; step <= DRAG_STEPS; step++) {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [
-          {
-            x: start.x + ((end.x - start.x) * step) / DRAG_STEPS,
-            y: start.y + ((end.y - start.y) * step) / DRAG_STEPS,
-          },
-        ],
-      });
-    }
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    });
-    await session.detach();
+    await dragWithFinger(page, start, end);
   } else {
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
