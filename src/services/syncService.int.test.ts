@@ -9,13 +9,8 @@ import {
   projectPatchSchema,
   updatePlanSchema,
 } from '@/schemas';
-import {
-  PeriodType,
-  PlanMode,
-  PriorityQuadrant,
-  TaskStatus,
-  TaskType,
-} from '@/utils/enums';
+import {PeriodType, PlanMode, TaskStatus, TaskType} from '@/utils/enums';
+import {PLANNING_ERROR} from '@/utils/errorMessages';
 import {
   createOneOff,
   createProjectWithSteps,
@@ -318,124 +313,121 @@ describe('when it runs', () => {
   type EndedWeek = Awaited<ReturnType<typeof createEndedWeek>>;
 
   /**
-   * Where last week's plan stands after each of these is the first thing to
-   * happen in the new week, each for a user of its own.
+   * Runs one call as the first thing to happen in the new week, for a user of
+   * its own. `check` asserts what the call gave: it must already see the week
+   * as over, which it only does when the sync runs before it reads the plan.
    */
-  const readPlanStatusAfterEach = async (
-    firstCalls: Record<string, (week: EndedWeek) => Promise<unknown>>,
-  ) => {
-    const statusByCall: Record<string, PlanStatus> = {};
-    for (const [name, call] of Object.entries(firstCalls)) {
-      const week = await createEndedWeek();
-      // Some refuse, now that the week is over: only the sync matters here
-      await call(week).catch(() => undefined);
-      statusByCall[name] = await readPlanStatus(week.planId);
-    }
-    return statusByCall;
+  const expectSyncFirst = async (check: (week: EndedWeek) => Promise<void>) => {
+    const week = await createEndedWeek();
+    await check(week);
+    expect(await readPlanStatus(week.planId)).not.toBe(PlanStatus.ACTIVE);
+  };
+
+  /** The plan a task is on, or null. */
+  const readTaskPlanId = async (taskId: string) => {
+    const {planId} = await prisma.task.findUniqueOrThrow({where: {id: taskId}});
+    return planId;
   };
 
   it('shared:RUN-1 shared:RUN-1-1 before the board, the matrix, Projects or a plan page shows', async () => {
-    expect(
-      await readPlanStatusAfterEach({
-        board: ({user}) => fetchBoard(user),
-        matrix: ({user}) => fetchPriorityMatrix(user),
-        projects: ({user}) => fetchProjectsPage(user),
-        newPlan: ({user}) => fetchNewPlanForm(user),
-        editPlan: ({user, planId}) => fetchEditPlanForm(user, planId),
-      }),
-    ).toEqual({
-      board: PlanStatus.PENDING_UPDATE,
-      matrix: PlanStatus.PENDING_UPDATE,
-      projects: PlanStatus.PENDING_UPDATE,
-      newPlan: PlanStatus.PENDING_UPDATE,
-      editPlan: PlanStatus.PENDING_UPDATE,
+    await expectSyncFirst(async ({user}) => {
+      expect(await fetchBoard(user)).toBeNull();
+    });
+    await expectSyncFirst(async ({user}) => {
+      expect((await fetchPriorityMatrix(user)).activePlan).toBeNull();
+    });
+    await expectSyncFirst(async ({user}) => {
+      expect((await fetchProjectsPage(user)).activePlanId).toBeNull();
+    });
+    // The new plan's form starts from the plan whose week just ended
+    await expectSyncFirst(async ({user, planId}) => {
+      expect((await fetchNewPlanForm(user)).plan?.id).toBe(planId);
+    });
+    await expectSyncFirst(async ({user, planId}) => {
+      expect(await fetchEditPlanForm(user, planId)).toBeNull();
     });
   });
 
   it('shared:RUN-1 shared:RUN-1-3 before the matrix tracks or finishes a one-off', async () => {
-    expect(
-      await readPlanStatusAfterEach({
-        track: ({user, oneOffId}) =>
-          trackTaskThisWeek(user, oneOffId, TaskStatus.TODO),
-        finish: ({user, oneOffId}) => completeMatrixTask(user, oneOffId),
-      }),
-    ).toEqual({
-      track: PlanStatus.PENDING_UPDATE,
-      finish: PlanStatus.PENDING_UPDATE,
+    await expectSyncFirst(async ({user, oneOffId}) => {
+      expect(await trackTaskThisWeek(user, oneOffId, TaskStatus.TODO)).toEqual({
+        error: 'noActivePlan',
+      });
+    });
+    await expectSyncFirst(async ({user, oneOffId}) => {
+      expect(await completeMatrixTask(user, oneOffId)).toMatchObject({
+        task: {status: TaskStatus.DONE, planId: null},
+      });
     });
   });
 
   it('shared:RUN-1 shared:RUN-1-4 before Projects puts a step on the week or takes one back', async () => {
-    expect(
-      await readPlanStatusAfterEach({
-        schedule: ({user, upcomingStepId}) =>
-          scheduleProjectStep(user, upcomingStepId),
-        takeBack: ({user, scheduledStepId}) =>
-          unscheduleProjectStep(user, scheduledStepId),
-      }),
-    ).toEqual({
-      schedule: PlanStatus.PENDING_UPDATE,
-      takeBack: PlanStatus.PENDING_UPDATE,
+    await expectSyncFirst(async ({user, upcomingStepId}) => {
+      expect(await scheduleProjectStep(user, upcomingStepId)).toEqual({
+        error: 'noActivePlan',
+      });
+    });
+    await expectSyncFirst(async ({user, planId, scheduledStepId}) => {
+      expect(await unscheduleProjectStep(user, scheduledStepId)).toEqual({
+        error: 'stepNotFound',
+      });
+      expect(await readTaskPlanId(scheduledStepId)).toBe(planId);
     });
   });
 
   it('shared:RUN-1 shared:RUN-1-5 before a plan page saves', async () => {
-    expect(
-      await readPlanStatusAfterEach({
-        create: ({user, templateId}) =>
-          createPlan(
-            user,
-            createPlanSchema.parse({
-              periodType: PeriodType.WEEKLY,
-              templates: [{templateId, type: TaskType.WEEKLY, frequency: 1}],
-            }),
-          ),
-        update: ({user, planId}) =>
-          updatePlan(
-            user,
-            planId,
-            updatePlanSchema.parse({description: 'Late'}),
-          ),
-      }),
-    ).toEqual({
-      // Closed by the sync, then completed by the plan that follows it
-      create: PlanStatus.COMPLETED,
-      update: PlanStatus.PENDING_UPDATE,
+    await expectSyncFirst(async ({user, templateId}) => {
+      const input = createPlanSchema.parse({
+        periodType: PeriodType.WEEKLY,
+        templates: [{templateId, type: TaskType.WEEKLY, frequency: 1}],
+      });
+      expect(await createPlan(user, input)).toMatchObject({
+        status: PlanStatus.ACTIVE,
+      });
+    });
+    await expectSyncFirst(async ({user, planId}) => {
+      const input = updatePlanSchema.parse({description: 'Late'});
+      expect(await updatePlan(user, planId, input)).toEqual({
+        error: 'planNotActive',
+      });
     });
   });
 
   it('shared:RUN-1 shared:RUN-1-6 before Claude reads the planning context, or changes a plan, a project or one-offs', async () => {
-    expect(
-      await readPlanStatusAfterEach({
-        readContext: ({user}) => getPlanningContext(user),
-        createPlan: ({user}) =>
-          createWeek(user, {newTemplates: [newHabit('Read', TaskType.WEEKLY)]}),
-        updatePlan: ({user, planId}) =>
-          patchActivePlan(
-            user,
-            planPatchSchema.parse({planId, description: 'Late'}),
-          ),
-        updateProject: ({user, projectId}) =>
-          patchProject(
-            user,
-            projectPatchSchema.parse({projectId, title: 'Biology'}),
-          ),
-        updateOneOffs: ({user, oneOffId}) =>
-          patchOneOffTasks(
-            user,
-            oneOffTasksPatchSchema.parse({
-              reprioritizeTasks: [
-                {taskId: oneOffId, quadrant: PriorityQuadrant.SCHEDULE},
-              ],
-            }),
-          ),
-      }),
-    ).toEqual({
-      readContext: PlanStatus.PENDING_UPDATE,
-      createPlan: PlanStatus.COMPLETED,
-      updatePlan: PlanStatus.PENDING_UPDATE,
-      updateProject: PlanStatus.PENDING_UPDATE,
-      updateOneOffs: PlanStatus.PENDING_UPDATE,
+    await expectSyncFirst(async ({user, planId}) => {
+      const {activePlan, lastPlan} = await getPlanningContext(user);
+      expect(activePlan).toBeNull();
+      expect(lastPlan?.planId).toBe(planId);
+    });
+    await expectSyncFirst(async ({user, planId}) => {
+      const {plan} = await createWeek(user, {
+        newTemplates: [newHabit('Read', TaskType.WEEKLY)],
+      });
+      expect(plan.planId).not.toBe(planId);
+    });
+    await expectSyncFirst(async ({user, planId}) => {
+      const patch = planPatchSchema.parse({planId, description: 'Late'});
+      await expect(patchActivePlan(user, patch)).rejects.toThrow(
+        PLANNING_ERROR.NO_ACTIVE_PLAN(planId),
+      );
+    });
+    // A step or a one-off finished now doesn't count for the week that ended
+    await expectSyncFirst(async ({user, projectId, upcomingStepId}) => {
+      await patchProject(
+        user,
+        projectPatchSchema.parse({
+          projectId,
+          completeStepIds: [upcomingStepId],
+        }),
+      );
+      expect(await readTaskPlanId(upcomingStepId)).toBeNull();
+    });
+    await expectSyncFirst(async ({user, oneOffId}) => {
+      await patchOneOffTasks(
+        user,
+        oneOffTasksPatchSchema.parse({completeTaskIds: [oneOffId]}),
+      );
+      expect(await readTaskPlanId(oneOffId)).toBeNull();
     });
   });
 });

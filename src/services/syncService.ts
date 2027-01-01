@@ -28,9 +28,9 @@ import {sizeToPoints} from '../utils/sizeUtils';
 
 /**
  * Run daily sync for a plan: expire stale tasks and generate today's daily tasks.
- * Safe to run twice, even at the same moment: two requests can both read
- * `lastSyncDate` as stale, so the unique key on a daily task (`uq_task_daily`)
- * is what makes the second run's inserts skipped duplicates.
+ * Safe to run twice, even at the same moment. Two requests can both read
+ * `lastSyncDate` as stale, so the unique key on a daily task
+ * (`uq_task_daily`) makes the second run skip its inserts as duplicates.
  * Standalone and reusable (e.g., by a future cron job).
  */
 export async function runDailySync(
