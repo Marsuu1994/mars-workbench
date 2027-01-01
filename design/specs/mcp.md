@@ -1,6 +1,6 @@
 # MCP Flows
 
-Flows for planning with Claude over the remote MCP server (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user approves the list of changes. Connecting Claude and the token checks: `design/specs/auth.md`. Where a flow here leans on a page's flow, it names the doc.
+Flows for planning with Claude over MCP (`/api/mcp`, `src/mcp/`) — the week, habits, projects and one-offs, each written only once the user approves the changes. Saving to the dump: `design/specs/dump.md`. Connecting Claude and the token checks: `design/specs/auth.md`. Where a flow here leans on a page's flow, it names the doc.
 
 ---
 

@@ -16,7 +16,7 @@ const REVIEW_BEFORE_WRITE =
 
 export const TOOL_DESCRIPTIONS = {
   GET_PLANNING_GUIDE_BEFORE_EVERYTHING:
-    'How planning works in Mars Workbench: the rules, the three kinds of work (habits, projects, one-offs), how to plan a week, how to start something new, how to change a project, how to keep one-offs, the review list to post before every write, and what each write changes. Call this before anything else in a conversation, and again if you no longer have it.',
+    'How planning works in Mars Workbench: the rules, the three kinds of work (habits, projects, one-offs), how to plan a week, how to start something new, how to change a project, how to keep one-offs, how to save to the dump, the review list to post before every write, and what each write changes. Call this before anything else in a conversation, and again if you no longer have it.',
   GET_PLANNING_CONTEXT:
     READ_GUIDE_FIRST +
     "Read what you need to plan the user's week, habits and projects in Mars Workbench: today's date and week; this week's active plan (its habits with type, frequency and progress so far, plus the one-off tasks and project steps on it); last week's finished plan with per-habit completion stats, its project steps and one-off tasks (done, and unfinished ones that can carry over); the user's habits (templates); their projects, each with its goal, progress and whole path of steps; and their unfinished one-off tasks on the priority matrix, each with its quadrant and whether it is on this week, last week or no week. Call it before you propose or change anything — the ids the other tools take come from here.",
@@ -48,4 +48,8 @@ export const TOOL_DESCRIPTIONS = {
     READ_GUIDE_FIRST +
     REVIEW_BEFORE_WRITE +
     "Mark the user's one-off tasks done (completeTaskIds) or move them to another quadrant (reprioritizeTasks), by taskId from get_planning_context; unfinished tasks only. Done is final — the user can't undo it — so pass only the tasks the user said are done. A task done while on no week counts toward this week's active plan, if there is one. It never puts a task on a week or takes one off: that is update_plan's addOneOffTaskIds and removeOneOffTaskIds.",
+  CREATE_DUMP_ENTRY:
+    READ_GUIDE_FIRST +
+    REVIEW_BEFORE_WRITE +
+    "Save one entry to the user's dump, their page of plain-text notes in Mars Workbench — only when the user clearly says to put something in their dump. Pass their own words; if they spoke, turn the speech into text first. Show the user the exact text and wait for their yes, then save it, then reply that it is in their dump. An entry can't be edited or deleted once saved. Needs no get_planning_context.",
 };

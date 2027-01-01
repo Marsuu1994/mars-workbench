@@ -50,6 +50,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
    - It reads the planning guide and the week: plans, habits, projects with their paths, and the matrix's one-offs.
    - Once the user approves the list of changes, Claude creates or patches the plan, edits habits, and creates or patches projects, marking their steps done too.
    - It adds one-offs to the matrix, completes them or moves them between quadrants, never onto a week.
+   - When the user asks it to, it saves their words to the dump as one entry.
 
 ### Auth
 

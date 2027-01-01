@@ -68,6 +68,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `update_project` | Patch a project (title, goal, archive, add / edit / move / remove / complete steps), all or nothing | `projectPlanningService.patchProject` |
 | `create_one_off_tasks` | Add 1–20 one-offs to the priority matrix, on no week | `oneOffPlanningService.createOneOffTasks` |
 | `update_one_off_tasks` | Mark one-offs done and move them between quadrants, all or nothing | `oneOffPlanningService.patchOneOffTasks` |
+| `create_dump_entry` | Save one entry to the dump, in the user's own words | `dumpService.captureDumpEntry` |
 
 ## Services (src/services)
 
@@ -124,7 +125,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `scheduleProjectStep` | `ensureSynced` → put an unscheduled step on the active plan |
 | `unscheduleProjectStep` | Take back a scheduled step still in the backlog |
 | **`dumpService.ts`** | |
-| `captureDumpEntry` | Quick Capture: one insert |
+| `captureDumpEntry` | Quick Capture and MCP `create_dump_entry`: one insert |
 | `fetchDumpFeedPage` | One feed page, newest first, with the opaque cursor encoded and decoded here (an undecodable one is an error) |
 | `countDumpFeed` | Total entry count for the dump title bar |
 | **`oauthConsentService.ts`** | |

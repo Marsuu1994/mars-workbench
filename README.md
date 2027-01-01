@@ -71,8 +71,9 @@ What you can do in the app today, page by page. How it is built lives in `design
 
 - Add the app to Claude as a custom connector (its `/api/mcp` address) and plan the week in conversation.
 - Claude recaps last week, asks what to keep or change, then writes the plan, habits and projects once you agree.
-- Tell Claude which project steps you finished and it marks them done, whether or not they were on this week.
-- It also manages one-offs: adds them, moves them between quadrants, marks them done and puts them on this week.
+- Tell Claude which project steps you finished, on this week or not, and it marks them done.
+- It adds one-offs, moves them between quadrants, marks them done and puts them on this week.
+- Tell Claude to dump something; it saves your words once you agree.
 
 ### Priorities
 
@@ -83,7 +84,7 @@ What you can do in the app today, page by page. How it is built lives in `design
 ### Dump
 
 - Write down whatever is on your mind without sorting it. Entries are grouped by day, newest first.
-- For now it only keeps them; nothing processes them yet.
+- Nothing processes them yet.
 - Add this page to your phone's home screen and it gets its own Dump icon, beside the app's, that opens straight here.
 
 ### Sign-in and settings

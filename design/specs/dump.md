@@ -35,6 +35,8 @@ User navigates to `/kanban/dump` via the "Dump" sidebar item (desktop) or the "D
 
 User types into the composer, pinned under the title bar, and dumps: the "Dump" button, or ⌘/Ctrl+Enter on desktop.
 
+Or the user tells Claude, connected to `/api/mcp`, to put something in their dump. Claude shows the exact text, or the transcript if the user spoke. Once the user approves it, `create_dump_entry` saves it, with the server check of step 1 and the insert of step 3.
+
 ### Steps
 
 1. Validate: trimmed non-empty, at most `DUMP_ENTRY_MAX_LENGTH` (10,000 chars) — the field stops there, and the server checks the same.

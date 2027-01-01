@@ -5,6 +5,7 @@
  */
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {prisma} from '@/lib/prisma';
+import {DUMP_ENTRY_MAX_LENGTH} from '@/utils/dump';
 import {PriorityQuadrant, TaskSize, TaskType} from '@/utils/enums';
 import {newHabit, newUserId} from '../../../../test/factories';
 import {MOMENTS, freezeTime} from '../../../../test/time';
@@ -70,6 +71,7 @@ describe('tools/list', () => {
       'update_project',
       'create_one_off_tasks',
       'update_one_off_tasks',
+      'create_dump_entry',
     ]);
     // A change here changes what Claude sees: update the snapshot on purpose
     expect(tools).toMatchSnapshot();
@@ -168,6 +170,31 @@ describe('tools/call', () => {
       },
       oneOffTasks: [{taskId: passport.taskId, state: 'UNTRACKED'}],
     });
+  });
+
+  it('saves a dump entry as the user wrote it, trimmed, and returns it', async () => {
+    const result = await callTool('create_dump_entry', {
+      content: '  想换个工作\n也许先改简历  ',
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({
+      entry: {content: '想换个工作\n也许先改简历'},
+    });
+    expect(
+      await prisma.dumpEntry.findMany({
+        where: {userId},
+        select: {content: true, isProcessed: true},
+      }),
+    ).toEqual([{content: '想换个工作\n也许先改简历', isProcessed: false}]);
+  });
+
+  it('refuses an empty or too long dump entry and saves nothing', async () => {
+    for (const content of ['   ', 'x'.repeat(DUMP_ENTRY_MAX_LENGTH + 1)]) {
+      const result = await callTool('create_dump_entry', {content});
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toMatch(/content/i);
+    }
+    expect(await prisma.dumpEntry.count({where: {userId}})).toBe(0);
   });
 
   it('answers a planning error with isError and the reason', async () => {

@@ -569,3 +569,10 @@ export const oneOffTasksPatchSchema = z
     {message: 'The patch changes nothing'},
   );
 export type OneOffTasksPatchInput = z.infer<typeof oneOffTasksPatchSchema>;
+
+// create_dump_entry: the composer's own field, described for the model.
+export const dumpEntrySpecSchema = z.object({
+  content: createDumpEntrySchema.shape.content.describe(
+    "The entry as plain text, in the user's own words and language; the transcript if they spoke",
+  ),
+});
