@@ -129,41 +129,61 @@ describe('Settings', () => {
 
 describe('Settings coming in', () => {
   const findBox = () => findDialog().querySelector('.modal-box')!;
-  /** Opens Settings, and reads its box where its motion starts and ends. */
+  /**
+   * Opens Settings, and reads its box where its motion starts and ends. Each
+   * transition is paused as it begins, so a slow run can't miss it.
+   */
   const measureOpening = async () => {
+    // The close event comes after the dialog has closed, and closes the store too
+    const closed = new Promise(resolve => {
+      findDialog().addEventListener('close', resolve, {once: true});
+    });
     useSettingsStore.getState().close();
-    await expect.poll(() => findDialog().open).toBe(false);
+    await closed;
     for (const motion of findBox().getAnimations()) motion.finish();
+
+    const findTransitions = () =>
+      findBox()
+        .getAnimations()
+        .filter(motion => motion instanceof CSSTransition);
+    const pauseAtStart = () => {
+      for (const motion of findTransitions()) {
+        motion.pause();
+        motion.currentTime = 0;
+      }
+    };
+    findBox().addEventListener('transitionrun', pauseAtStart);
     await openSettings();
-    const motions = findBox()
-      .getAnimations()
-      .filter(motion => motion instanceof CSSTransition);
-    for (const motion of motions) {
-      motion.pause();
-      motion.currentTime = 0;
-    }
+    await expect
+      .poll(() => findTransitions().map(({playState}) => playState))
+      .toContain('paused');
+    findBox().removeEventListener('transitionrun', pauseAtStart);
     const start = findBox().getBoundingClientRect();
-    for (const motion of motions) motion.finish();
+    for (const motion of findTransitions()) motion.finish();
     return {start, end: findBox().getBoundingClientRect()};
   };
 
-  it('auth:FX-4 each time it opens, slides up from below the bottom edge on mobile, and rises and grows on desktop', async () => {
-    const original = {width: window.innerWidth, height: window.innerHeight};
-    onTestFinished(() => page.viewport(original.width, original.height));
+  beforeEach(() => {
+    const {innerWidth, innerHeight} = window;
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+  });
 
-    await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
-    for (let opening = 0; opening < 2; opening++) {
-      const {start, end} = await measureOpening();
-      expect(start.top).toBeGreaterThanOrEqual(window.innerHeight);
-      expect(end.bottom).toBeCloseTo(window.innerHeight, 0);
-    }
-
+  it('auth:FX-4 auth:FX-4-1 on desktop, rises and grows into place each time it opens', async () => {
     await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
     for (let opening = 0; opening < 2; opening++) {
       const {start, end} = await measureOpening();
       const middleOf = ({top, bottom}: DOMRect) => (top + bottom) / 2;
       expect(middleOf(start)).toBeGreaterThan(middleOf(end));
       expect(start.width).toBeLessThan(end.width);
+    }
+  });
+
+  it('auth:FX-4 auth:FX-4-2 on mobile, slides up from below the bottom edge each time it opens', async () => {
+    await page.viewport(MOBILE_VIEWPORT.width, MOBILE_VIEWPORT.height);
+    for (let opening = 0; opening < 2; opening++) {
+      const {start, end} = await measureOpening();
+      expect(start.top).toBeGreaterThanOrEqual(window.innerHeight);
+      expect(end.bottom).toBeCloseTo(window.innerHeight, 0);
     }
   });
 });

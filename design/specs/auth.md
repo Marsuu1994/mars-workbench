@@ -21,9 +21,9 @@ How a client gets its token, step by step: `design/baseline.md › Connecting a 
 
 ### Sign-in page
 
-- **ST-1 Signed out** — The sign-in page shows, with no error (SIGN-1).
+- **ST-1 Signed out** — The server sends no user. The sign-in page shows, with no error (SIGN-1).
 - **ST-2 Sign-in failed** — When a sign-in doesn't go through, the server sends the user back to the sign-in page, marked as failed. The page says **Sign-in failed. Please try again.** above its button. The next try still leads to the page the user asked for (R2).
-- **ST-3 Already signed in** — The sign-in page doesn't show. The user goes straight to where a sign-in would have led (R2).
+- **ST-3 Already signed in** — The server sends the user's name and email, as on every page, and the page itself then moves the user on. The sign-in page doesn't show. The user goes straight to where a sign-in would have led (R2).
 
 ### Consent page
 
@@ -76,7 +76,9 @@ How each `fx-*` motion looks is in `.claude/rules/project/design.md › Motion` 
 - **FX-1** When the sign-in page or the consent page opens, its parts fade in one after another, the top ones first. This is the `fadeUp` animation, which has no `fx-*` utility.
 - **FX-2** Behind the sign-in page and the consent page, a faint grid moves slowly the whole time, with `fx-grid-flow`. Under reduced motion it stands still.
 - **FX-3** The shadow around the app's mark, on the sign-in page and the consent screen, slowly fades in and out the whole time, with `fx-glow-pulse`. Under reduced motion it holds still, at full strength.
-- **FX-4** Each time Settings opens, it slides up from below the bottom edge on mobile, and rises a little as it grows to its size on desktop. This is daisyUI's own `modal` transition, not an `fx-*` utility.
+- **FX-4** Each time Settings opens, it moves into place with daisyUI's own `modal` transition, not an `fx-*` utility:
+  - **FX-4-1** desktop: it rises a little as it grows to its size
+  - **FX-4-2** mobile: it slides up from below the bottom edge
 
 ## Actions
 
