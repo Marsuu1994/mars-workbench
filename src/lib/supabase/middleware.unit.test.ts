@@ -1,3 +1,4 @@
+// Spec: design/specs/auth.md
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {NextRequest} from 'next/server';
 import {updateSession} from './middleware';
@@ -60,15 +61,14 @@ afterEach(() => {
 });
 
 describe('updateSession with an expired access token', () => {
-  it.each([500, 503, 520, 525])(
-    'keeps the user signed in when Auth answers one refresh with a %i error page',
-    async status => {
+  for (const status of [500, 503, 520, 525]) {
+    it(`auth:R3 keeps the user signed in when Auth answers one refresh with a ${status} error page`, async () => {
       mockAuthFailingOnce(status);
 
       const response = await updateSession(buildDumpRequest());
 
       expect(response.headers.get('location')).toBeNull();
       expect(response.cookies.get(SESSION_COOKIE)?.value).toMatch(/^base64-/);
-    },
-  );
+    });
+  }
 });

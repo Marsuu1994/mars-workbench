@@ -70,7 +70,7 @@ How each motion looks (what moves, for how long) is its `fx-*` utility's, in `.c
 
 ## Rules
 
-- **R1** Anyone can open the Demos page and load its videos and posters without signing in, in every build, like the rest of the Design Console (`design/specs/auth.md › Rules`).
+- **R1** Anyone can open the Demos page and load its videos and posters without signing in, in every build, like the rest of the Design Console (`design/specs/auth.md › R1`).
 
 ## Journeys
 

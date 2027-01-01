@@ -15,7 +15,7 @@ interface ConsentPageProps {
 /**
  * Where Supabase's OAuth 2.1 server sends the user when a client (Claude)
  * asks to connect. Signed-out visitors never reach it: the proxy sends them
- * through login and back here. See OAuth Consent Flow.
+ * through login and back here. See design/specs/auth.md.
  */
 export default async function ConsentPage({searchParams}: ConsentPageProps) {
   const {[AUTHORIZATION_ID_PARAM]: authorizationIdParam} = await searchParams;

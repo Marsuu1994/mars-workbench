@@ -13,7 +13,7 @@ colour, themes, type and motion are in `.claude/rules/common/design.md` and `.cl
 | `design/design-language/p5-dark.md` | `p5-dark` | "P5 dark" | Shipped |
 
 New-user default is `mars-dark`; theme is an explicit user choice
-(cookie-persisted — see `design/specs/auth.md`, Theme Change Flow).
+(cookie-persisted — see `design/specs/auth.md › Theme`).
 
 ## FX utility layer — API + Mission Control HUD skin
 

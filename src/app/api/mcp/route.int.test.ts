@@ -1,14 +1,17 @@
+// Spec: design/specs/auth.md
 /**
  * The MCP endpoint end to end, minus HTTP and OAuth: JSON-RPC requests go
  * straight to the route handler, acting as MCP_DEV_USER_ID (local development
  * identity), through the tool schemas and services into the test database.
  */
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, onTestFinished, vi} from 'vitest';
 import {prisma} from '@/lib/prisma';
 import {DUMP_ENTRY_MAX_LENGTH} from '@/utils/dump';
 import {PriorityQuadrant, TaskSize, TaskType} from '@/utils/enums';
 import {newHabit, newUserId} from '../../../../test/factories';
 import {MOMENTS, freezeTime} from '../../../../test/time';
+import {getStatelessClient} from '@/lib/supabase/stateless';
+import {getAuthorizationServerUrl} from '@/mcp/middleware/auth';
 import {POST} from './route';
 
 let userId: string;
@@ -17,6 +20,7 @@ beforeEach(() => {
   userId = newUserId();
   vi.stubEnv('MCP_DEV_USER_ID', userId);
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:54321');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY', 'publishable');
   freezeTime(MOMENTS.WEDNESDAY_NOON);
 });
 
@@ -47,6 +51,7 @@ const sendRpc = async (
   const event = text.split('\n').find(line => line.startsWith('data: '));
   return {
     status: response.status,
+    whereToConnect: response.headers.get('www-authenticate'),
     body: text ? JSON.parse(event ? event.slice('data: '.length) : text) : null,
   };
 };
@@ -264,12 +269,60 @@ describe('subscriptions/listen', () => {
 });
 
 describe('authentication', () => {
-  it('answers 401 to a bearer token that does not verify', async () => {
-    const {status} = await sendRpc(
+  it('auth:R5 auth:R5-2 refuses a token that does not verify, and says where to connect', async () => {
+    const {status, whereToConnect} = await sendRpc(
       'tools/list',
       {},
       {authorization: 'Bearer not-a-jwt'},
     );
     expect(status).toBe(401);
+    expect(whereToConnect).toContain(
+      'http://localhost:3000/.well-known/oauth-protected-resource/api/mcp',
+    );
+  });
+
+  it('auth:R6 a client with no scopes writes as the user who allowed it', async () => {
+    const allowingUserId = newUserId();
+    const getClaims = vi
+      .spyOn(getStatelessClient().auth, 'getClaims')
+      .mockResolvedValue({
+        data: {
+          claims: {
+            iss: getAuthorizationServerUrl(),
+            sub: allowingUserId,
+            client_id: 'claude',
+            exp: Math.floor(Date.now() / 1000) + 60,
+          },
+        },
+        error: null,
+      } as unknown as Awaited<
+        ReturnType<ReturnType<typeof getStatelessClient>['auth']['getClaims']>
+      >);
+    onTestFinished(() => getClaims.mockRestore());
+
+    const {status, body} = await sendRpc(
+      'tools/call',
+      {
+        name: 'create_one_off_tasks',
+        arguments: {
+          tasks: [
+            {
+              title: 'Renew passport',
+              size: TaskSize.SMALL,
+              quadrant: PriorityQuadrant.SCHEDULE,
+            },
+          ],
+        },
+      },
+      {authorization: 'Bearer token'},
+    );
+
+    expect(status).toBe(200);
+    expect(body.result.isError).toBeUndefined();
+    const userIds = [allowingUserId, userId];
+    const written = await prisma.task.findMany({
+      where: {userId: {in: userIds}},
+    });
+    expect(written.map(task => task.userId)).toEqual([allowingUserId]);
   });
 });

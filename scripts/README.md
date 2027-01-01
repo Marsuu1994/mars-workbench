@@ -36,7 +36,7 @@ These refuse any database but the local one (`localEnv.ts`):
 - `localDb.ts`: `npm run db:setup`, `db:reset` and `db:stop`.
 - `seed.ts`: the dev user and a week of data, dated from today.
 - `devSession.ts`: `npm run dev:session`, which signs in as the dev user.
-- `localAuth.ts`: creates and signs in a user, for the seed, the dev session and e2e.
+- `localAuth.ts`: creates and signs in a user, for the seed, the dev session and e2e, and registers an OAuth client for e2e.
 
 ## Reports
 

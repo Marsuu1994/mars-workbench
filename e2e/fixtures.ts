@@ -1,5 +1,6 @@
 import {expect, test as base, type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
+import {prisma} from '@/lib/prisma';
 import {createDumpEntry} from '@/lib/db/dumpEntries';
 import {signInAsStorageState, upsertPasswordUser} from '../scripts/localAuth';
 import {
@@ -29,6 +30,31 @@ const createE2eUser = async (): Promise<E2eUser> => {
   const user = {id, email: `${id}@${E2E_EMAIL_DOMAIN}`, password: E2E_PASSWORD};
   await upsertPasswordUser(user);
   return user;
+};
+
+/** A second user beside the test's own, signed in, as storageState. */
+export const signInAsNewUser = async () =>
+  signInAsStorageState(await createE2eUser());
+
+/**
+ * A one-time code that signs this user in, as Supabase Auth keeps it once
+ * Google has said who they are. Written straight to Auth's table: no API makes
+ * one without going to Google.
+ */
+export const issueSignInCode = async (
+  userId: string,
+  codeChallenge: string,
+) => {
+  const code = randomUUID();
+  await prisma.$executeRaw`
+    INSERT INTO auth.flow_state
+      (id, user_id, auth_code, code_challenge_method, code_challenge,
+       provider_type, authentication_method, created_at, updated_at,
+       auth_code_issued_at, provider_access_token, provider_refresh_token)
+    VALUES
+      (${randomUUID()}::uuid, ${userId}::uuid, ${code}, 's256',
+       ${codeChallenge}, 'google', 'oauth', now(), now(), now(), '', '')`;
+  return code;
 };
 
 /** `test/factories.ts` with the test's own user filled in. */

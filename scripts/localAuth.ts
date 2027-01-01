@@ -1,7 +1,7 @@
 /**
- * Password users on the local stack's Auth, for the seed, `npm run
- * dev:session` and the e2e setup: create one with a fixed id, and sign one in
- * the way a browser would, as Playwright storageState.
+ * The local stack's Auth, for the seed, `npm run dev:session` and the e2e
+ * setup: create a password user with a fixed id, sign one in the way a browser
+ * would, as Playwright storageState, and register an OAuth client.
  */
 import {createServerClient} from '@supabase/ssr';
 import {createClient} from '@supabase/supabase-js';
@@ -15,17 +15,32 @@ interface PasswordUser {
 
 const APP_COOKIE_DOMAIN = 'localhost';
 
+/** The admin API of the local stack's Auth. */
+const createAdminClient = () =>
+  createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, getLocalSecretKey(), {
+    auth: {persistSession: false},
+  });
+
+/** Register an app that connects over OAuth, as Claude does, by its name. */
+export const createOAuthClient = async (name: string, redirectUri: string) => {
+  const {data, error} = await createAdminClient().auth.admin.oauth.createClient(
+    {
+      client_name: name,
+      redirect_uris: [redirectUri],
+      token_endpoint_auth_method: 'none',
+    },
+  );
+  if (error) throw error;
+  return data.client_id;
+};
+
 /** Create the user, or reset its email and password if it exists. */
 export const upsertPasswordUser = async ({
   id,
   email,
   password,
 }: PasswordUser) => {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    getLocalSecretKey(),
-    {auth: {persistSession: false}},
-  );
+  const supabase = createAdminClient();
   const {data: existing} = await supabase.auth.admin.getUserById(id);
   const {error} = existing.user
     ? await supabase.auth.admin.updateUserById(id, {email, password})
