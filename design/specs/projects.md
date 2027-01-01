@@ -38,7 +38,9 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
 
 ## Header
 
-- **HD-1** The header shows the page's title, **Projects**. A **New project** button (A1) sits at its right end on desktop, once the user has a project. On mobile the list holds that button (LIST-4).
+- **HD-1** The header shows the page's title, **Projects**. Where **New project** (A1) is:
+  - **HD-1-1** desktop: at the header's right end, once the user has a project
+  - **HD-1-2** mobile: not in the header; the list holds it (LIST-4)
 
 ## List
 
@@ -54,7 +56,7 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
 ### Archived
 
 - **ARC-1** The Archived section shows only when a project is archived. Its header reads **Archived**, with how many there are, and opens or closes the section (A10).
-- **ARC-2** The section starts closed on every visit, or open when no project is active. The page doesn't remember how the user left it.
+- **ARC-2** Each time the page loads, the section starts closed, or open when no project is active. The page doesn't remember how the user left it. Archiving the last active project doesn't open a section that is already on the page.
 - **ARC-3** Open, the section has a row for each archived project, the newest first: its title, its done steps out of all steps, and **Unarchive** (A9). The row opens nothing: an archived project's detail never shows.
 
 ## Detail
@@ -65,20 +67,23 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
 - **SEL-2** When the address names no project, an archived one or one that doesn't exist:
   - **SEL-2-1** desktop: the newest active project is selected
   - **SEL-2-2** mobile: the list shows
-- **SEL-3** Picking a project (A3) shows its detail at once, without waiting for the server. On desktop, the selected project's card is framed in the list.
+- **SEL-3** Picking a project (A3) shows its detail at once, without waiting for the server.
+- **SEL-4** On desktop, the selected project's card is framed in the list, whether the user picked it or not.
 
 ### The project
 
 - **DET-1** The detail opens with the project's title, its goal when it has one, and **Edit** (A5). Under them, a bar and a count show its progress, **2 of 5 steps**.
 - **DET-2** On mobile, **All projects** sits above the title and goes back to the list (A4).
-- **DET-3** When a project has steps and every one is done, a notice above the path says so. It offers two ways on: adding the next steps, or **Archive** (A8). The notice goes once the project has an unfinished step.
+- **DET-3** When a project has steps and every one is done, a notice above the path says so. It says the user can add the next steps below (DET-5), and has one button, **Archive** (A8). The notice goes once the project has an unfinished step.
 - **DET-4** A project with no steps shows a box in place of its path, with **Add the first step** (A11).
 - **DET-5** Once a project has a step, **Add step** (A11) sits under its path.
 
 ### Path
 
 - **PATH-1** The path lists the done steps first, in the order they were finished. Done steps finished at the same moment go by step number. The unfinished steps follow, by step number.
-- **PATH-2** Every row shows the step's number and title. Only unfinished steps show a description, on desktop alone.
+- **PATH-2** Every row shows the step's number and title. Whether it shows the step's description too:
+  - **PATH-2-1** desktop: an unfinished step's row does, and a done step's doesn't
+  - **PATH-2-2** mobile: no row does
 - **PATH-3** A done step's row is dimmed and shows a ✓ with the day it was finished. It has no button.
 - **PATH-4** An unfinished step's row says where the step stands:
   - **PATH-4-1** this week: the row is tinted. It reads **This week · backlog** or **This week · todo**, by where the step is on the board; on mobile, **backlog** or **todo**.
@@ -103,7 +108,9 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
 
 ## Both modals
 
-- **MOD-1** A modal opens in the middle of the window on desktop, and as a sheet from the bottom on mobile.
+- **MOD-1** Where a modal opens:
+  - **MOD-1-1** desktop: in the middle of the window
+  - **MOD-1-2** mobile: as a sheet from the bottom
 - **MOD-2** A modal closes, saving nothing, with its close button, **Cancel** or Esc (A20). A press outside it doesn't close it, so a stray press never loses what the user typed.
 - **MOD-3** The button that saves is disabled while the title is empty or only spaces.
 - **MOD-4** After a save, an archive or a delete, the modal stays open until the page holds the new data. Then it closes onto the updated page.
@@ -147,15 +154,15 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
 
 - **R1** A project needs a title, and so does a step. The page holds this (MOD-3), and the server refuses a title that is empty or only spaces.
 - **R2** A project holds at most 50 steps. The server refuses one more, and the step modal says why (MOD-5).
-- **R3** A done step is locked: it can't be edited, deleted or moved, and no step can be moved before it. The page offers none of these (PATH-3), and the server refuses them.
+- **R3** A done step is locked: it can't be edited, deleted or moved, and no step can be placed right before it. The page offers none of these (PATH-3), and the server refuses them.
 - **R4** The server numbers a project's steps from 1 with no gap, after every add, delete and reorder. Moving a step can change a done step's number, but never the order of the done steps.
 - **R5** An archived project takes no change until it is unarchived: not to its title, its goal, its steps or their order. None of its steps can go on a week. The page offers none of these (ARC-3), and the server refuses them.
 - **R6** Archiving a project takes its unfinished steps off the plan they are on, this week's or last week's, and off the board. They wait in the project again, upcoming, at the same place in the path. Its done steps stay on the plan they were finished on.
 - **R7** Only the user archives a project: here (A7, A8), or by agreeing when Claude proposes it (`design/specs/mcp.md`). A project whose last step is finished stays active.
 - **R8** Unarchiving a project brings it back with every step, in the same order.
-- **R9** A project can't be deleted: the page offers only archiving.
+- **R9** A project can't be deleted: the page offers only archiving, and the server has no way to delete one.
 - **R10** An upcoming step can go on this week whatever its place in the path. The server refuses when this week has no plan, and when the step is already on a plan.
-- **R11** Only a step still in this week's backlog can be taken off the week here. The page offers it on no other step (PATH-5), and the server refuses it. A step in Todo leaves the week through the plan (`design/specs/plan.md`).
+- **R11** Only a step still in this week's backlog can be taken off the week here. The page offers it on no other step (PATH-5), and the server refuses it. A step in Todo leaves the week through the plan (`design/specs/plan.md`), when its project is archived (R6) or when it is deleted (A15).
 - **R12** The server only reads and changes the user's own projects and steps.
 
 ## Journeys
@@ -188,7 +195,8 @@ Opening the page runs the sync first (`design/specs/shared.md`). The server then
   - **J5-5** unarchive the finished project (A9): it is selected, and the Archived section holds 1
 - **J6 Put projects away - mobile**: J5 on a phone, with the same data and the same steps, except:
   - **J6-1** after each archive (A8, A7), the list shows
-  - **J6-2** unarchive the finished project (A9): its detail opens in the list's place
+  - **J6-2** pick the newer project (A3), then archive it from its modal (A5, A7)
+  - **J6-3** unarchive the finished project (A9): its detail opens in the list's place
 - **J7 A week with no plan - desktop**, with a project of one step and no plan for this week:
   - **J7-1** the warning shows above the project, and the step's **+ This week** is disabled (ST-4)
   - **J7-2** press **Create plan** (A19): the plan page opens
