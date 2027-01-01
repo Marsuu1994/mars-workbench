@@ -233,6 +233,15 @@ const readArchivedRows = () =>
   findShown('Unarchive').map(
     unarchive => (unarchive.parentElement?.innerText ?? '').split('\n')[0],
   );
+const readArchivedRowButtons = () =>
+  findShown('Unarchive').flatMap(unarchive =>
+    [...unarchive.parentElement!.querySelectorAll('button')].map(
+      ({textContent}) => textContent,
+    ),
+  );
+/** Read with no retry: how the section starts is there from the first render. */
+const isArchivedOpen = () =>
+  archivedHeader.element().getAttribute('aria-expanded') === 'true';
 
 const modal = page.getByRole('dialog');
 const getModalBox = () => {
@@ -317,9 +326,7 @@ describe('states', () => {
 
   it('projects:ST-3 projects:ST-3-1 projects:A1 projects:ARC-2 desktop: every project archived', async () => {
     await openProjects({projects: ALL_ARCHIVED_PROJECTS});
-    await expect
-      .element(archivedHeader)
-      .toHaveAttribute('aria-expanded', 'true');
+    expect(isArchivedOpen()).toBe(true);
     expect(findCards()).toHaveLength(0);
     await expect
       .element(page.getByRole('heading', {name: 'No active projects'}))
@@ -333,9 +340,7 @@ describe('states', () => {
   it('projects:ST-3 projects:ST-3-2 mobile: every project archived', async () => {
     await useMobileWidth();
     await openProjects({projects: ALL_ARCHIVED_PROJECTS});
-    await expect
-      .element(archivedHeader)
-      .toHaveAttribute('aria-expanded', 'true');
+    expect(isArchivedOpen()).toBe(true);
     await expect.element(button('New project')).toBeVisible();
     await expect
       .element(page.getByRole('heading', {name: 'No active projects'}))
@@ -472,14 +477,13 @@ describe('list', () => {
 describe('Archived', () => {
   it('projects:ARC-1 projects:ARC-2 projects:ARC-3 projects:A10 projects:R5 starts closed with its count, and opens to rows that offer only Unarchive', async () => {
     await openProjects();
+    expect(isArchivedOpen()).toBe(false);
     await expect.element(archivedHeader).toHaveAccessibleName(/^Archived\s*1$/);
-    await expect
-      .element(archivedHeader)
-      .toHaveAttribute('aria-expanded', 'false');
     expect(readArchivedRows()).toEqual([]);
 
     await archivedHeader.click();
     await expect.poll(readArchivedRows).toEqual([`${HOME_OFFICE} · 2/3`]);
+    expect(readArchivedRowButtons()).toEqual(['Unarchive']);
     await userEvent.click(findShown(`${HOME_OFFICE} · 2/3`)[0]);
     await waitForCommit();
     await expectDetailOf(BIOMEDICAL);
@@ -498,9 +502,7 @@ describe('Archived', () => {
 
   it('projects:ARC-2 archiving the last active project leaves a closed section closed', async () => {
     const {land} = await openProjects();
-    await expect
-      .element(archivedHeader)
-      .toHaveAttribute('aria-expanded', 'false');
+    expect(isArchivedOpen()).toBe(false);
     await land({projects: ALL_ARCHIVED_PROJECTS});
     await expect.element(archivedHeader).toHaveAccessibleName(/^Archived\s*5$/);
     await expect
@@ -614,7 +616,14 @@ describe('the project', () => {
     expect(notice.element().getBoundingClientRect().bottom).toBeLessThan(
       findRows()[0].getBoundingClientRect().top,
     );
-    await expect.element(button('Archive')).toBeVisible();
+    // What the notice says, then its one button
+    const noticeBox = notice.element().parentElement!.parentElement!;
+    expect(readLines(noticeBox)).toEqual([
+      'All steps done',
+      "Add the next steps below, or archive the project when you're finished.",
+      'Archive',
+    ]);
+    expect(noticeBox.querySelectorAll('button')).toHaveLength(1);
 
     await land({
       steps: [
@@ -861,7 +870,7 @@ describe('step modal', () => {
     await expect.element(modalButton('Delete step')).toBeVisible();
   });
 
-  it('projects:SM-3 projects:A15 Delete step takes two presses, and the step is gone from the path', async () => {
+  it('projects:SM-3 projects:A15 projects:MOD-4 Delete step takes two presses, then the modal waits for the new data and closes onto a path without the step', async () => {
     vi.mocked(deleteProjectStepAction).mockResolvedValue({
       data: getStep(SEARCH_STEP),
     });
@@ -875,6 +884,8 @@ describe('step modal', () => {
     await expect
       .poll(() => vi.mocked(deleteProjectStepAction).mock.calls)
       .toEqual([[getStep(SEARCH_STEP).id]]);
+    await waitForCommit();
+    await expectModal('Edit Step');
 
     await land({
       steps: SCENARIO_STEPS.filter(({title}) => title !== SEARCH_STEP),

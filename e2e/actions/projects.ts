@@ -10,24 +10,30 @@ export const PROJECTS_PATH = '/kanban/projects';
 
 /** A project's card in the list, which a phone shows only without a detail. */
 export const findProjectCard = (page: Page, title: string) =>
-  page.locator('button.fx-card').filter({hasText: title});
+  page.getByRole('button', {name: new RegExp(`^${title}`)});
 
 /** The title of the project the detail shows. */
 export const findDetailTitle = (page: Page) =>
   page.getByRole('heading', {level: 2});
 
-/** The rows of the path, top to bottom: a number, a title, what it stands at. */
-export const findStepRows = (page: Page) =>
-  page.locator('.grid').filter({has: page.locator(':scope > .fx-num')});
-
+/** A step's row of the path, found by its title beside its number. */
 export const findStepRow = (page: Page, title: string) =>
-  findStepRows(page).filter({hasText: title});
+  page
+    .getByText(title, {exact: true})
+    .locator('..')
+    .filter({hasText: new RegExp(`^\\d+${title}`)});
 
-/** Asserts the path: each step's number and title, in order. */
-export const expectPath = (page: Page, titles: string[]) =>
-  expect(findStepRows(page)).toHaveText(
-    titles.map((title, index) => new RegExp(`^${index + 1}${title}`)),
-  );
+/** Asserts the path: each step's number and title, and no other step. */
+export const expectPath = async (page: Page, titles: string[]) => {
+  for (const [index, title] of titles.entries()) {
+    await expect(findStepRow(page, title)).toHaveText(
+      new RegExp(`^${index + 1}${title}`),
+    );
+  }
+  await expect(
+    page.getByText(new RegExp(`^\\d+ of ${titles.length} steps?$`)),
+  ).toBeVisible();
+};
 
 /** Clicks a button that saves, and waits for the server's answer. */
 export const clickAndSave = async (page: Page, control: Locator) => {

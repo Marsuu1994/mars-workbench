@@ -16,7 +16,6 @@ import {
   findDetailTitle,
   findProjectCard,
   findStepRow,
-  findStepRows,
   saveModal,
 } from './actions/projects';
 import {expect, openPage, reloadPage, test, type Seed} from './fixtures';
@@ -51,9 +50,9 @@ const seedWeek = (seed: Seed, addProjectStepIds: string[] = []) =>
 /** The list and the detail share the page on desktop, and take turns on a
     phone. */
 const expectListBesideDetail = async (page: Page, isMobile: boolean) => {
-  const anyCard = page.locator('button.fx-card').first();
-  if (isMobile) await expect(anyCard).toBeHidden();
-  else await expect(anyCard).toBeVisible();
+  const card = findProjectCard(page, COURSE_TITLE);
+  if (isMobile) await expect(card).toBeHidden();
+  else await expect(card).toBeVisible();
 };
 
 /** J1 on desktop, J2 on a phone: the same data and the same steps. */
@@ -231,9 +230,11 @@ const runPutAway = async ({page, seed, isMobile}: Journey) => {
   await test.step('projects:A3 projects:DET-3 pick the finished project: the notice says all its steps are done', async () => {
     await openPage(page, PROJECTS_PATH);
     await findProjectCard(page, COURSE_TITLE).click();
-    await expect(
-      page.getByText(/^Add the next steps below, or archive/),
-    ).toBeVisible();
+    const notice = page
+      .getByText(/^Add the next steps below, or archive/)
+      .locator('..');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('All steps done');
   });
 
   await test.step('projects:A8 projects:CH-3 archive it from the notice', async () => {
@@ -276,7 +277,7 @@ const runPutAway = async ({page, seed, isMobile}: Journey) => {
   await test.step('projects:A9 unarchive the finished project: it is selected', async () => {
     await clickAndSave(page, unarchiveButtons.nth(1));
     await expect(findDetailTitle(page)).toHaveText(COURSE_TITLE);
-    await expect(findStepRows(page)).toHaveCount(2);
+    await expectPath(page, finishedUnits);
     await expectListBesideDetail(page, isMobile);
     if (isMobile) await button(page, 'All projects').click();
     await expect(archivedHeader).toHaveAccessibleName(/^Archived\s*1$/);
