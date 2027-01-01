@@ -15,7 +15,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
 3. **Plan creation** — User creates a weekly plan by selecting task templates. First-time users create new templates; returning users can load templates from their last plan, and keep or let go last week's unfinished one-offs and project steps (a step let go returns to its project).
 4. **Task templates** — Reusable blueprints with title, description, and size (`TaskSize` enum: XS/S/M/L/XL). Type and frequency are configured per-plan in PlanTemplate.
 5. **Auto-generation** — After plan creation, generate all necessary task instances. Daily tasks are regenerated each day.
-6. **Daily status recompute** — On the first page load each day, expire unfinished daily tasks from earlier days and generate today's daily tasks. Idempotent. See the **Shared** flows in `design/specs/shared.md`.
+6. **Daily status recompute** — On the first page load each day, expire unfinished daily tasks from earlier days and generate today's daily tasks. Idempotent. See `design/specs/shared.md`.
    - Every kanban page (board, priorities, projects, plan create/edit) and the app's sidebar and dock await the shared `syncService.ensureSynced` entry point.
 7. **Standardized sizing** — Tasks use a `TaskSize` enum (XS=1pt, S=2pt, M=3pt, L=5pt, XL=8pt) mapped to fibonacci points via `SIZE_TO_POINTS`. Points are denormalized on Task at creation time for efficient DB aggregation. Template/ad-hoc modals use a full-width pill toggle selector (XS|S|M|L|XL) with effort hint text and L/XL split warning. Aggregates over points use the denormalized `points` column directly.
 8. **Missed daily tasks expire** — a daily task not done by the end of its day expires; the habit's week dots show that day as an empty dot.
