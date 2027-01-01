@@ -1,3 +1,4 @@
+// Spec: design/specs/mcp.md
 import type {ServerContext} from '@modelcontextprotocol/server';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {PlanningError} from '@/services/planningService';
@@ -37,7 +38,7 @@ describe('runTool', () => {
     });
   });
 
-  it('passes a planning error to the model to act on', async () => {
+  it('mcp:R3 passes a planning error to the model to act on', async () => {
     const result = await runTool(asUser('user-1'), async () => {
       throw new PlanningError('This week already has a plan.');
     });
@@ -47,7 +48,7 @@ describe('runTool', () => {
     });
   });
 
-  it('names the templates that were not found', async () => {
+  it('mcp:R3 names the templates that were not found', async () => {
     const result = await runTool(asUser('user-1'), async () => {
       throw new TemplateNotFoundError(['template-1']);
     });
@@ -56,7 +57,7 @@ describe('runTool', () => {
     ]);
   });
 
-  it('reports anything else generically and logs it', async () => {
+  it('mcp:R4 reports anything else generically and logs it', async () => {
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const result = await runTool(asUser('user-1'), async () => {
       throw new Error('connection refused at 10.0.0.1');

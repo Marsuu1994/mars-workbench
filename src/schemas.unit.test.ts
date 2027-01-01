@@ -1,3 +1,4 @@
+// Spec: design/specs/mcp.md
 import {randomUUID} from 'node:crypto';
 import {describe, expect, it} from 'vitest';
 import {
@@ -9,7 +10,6 @@ import {
 } from './schemas';
 import {PeriodType, PlanMode, TaskSize, TaskType} from './utils/enums';
 import {FREQ_MAX, FREQ_MIN} from './utils/planUtils';
-import {PROJECT_STEP_LIMIT} from './utils/projectUtils';
 
 const planId = randomUUID();
 const templateId = randomUUID();
@@ -105,17 +105,17 @@ describe('projectSpecSchema', () => {
       size: TaskSize.SMALL,
     }));
 
-  it(`holds at most ${PROJECT_STEP_LIMIT} steps`, () => {
+  it('mcp:R14 holds at most 50 steps', () => {
     expect(
       projectSpecSchema.safeParse({
         title: 'Course',
-        steps: steps(PROJECT_STEP_LIMIT),
+        steps: steps(50),
       }).success,
     ).toBe(true);
     expect(
       projectSpecSchema.safeParse({
         title: 'Course',
-        steps: steps(PROJECT_STEP_LIMIT + 1),
+        steps: steps(51),
       }).success,
     ).toBe(false);
   });

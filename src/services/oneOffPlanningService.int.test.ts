@@ -1,3 +1,4 @@
+// Spec: design/specs/mcp.md
 import {beforeEach, describe, expect, it} from 'vitest';
 import {prisma} from '@/lib/prisma';
 import {oneOffTasksPatchSchema, oneOffTasksSpecSchema} from '@/schemas';
@@ -37,7 +38,7 @@ const readTask = (taskId: string) =>
   });
 
 describe('createOneOffTasks', () => {
-  it('adds the tasks to the matrix, on no week, in the order given', async () => {
+  it('mcp:ONE-1 mcp:ONE-2 mcp:RES-1 mcp:RES-1-4 adds the tasks to the matrix, on no week, in the order given', async () => {
     await createActiveWeek();
     const {oneOffTasks} = await create({
       tasks: [
@@ -90,21 +91,20 @@ describe('createOneOffTasks', () => {
     );
   });
 
-  it('takes at most 20 tasks in a call', () => {
+  it('mcp:R18 takes 1 to 20 tasks in a call', () => {
     const task = {
       title: 'Errand',
       size: TaskSize.SMALL,
       quadrant: PriorityQuadrant.SCHEDULE,
     };
-    expect(
-      oneOffTasksSpecSchema.safeParse({tasks: Array(21).fill(task)}).success,
-    ).toBe(false);
-    expect(oneOffTasksSpecSchema.safeParse({tasks: []}).success).toBe(false);
+    const takes = (count: number) =>
+      oneOffTasksSpecSchema.safeParse({tasks: Array(count).fill(task)}).success;
+    expect([0, 1, 20, 21].map(takes)).toEqual([false, true, true, false]);
   });
 });
 
 describe('patchOneOffTasks', () => {
-  it("credits a one-off on no week to this week's plan, as the matrix does", async () => {
+  it("mcp:ONE-3 mcp:ONE-3-1 credits a one-off on no week to this week's plan, as the matrix does", async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const {plan} = await createActiveWeek();
 
@@ -123,7 +123,7 @@ describe('patchOneOffTasks', () => {
     });
   });
 
-  it('completes a one-off on no plan when the week has none', async () => {
+  it('mcp:ONE-3 mcp:ONE-3-2 completes a one-off on no plan when the week has none', async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     await patch({completeTaskIds: [passport.id]});
     expect(await readTask(passport.id)).toMatchObject({
@@ -132,7 +132,7 @@ describe('patchOneOffTasks', () => {
     });
   });
 
-  it("keeps a tracked one-off on this week's plan", async () => {
+  it("mcp:ONE-3 mcp:ONE-3-3 keeps a tracked one-off on this week's plan", async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const {plan} = await createActiveWeek();
     await trackTaskThisWeek(userId, passport.id, TaskStatus.TODO);
@@ -144,7 +144,7 @@ describe('patchOneOffTasks', () => {
     });
   });
 
-  it("keeps a one-off left on last week's plan there", async () => {
+  it("mcp:ONE-3 mcp:ONE-3-4 keeps a one-off left on last week's plan there", async () => {
     freezeTime(MOMENTS.MONDAY_NOON);
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const {plan: lastPlan} = await createActiveWeek();
@@ -161,7 +161,7 @@ describe('patchOneOffTasks', () => {
     });
   });
 
-  it('moves one-offs between quadrants without touching their week', async () => {
+  it('mcp:ONE-4 mcp:RES-1 mcp:RES-1-4 moves one-offs between quadrants without touching their week', async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const garage = await createOneOff(userId, {title: 'Clean the garage'});
     const {plan} = await createActiveWeek();
@@ -189,10 +189,32 @@ describe('patchOneOffTasks', () => {
     expect(await readTask(passport.id)).toMatchObject({
       planId: plan.planId,
       status: TaskStatus.TODO,
+      quadrant: PriorityQuadrant.SCHEDULE,
     });
   });
 
-  it("refuses ids that aren't the user's unfinished one-offs, and writes nothing", async () => {
+  it('mcp:RES-1 mcp:RES-1-4 returns the finished one-offs in the order the call named them', async () => {
+    const titles = ['Renew passport', 'Book dentist', 'Pay rent'];
+    const {oneOffTasks} = await create({
+      tasks: titles.map(title => ({
+        title,
+        size: TaskSize.SMALL,
+        quadrant: PriorityQuadrant.DO_FIRST,
+      })),
+    });
+    const [passport, dentist, rent] = oneOffTasks.map(({taskId}) => taskId);
+
+    const {completedTasks} = await patch({
+      completeTaskIds: [rent, passport, dentist],
+    });
+    expect(completedTasks.map(({title}) => title)).toEqual([
+      'Pay rent',
+      'Renew passport',
+      'Book dentist',
+    ]);
+  });
+
+  it("mcp:R2 mcp:R5 mcp:R19 refuses ids that aren't the user's unfinished one-offs, and writes nothing", async () => {
     const passport = await createOneOff(userId, {title: 'Renew passport'});
     const done = await createOneOff(userId, {title: 'Book dentist'});
     await patch({completeTaskIds: [done.id]});

@@ -4,7 +4,6 @@
 # corrected but not grown.
 auth.md
 dump.md
-mcp.md
 plan.md
 priorities.md
 projects.md
