@@ -7,12 +7,13 @@ Shared helpers live here in `test/`:
 - `component/`: what the component tests share:
   - `renderPage.tsx`: the page's providers;
   - `setup.ts`: the app's stylesheet;
-  - `pointerCommands.ts`: the pointer held down;
+  - `pointerCommands.ts`: the pointer held down, and a card dragged with the mouse or a finger;
   - `reducedMotion.ts`: the browser's reduced-motion setting;
   - `touchPointer.ts`: a finger in place of a mouse;
   - `demoVideo.ts`: a fake video for the demo player;
 - `factories.ts`: data written through the services (and, for an earlier day of the week, straight to the table: `.claude/rules/project/tests.md › Build data through the services`);
 - `time.ts`: frozen moments of one week;
+- `fingerDrag.ts`: a drag with a finger, for the component and the e2e tests;
 - `buildTask.ts`: DAL rows for unit tests;
 - `seedData.ts` and `seedWeek.ts`: the dev user's seeded week (`npm run db:seed`);
 - `integration/`: the database's setup.

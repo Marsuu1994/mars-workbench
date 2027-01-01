@@ -1,105 +1,162 @@
-# Priorities Flows
+# Priorities (/kanban/priorities)
 
-Flows for the priority matrix page (`/kanban/priorities`) — Eisenhower-matrix organization of Ad-hoc tasks, tracking them into the current week's plan or completing them in place.
+Spec v2 (`.claude/rules/common/specs.md`): every item starts with an ID, and each test that checks it puts that ID in its title.
 
----
+## Context
 
-## Priorities Landing Flow
+The Priorities page holds the user's one-offs: single tasks that belong to no habit and no project. The user sorts them by urgency and importance, puts the ones they will do this week on the board, and marks done the ones they have finished.
 
-### Trigger / Entry Point
+- **Title bar**: the page's name and how many one-offs there are. On a phone it also holds the **+** button.
+- **Hint bar**: one line under the title bar, which says how to use the page or that there is no plan for this week.
+- **Matrix**: the four quadrants, each a list of cards: Do First, Schedule, Squeeze In and Maybe Later.
+- **Cards**: one card for each one-off.
+  - A *tracked* one-off is on this week's plan, so it is on the board too (`design/specs/board.md`).
+- **Move to**: the choices a card opens, in a popover on desktop and in a sheet on a phone.
+- **Add form**: where the user writes a new one-off.
+- **Toasts**: the short messages at the bottom of the screen after a one-off is marked done or added.
 
-User navigates to `/kanban/priorities` via the "Priorities" sidebar item (desktop) or the "Priorities" dock tab (mobile).
+Claude reads and changes the same one-offs over MCP (`design/specs/mcp.md`).
 
-### Steps
+## States
 
-1. Await `ensureSynced` (see `design/specs/shared.md`).
-2. Fetch all of the user's Ad-hoc tasks with `status !== DONE` (unassigned, tracked, and those still on last week's plan).
-3. Group tasks by `quadrant`, oldest first within a quadrant (`createdAt`, then `id`) — the matrix order — and render the 2×2 matrix (Do First / Schedule / Squeeze In / Maybe Later) with per-quadrant counts.
-4. Render the title bar summary: total count and "tracking this week" count.
+Opening the page runs the sync first (`design/specs/shared.md`), so a plan whose week has ended no longer counts as this week's. In both states the server sends every one-off that isn't done.
 
-### Rules
+- **ST-1 Active plan**: there is a plan for this week (`ACTIVE`), and the server sends which one it is. The hint bar says how to use the page (HINT-1), and a one-off can be tracked (MOVE-2).
+- **ST-2 No active plan**: there is no plan for this week, because the user has never made one or because last week's has ended. The server sends no plan. The hint bar says so (HINT-2), and no one-off can be tracked (MOVE-4).
 
-- DONE Ad-hoc tasks never show on the matrix.
-- A task counts as **tracked this week** only when its `planId` equals the current `ACTIVE` plan's id: it renders dimmed with a "This Week" tag (mobile: ★), and its Move-to chooser offers Done only. Tasks still pointing at a `PENDING_UPDATE` plan (period ended) render as normal cards.
+## Title bar
 
----
+- **BAR-1** The title bar shows the page's name, **My Priorities**, and two counts: every one-off on the matrix, and the tracked ones among them:
+  - **BAR-1-1** desktop: **5 total · 2 tracking this week**, and under the name a line that says one-offs aren't tied to the weekly plan
+  - **BAR-1-2** mobile: **5 total · 2 this week**, and a round **+** button after it (A7)
 
-## Reprioritize (Drag and Drop) Flow
+## Hint bar
 
-### Trigger / Entry Point
+- **HINT-1** With an active plan, the hint bar goes by width:
+  - **HINT-1-1** desktop: it says to drag a card between quadrants to reprioritize it, and to click its **→** to move it
+  - **HINT-1-2** mobile: there is no hint bar
+- **HINT-2** With no active plan, the hint bar shows on both widths. It warns that there is no active plan, links to **Create Plan** (A9), and says that tasks can still be marked done.
 
-User drags a card to a different quadrant (desktop and mobile).
+## Matrix
 
-### Steps
+- **MX-1** The matrix shows every one-off of the user's that isn't done: the ones on no week, the tracked ones, and the ones still on last week's plan. A done one-off never shows.
+- **MX-2** The quadrants stand two by two: Do First and Schedule on top, Squeeze In and Maybe Later under them. The left edge names the rows **Important** and **Not Important**, and the bottom edge names the columns **Urgent** and **Not Urgent**.
+- **MX-3** Each quadrant's header shows its name and how many cards it holds:
+  - **MX-3-1** desktop: the full name, and beside it what the quadrant means: **Urgent & Important**, **Important** or **Urgent**. Maybe Later has only its name.
+  - **MX-3-2** mobile: a short name alone: **Do First**, **Schedule**, **Squeeze** or **Later**
+- **MX-4** Within a quadrant, the cards go by when they were created, the oldest first. Ties go by id.
+- **MX-5** Where a quadrant's **Add** button (A7) is:
+  - **MX-5-1** desktop: under the quadrant's cards
+  - **MX-5-2** mobile: nowhere. The title bar's **+** takes its place (BAR-1-2).
+- **MX-6** While a card is dragged over a quadrant, that quadrant says what dropping it there marks it as, such as **Drop here — mark Urgent & Important**. The other quadrants say nothing.
 
-1. UI updates optimistically.
-2. Server Action persists the new quadrant to DB.
-3. On failure, UI rolls back to previous state.
+## Cards
 
-### Rules
+- **CARD-1** A card shows the one-off's title and its size:
+  - **CARD-1-1** desktop: the description too, on one line, and the points beside the size. Pointing at the card with the mouse shows its **→** button (A2).
+  - **CARD-1-2** mobile: neither the description nor the points, and no **→**: the whole card is pressed instead (A2)
+- **CARD-2** A tracked card shows the same as any other (CARD-1), except that it is dimmed and a tag takes the place of its size:
+  - **CARD-2-1** desktop: **This Week**, in place of the size and the points
+  - **CARD-2-2** mobile: **★**, in place of the size
+- **CARD-3** A one-off still on last week's plan has the same card as one on no week.
 
-- Cards move freely between all four quadrants — no ordering restriction.
-- Only the quadrant is stored: a moved card takes its place in the new quadrant's matrix order (by creation), not where it was dropped, and dropping it back in its own quadrant changes nothing.
-- Tracked ("This Week") cards are draggable too: dragging only changes `quadrant`, never `status`/`planId`.
+## Move to
 
----
+- **MOVE-1** Where the choices open:
+  - **MOVE-1-1** desktop: in a popover beside the card, fully on screen. It opens below the card, or above it when there is no room below.
+  - **MOVE-1-2** mobile: in a sheet from the bottom, under the one-off's title, description, size and points
+- **MOVE-2** With an active plan, a card that isn't tracked offers **Todo** (A4), and then **Done** (A5).
+- **MOVE-3** A tracked card offers **Done** alone.
+- **MOVE-4** With no active plan, the choices still open on both widths. **Todo** is there but can't be pressed, under a note that reads **No active plan yet**. **Done** can be pressed.
 
-## Track This Week Flow
+## Add form
 
-### Trigger / Entry Point
+- **ADD-1** Where the form opens:
+  - **ADD-1-1** desktop: in the middle of the screen
+  - **ADD-1-2** mobile: in a sheet from the bottom
+- **ADD-2** The form asks for a title, a description and a size. The title is required and the description isn't. The size starts at **XS**.
+- **ADD-3** At its top, the form says that one-offs don't repeat and never expire. Each size shows its points, and under the sizes the form says about how many hours the picked one takes. For **L** and **XL** it also suggests splitting the task.
+- **ADD-4** Which quadrant the new one-off goes in:
+  - **ADD-4-1** desktop: the quadrant whose **Add** was pressed. The form doesn't ask for it.
+  - **ADD-4-2** mobile: the one picked in the form, which shows the four quadrants two by two, as the matrix does. Schedule is picked at first.
+- **ADD-5** After **Add to matrix** is pressed, the form stays open until the new card is on the matrix, and then closes.
+- **ADD-6** If the one-off can't be saved, the form stays open with what the user wrote, and shows an error.
 
-Choose **Todo** in an untracked matrix card's Move-to popover (desktop, via the hover "→") or Move-to sheet (mobile, tap the card).
+## Toasts
 
-### Steps
+- **TOAST-1** Marking a one-off done shows a toast that reads **Marked done**, with an **Undo** button (A6) and a bar that drains over 5 seconds (`fx-countdown`). When the bar is empty the toast goes, and the one-off stays done. The toast sits:
+  - **TOAST-1-1** desktop: at the bottom of the screen, in the middle
+  - **TOAST-1-2** mobile: above the tab bar
+- **TOAST-2** Whether the toast says how many points the one-off adds to the week:
+  - **TOAST-2-1** with an active plan: it does, as in **Marked done · +3 pts this week**
+  - **TOAST-2-2** with no active plan: it reads **Marked done** alone
+- **TOAST-3** The bar stops draining while the mouse is over the toast, and goes on once the mouse leaves it.
+- **TOAST-4** Marking a second one-off done replaces the first one's toast and starts the 5 seconds again. The first one-off can't be undone any more.
+- **TOAST-5** Once the add form has closed on a new one-off (ADD-5):
+  - **TOAST-5-1** desktop: no toast shows, since the new card appears in the quadrant the user pressed
+  - **TOAST-5-2** mobile: a toast reads **Added to** and the quadrant's name, and goes after 2.5 seconds
 
-1. UI closes the chooser and updates optimistically: the card dims, the "This Week" tag takes the size chip's place, and the "tracking this week" count increments. Its chooser now offers Done only.
-2. Server Action associates the task with the current `ACTIVE` plan and changes its status `BACKLOG → TODO`; rollback on failure.
-3. Revalidate `/kanban` (the card in Todo) and `/kanban/priorities`.
+## Actions
 
-### Rules
+| ID | Action | Where & how | Server action | Result |
+| --- | --- | --- | --- | --- |
+| A1 | Reprioritize | drag a card onto another quadrant, on either width | `updateTaskQuadrantAction` | the card moves to that quadrant (MV-1) |
+| A2 | Open Move to | desktop: press the **→** of the card under the mouse; mobile: press the card | — | the choices open (MOVE-1) |
+| A3 | Close Move to | press anywhere outside it, or on desktop press the **→** again | — | the choices close and nothing changes |
+| A4 | Track this week | press **Todo** in Move to | `trackTaskAction` → `TODO` | the choices close, and the one-off is tracked (MV-2) |
+| A5 | Mark done | press **Done** in Move to, with or without an active plan, tracked or not | `completeTaskAction` | the choices close, the one-off is done (MV-3), and its toast shows (TOAST-1). Nothing asks the user to confirm. |
+| A6 | Undo | press **Undo** in the toast | `undoCompleteTaskAction` | the toast goes, and the one-off is back (MV-4) |
+| A7 | Add a one-off | press **Add** in a quadrant (desktop) or **+** in the title bar (mobile), fill in the form, and press **Add to matrix** | `createAdhocTaskAction` | the new one-off is on the matrix (MV-5) |
+| A8 | Close the add form | press **Cancel** or the form's close button. A press outside the form doesn't close it. | — | the form closes, and nothing is added |
+| A9 | Start a plan | press **Create Plan** in the hint bar | — | the plan page opens |
 
-- Requires a current-week `ACTIVE` plan (`ensureSynced`, server-side too). When none exists (period ended, next plan not yet created), the chooser still opens on both breakpoints — the Todo row renders disabled under a "No active plan yet" note while Done stays enabled — and the matrix hint bar shows a "No active plan — Create Plan to track tasks this week · you can still mark tasks done" notice on **both** breakpoints (the instruction variant of the bar stays desktop-only — this warning is the only case where mobile renders the bar, and its Create Plan link is mobile's only in-page path to plan creation).
-- Already-tracked cards cannot be sent again: their chooser drops the Todo row and offers Done only.
-- There is no untrack from the matrix — detaching happens via the Update Plan flow's ad-hoc deselection (`planId = null`, status back to `BACKLOG`; see `design/specs/plan.md`).
+### What each action changes
 
----
+- **MV-1** Reprioritizing (A1) changes the quadrant and nothing else, so a tracked one-off stays on the week. The card takes its place by when it was created (MX-4), not where it was dropped. A card dropped back in its own quadrant changes nothing.
+- **MV-2** Tracking (A4) puts the one-off on this week's plan, in the board's Todo. Its card stays in its quadrant and becomes a tracked card (CARD-2).
+- **MV-3** Marking done (A5) takes the card off the matrix and records when the one-off was finished. Which week its points count for:
+  - **MV-3-1** on no week, with an active plan: this week. The one-off joins this week's plan, in the board's Done.
+  - **MV-3-2** on no week, with no active plan: none. It stays on no week.
+  - **MV-3-3** tracked: this week, as when it is finished on the board
+  - **MV-3-4** still on last week's plan: last week. It stays on that plan.
+- **MV-4** Undoing (A6) puts the card back where it was, as it was before, tracked or not, and clears the time it was finished. The one-off leaves this week's plan only if marking it done had put it there (MV-3-1). An **Undo** pressed while the one-off is still being saved as done waits for that save.
+- **MV-5** Adding (A7) puts the one-off in its quadrant (ADD-4), on no week.
+- **MV-6** For A1, A4, A5 and A6, the card and the counts (BAR-1, MX-3) change before the server answers.
+- **MV-7** If the server refuses one of those four, the card and the counts go back to what they were. When it refuses to mark a one-off done (A5), the toast goes too.
+- **MV-8** Once a change is saved, the matrix reloads its data. After A4, A5 and A6 the board reloads its data too.
 
-## Complete One-off Flow
+## Rules
 
-### Trigger / Entry Point
+- **R1** The server tracks a one-off only when there is a plan for this week. It refuses when that plan's week has ended since the page was opened. On the page, **Todo** can't be pressed without a plan (MOVE-4).
+- **R2** The server tracks only a one-off that is on no week. On the page, a tracked card doesn't offer it (MOVE-3).
+- **R3** The server changes only the user's own one-offs.
+- **R4** The server reprioritizes, tracks and marks done only one-offs that aren't done yet.
+- **R5** The server refuses a new one-off with no title, which the form requires too (ADD-2).
+- **R6** The page can't take a tracked one-off off the week. The user does that by editing the plan (`design/specs/plan.md`).
+- **R7** **Undo** is the only way to bring a done one-off back: the board can't move it out of Done (`design/specs/board.md › R1`).
+- **R8** The server lets an undo take a one-off off a week, never put one on a week.
 
-Choose **Done** in a matrix card's Move-to popover (desktop, via the hover "→") or Move-to sheet (mobile, tap the card) — both breakpoints, with or without an active plan, tracked cards included.
+## Journeys
 
-### Steps
-
-1. UI closes the chooser, removes the card optimistically, the title-bar counts update, and a 5 s "Marked done" toast with an **Undo** button and a draining countdown bar appears (desktop: bottom-center; mobile: above the dock) — "· +N pts this week" when an active plan absorbed the points. Hovering the toast holds the clock.
-2. Server Action completes the task: `status = DONE`, `doneAt = now`; an unassigned task is attached to the current-week `ACTIVE` plan when one exists. Rollback on failure (toast withdrawn).
-3. **Undo** (within the window) waits for the completion write to land, then restores the pre-complete snapshot — `status` back to `BACKLOG` / `TODO`, `doneAt` cleared, the plan link detached only if the complete attached it — and the card returns to its former position.
-4. Revalidate `/kanban` (Done column, Today / Week metrics) and `/kanban/priorities`.
-
-### Rules
-
-- Works without an active plan — that is the point of the flow; the no-plan hint bar says so. Without a plan the task keeps `planId = null` and its points are credited nowhere.
-- `planId` is only ever added (`null → active plan`), never re-attributed: an already-tracked card keeps its plan link. DONE tasks never return to the matrix except via Undo.
-- Tracked cards complete exactly like a card completed on the board — same Done column, same Today / Week credit.
-- No confirm; Undo is the only reverse path (a client can only ever detach a plan link, never attach one), and there is no "un-complete" on the board (a Done card can't be moved, and the server refuses any move out of Done). A second completion replaces the toast — the first task's undo window ends.
-
----
-
-## Add Priority Task Flow
-
-### Trigger / Entry Point
-
-- **Desktop:** user clicks the "Add" button at the bottom of a quadrant, which opens the Ad-hoc task modal with that quadrant preset.
-- **Mobile:** the per-quadrant Add buttons are hidden; a round "+" button appended to the My Priorities title bar opens the same modal as a bottom sheet with a 2×2 quadrant picker (mirroring the matrix layout, defaulting to Schedule).
-
-### Steps
-
-1. User fills in title, description, size — and on mobile picks a quadrant — then clicks "Add to matrix".
-2. Generate the Ad-hoc task with `quadrant` matching the source quadrant (desktop) or the picked one (mobile), `status = BACKLOG`, and `planId = null`.
-3. The modal closes once the matrix's refreshed list, with the new card, has landed; the mobile picker flow then confirms with a transient "Added to {quadrant}" toast (desktop shows the new card in its quadrant instead).
-
-### Rules
-
-- Reuses the existing Ad-hoc task creation modal; only the submit wiring differs (quadrant + unassigned, instead of column status + plan link). The quadrant picker renders only when no source quadrant is preset.
-- Tasks created here reach the board's Todo only via the "Track This Week Flow" (or Claude's `addOneOffTaskIds`, the same write); completing one while a plan is active puts it straight into Done ("Complete One-off Flow").
+- **J1 Sort out the week's one-offs - desktop**, with a plan for this week and two one-offs on no week, one in Do First and one in Schedule:
+  - **J1-1** the page (ST-1): each card is in its quadrant, and the title bar reads **2 total · 0 tracking this week**
+  - **J1-2** add a one-off from Squeeze In's **Add** (A7): the form closes, and the new card is in Squeeze In
+  - **J1-3** drag the new card onto Schedule (A1): it is under the card that was there
+  - **J1-4** track Schedule's first one-off (A2, A4): its card shows **This Week**, and the title bar reads **3 total · 1 tracking this week**
+  - **J1-5** mark Do First's one-off done (A2, A5): its card is gone, and the toast says what it adds to the week
+  - **J1-6** undo it (A6): its card is back in Do First
+  - **J1-7** mark it done again (A2, A5)
+  - **J1-8** reload: Schedule holds the tracked card and then the new one, and the done one-off isn't on the matrix
+  - **J1-9** open the board: the tracked one-off is in Todo, and the done one in Done
+- **J2 Sort out the week's one-offs - mobile**: J1 on a phone, with the same data and the same steps, except:
+  - **J2-1** the page (ST-1): the title bar reads **2 total · 0 this week**
+  - **J2-2** add a one-off with the title bar's **+** (A7), and pick Squeeze In in the form: a toast says it was added to Squeeze In
+  - **J2-3** track Schedule's first one-off (A2, A4) from the sheet its card opens: its card shows **★**, and the title bar reads **3 total · 1 this week**
+  - **J2-4** open the board: the done one-off is in today's list, since a phone has no Done column (`design/specs/board.md › COL-6`)
+- **J3 No plan yet - desktop**, with one one-off and no plan:
+  - **J3-1** the page (ST-2): the hint bar says there is no active plan
+  - **J3-2** open the one-off's choices (A2): **Todo** can't be pressed
+  - **J3-3** mark it done (A5): its card is gone, and the toast reads **Marked done** alone
+  - **J3-4** start a plan (A9): the plan page opens
+- **J4 No plan yet - mobile**: J3 on a phone, with the same data and the same steps, except:
+  - **J4-1** open the one-off's choices (A2): they open in a sheet
