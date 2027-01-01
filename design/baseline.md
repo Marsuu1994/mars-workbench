@@ -39,7 +39,7 @@ A tool to plan and track tasks within defined periods (e.g., weekly). It visuali
    - A task completed in place is linked to the active plan when one exists, so the points count for the week; otherwise `planId` stays null. There is no confirm, but a 5 s undo toast.
    - Quadrant "Add" buttons reuse the ad-hoc task modal to create matrix tasks. Board-side ad-hoc creation is removed.
    - Deselecting an ad-hoc task from a plan returns it to the matrix. DONE tasks stay linked, to preserve point history.
-5. **Dump page** — Friction-free brain dump at `/kanban/dump` (sidebar item + 5th mobile dock tab). See the **Dump** flows in `design/specs/dump.md` and the Dump scenarios at `/design/scenarios/dump`.
+5. **Dump page** — Friction-free brain dump at `/kanban/dump` (sidebar item + 5th mobile dock tab). See `design/specs/dump.md` and the Dump scenarios at `/design/scenarios/dump`.
    - Plain-text entries (noise, negatives, ideas) save in one action with zero decisions: an auto-growing IME-safe composer, ⌘/Ctrl+Enter to dump.
    - The reading view is a day-grouped, newest-first feed with cursor-based infinite scroll and a 6-line clamp.
    - Deliberately storage-only in V1: no tags, no categories, no LLM processing; append-only. `DumpEntry.isProcessed` is reserved for a future LLM batch-processing flow (TBD).

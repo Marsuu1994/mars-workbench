@@ -10,7 +10,7 @@ import {
 } from '../services/dumpService';
 import {getCurrentUserId} from '@/lib/auth/getCurrentUserId';
 
-/** Quick Capture flow: one entry, then the feed revalidates. */
+/** Saves one entry from the composer, then the page revalidates. */
 export async function createDumpEntryAction(input: unknown) {
   const parsed = createDumpEntrySchema.safeParse(input);
   if (!parsed.success) return {error: parsed.error.flatten()};
