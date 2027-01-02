@@ -485,11 +485,10 @@ describe('Saving an entry', () => {
     await expectGivenBack();
   });
 
-  // No issue yet: the PR that migrated this spec asks the owner for one. The
-  // page doesn't catch a thrown action, so the test takes the rejection that
-  // escapes it: what fails here is what the page shows.
+  // The page doesn't catch a thrown action, so the test takes the rejection
+  // that escapes it: what fails here is what the page shows.
   it.fails(
-    'dump:SV-3 an entry that cannot reach the server is given back the same way',
+    'dump:SV-3 an entry that cannot reach the server is given back the same way (#227)',
     async () => {
       const ignoreRejection = (event: PromiseRejectionEvent) => {
         event.preventDefault();
