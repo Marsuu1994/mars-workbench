@@ -1,3 +1,4 @@
+// Spec: design/specs/dump.md
 import {beforeEach, describe, expect, it} from 'vitest';
 import {DUMP_PAGE_SIZE} from '@/utils/dump';
 import {newUserId} from '../../test/factories';
@@ -14,7 +15,7 @@ beforeEach(() => {
 });
 
 describe('the dump feed', () => {
-  it('pages newest first and ends with no cursor', async () => {
+  it('dump:FEED-4 dump:FEED-4-2 pages 20 entries at a time, newest first, and ends with no cursor', async () => {
     for (let index = 1; index <= DUMP_PAGE_SIZE + 1; index++) {
       await captureDumpEntry(userId, `Thought ${index}`);
     }

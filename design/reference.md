@@ -46,7 +46,7 @@ The rules for adding one are in `.claude/rules/project/layers.md › Actions and
 | **`src/actions/settingsActions.ts`** | | |
 | `updateThemeAction` | Persist the theme choice from the Settings overlay | SSR-readable cookie via `next/headers` (no service/DAL) |
 | **`src/actions/dumpActions.ts`** | | |
-| `createDumpEntryAction` | Quick Capture: insert one dump entry (storage-only, no side effects) | `dumpService.captureDumpEntry` |
+| `createDumpEntryAction` | Insert one dump entry (storage-only, no side effects) | `dumpService.captureDumpEntry` |
 | `fetchDumpEntriesAction` | Load one dump feed page by opaque cursor (server-pinned page size) | `dumpService.fetchDumpFeedPage` |
 | `countDumpEntriesAction` | Total entry count for the dump title bar | `dumpService.countDumpFeed` |
 | **`src/actions/oauthActions.ts`** | | |
@@ -125,7 +125,7 @@ Tools act for the user in `request.auth`, which `withMcpAuth` fills from a verif
 | `scheduleProjectStep` | `ensureSynced` → put an unscheduled step on the active plan |
 | `unscheduleProjectStep` | Take back a scheduled step still in the backlog |
 | **`dumpService.ts`** | |
-| `captureDumpEntry` | Quick Capture and MCP `create_dump_entry`: one insert |
+| `captureDumpEntry` | The dump page and MCP `create_dump_entry`: one insert |
 | `fetchDumpFeedPage` | One feed page, newest first, with the opaque cursor encoded and decoded here (an undecodable one is an error) |
 | `countDumpFeed` | Total entry count for the dump title bar |
 | **`oauthConsentService.ts`** | |

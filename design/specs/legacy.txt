@@ -3,7 +3,6 @@
 # gets shorter, a doc leaves it once it has IDs, and a doc on it can be
 # corrected but not grown.
 auth.md
-dump.md
 mcp.md
 plan.md
 priorities.md

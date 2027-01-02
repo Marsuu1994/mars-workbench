@@ -37,7 +37,7 @@ function decodeCursor(token: string): {createdAt: Date; id: string} | null {
 }
 
 /**
- * Quick Capture flow: a single insert, nothing else runs (storage-only V1 —
+ * Saves one entry: a single insert, nothing else runs (storage-only V1 —
  * isProcessed stays false for the future batch-processing flow).
  */
 export async function captureDumpEntry(
