@@ -28,6 +28,9 @@ import {sizeToPoints} from '../utils/sizeUtils';
 
 /**
  * Run daily sync for a plan: expire stale tasks and generate today's daily tasks.
+ * Safe to run twice, even at the same moment. Two requests can both read
+ * `lastSyncDate` as stale, so the unique key on a daily task
+ * (`uq_task_daily`) makes the second run skip its inserts as duplicates.
  * Standalone and reusable (e.g., by a future cron job).
  */
 export async function runDailySync(
@@ -100,6 +103,9 @@ export async function runEndOfPeriodSync(
  * its own sync branching and no "which page did the user visit first?" ordering
  * matters. Flips an ended ACTIVE plan to PENDING_UPDATE, runs the daily sync
  * once per day, and returns the current-week ACTIVE plan (or null).
+ *
+ * Writes and MCP tools that depend on the active plan await it too, and so
+ * does any new caller that reads or writes that plan.
  *
  * Idempotent, and wrapped in React cache() so concurrent calls within one
  * server render pass (e.g. a page and a nested component) dedupe to one run.

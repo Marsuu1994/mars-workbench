@@ -8,4 +8,3 @@ mcp.md
 plan.md
 priorities.md
 projects.md
-shared.md
